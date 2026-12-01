@@ -1,11 +1,8 @@
-import MarketingFooter from '../components/MarketingFooter';
-import {useEffect} from 'react';
+import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowRight,CheckCircle2,ChevronDown,ShieldCheck,Users,BriefcaseBusiness,Search,Handshake} from 'lucide-react';
-import MarketingHeader from '../components/MarketingHeader';
+import {ArrowRight,Menu,X,CheckCircle2} from 'lucide-react';
 import VorlenBrand from '../components/VorlenBrand';
-import DirectoryVerificationBadge from '../components/DirectoryVerificationBadge';
-import GooglePreferredSource from '../components/GooglePreferredSource';
+import MarketingFooter from '../components/MarketingFooter';
 import {orgSchema,setSeo} from '../lib/seo';
 
 const faqs=[
@@ -17,20 +14,33 @@ const faqs=[
   ['What happens after I enquire?','We will read through the details, get in touch to understand what you need and explain how we could help.']
 ];
 
-const services=[
-  {icon:Search,title:'Finding the right candidates',copy:'We look for people whose skills and experience match your vacancy, including candidates who may not be actively applying.'},
-  {icon:Users,title:'Candidates we have spoken to',copy:'We review suitability before putting anyone forward, so you spend less time sorting through unsuitable CVs.'},
-  {icon:Handshake,title:'Help through the hiring process',copy:'From arranging interviews to keeping everyone informed, we are here to help things run smoothly.'}
-];
 
-const steps=[
-  ['01','Define the brief','We find out who you are hiring, what they will be doing and what matters most to your business.'],
-  ['02','Search the market','We advertise and search for suitable people, including those who are not actively looking.'],
-  ['03','Speak to candidates','We review their experience and discuss the role with them before making an introduction.'],
-  ['04','Arrange the next steps','We help with interviews, feedback and the steps leading up to an offer.']
+const sectors=[
+ {title:'Engineering & technical',copy:'Find skilled engineers and technical professionals with the experience your business needs.',to:'/sectors/engineering',image:'/images/vorlen-page-11.webp'},
+ {title:'Sales & business development',copy:'Build a team that can develop relationships, win business and grow revenue.',to:'/sectors/sales-business-development',image:'/images/vorlen-page-09.webp'},
+ {title:'Accounting & finance',copy:'Recruit finance professionals who bring accuracy, experience and commercial understanding.',to:'/sectors/finance-accounting',image:'/images/vorlen-page-10.webp'}
 ];
+const otherSectors=[
+ ['Transport & HGV','/sectors/hgv-driver-recruitment'],['Residential childcare','/sectors/childrens-residential-care-recruitment'],['Technology','/sectors/technology'],['Transport operations','/sectors/transport-logistics-recruitment-cheshire']
+];
+const links=[['Employers','/employers'],['Candidates','/candidates'],['Specialisms','#specialisms'],['About us','/about'],['Careers','/careers']];
+const styles=`
+.vr-concept{--vr-green:#123b30;--vr-cream:#f7f5ed;--vr-lime:#d5ef70;--vr-ink:#183e32;--vr-muted:#4e6157;background:var(--vr-cream);color:var(--vr-ink);font-family:Inter,Arial,sans-serif;line-height:1.5}
+.vr-concept *{box-sizing:border-box}.vr-concept a{color:inherit}.vr-concept a:focus-visible,.vr-concept button:focus-visible,.vr-concept summary:focus-visible{outline:3px solid #568f43;outline-offset:5px}
+.vr-wrap{width:min(1220px,calc(100% - 80px));margin:auto}.vr-nav{background:var(--vr-green);color:white;position:sticky;top:0;z-index:30}.vr-nav-row{height:84px;display:flex;align-items:center;justify-content:space-between;gap:30px}.vr-nav .vorlen-brand{color:white;text-decoration:none;display:flex;align-items:center;gap:8px}.vr-nav .vorlen-mark{width:37px;height:37px}.vr-nav .vorlen-mark-primary{fill:white}.vr-nav .vorlen-mark-accent{fill:var(--vr-lime)}.vr-nav .vorlen-wordmark{color:white;font-weight:800;letter-spacing:.14em;font-size:22px}
+.vr-nav-links{display:flex;align-items:center;gap:25px}.vr-nav-links a,.vr-signin{font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.vr-nav-links a:hover,.vr-signin:hover{text-decoration:underline;text-underline-offset:6px}.vr-nav-actions{display:flex;align-items:center;gap:20px}.vr-btn{display:inline-flex;align-items:center;justify-content:center;gap:16px;text-decoration:none!important;font-weight:700;font-size:15px;min-height:53px;padding:13px 24px;border:1px solid var(--vr-green);background:var(--vr-lime);color:var(--vr-green)!important;border-radius:2px;transition:background .15s}.vr-btn:hover{background:#c2df54}.vr-btn.vr-secondary{background:transparent;color:var(--vr-green)!important}.vr-btn.vr-secondary:hover{background:#e7ebd9}.vr-nav .vr-btn{min-height:43px;padding:9px 17px;white-space:nowrap}.vr-menu{display:none;background:none;color:white;border:0;padding:8px}.vr-mobile{padding:10px 0 22px}.vr-mobile[hidden]{display:none}.vr-mobile a{display:block;padding:12px 0;text-decoration:none}.vr-skip{position:absolute;top:-100px;left:15px;padding:12px;background:white;z-index:60}.vr-skip:focus{top:10px}
+.vr-hero{display:grid;grid-template-columns:1fr 1fr;min-height:530px;align-items:stretch}.vr-hero-copy{padding:78px 52px 74px max(40px,calc((100vw - 1220px)/2));display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.vr-eyebrow{font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin:0 0 17px;color:var(--vr-muted)}.vr-hero h1{font-size:clamp(43px,5vw,75px);line-height:1.06;letter-spacing:-.052em;font-weight:650;margin:0 0 24px;max-width:620px}.vr-hero-copy>p:not(.vr-eyebrow){font-size:18px;line-height:1.7;color:var(--vr-muted);max-width:495px;margin:0 0 31px}.vr-actions{display:flex;gap:13px;flex-wrap:wrap}.vr-hero-image{position:relative;background:#d7e1d8;min-height:450px;overflow:hidden}.vr-hero-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center}.vr-hero-image:after{content:'';position:absolute;bottom:0;left:0;width:96px;height:8px;background:var(--vr-lime)}
+.vr-proof{background:#e9eee2;border-top:1px solid #dce3d5;border-bottom:1px solid #dce3d5}.vr-proof .vr-wrap{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:21px 0}.vr-proof span{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:650}.vr-proof svg{flex-shrink:0}
+.vr-section{padding:86px 0}.vr-section h2{font-size:clamp(32px,3.4vw,48px);line-height:1.12;letter-spacing:-.035em;margin:0 0 16px;font-weight:650}.vr-section p{color:var(--vr-muted);line-height:1.65}.vr-intro{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:34px}.vr-intro>div{max-width:680px}.vr-intro p{margin:0}.vr-link{display:inline-flex;align-items:center;gap:9px;font-weight:700;text-underline-offset:5px;font-size:15px}.vr-link svg{flex-shrink:0}.vr-sectors{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.vr-sector img{width:100%;aspect-ratio:1.65;object-fit:cover;display:block;background:#d7e1d8}.vr-sector h3{font-size:23px;letter-spacing:-.025em;line-height:1.2;margin:21px 0 9px;font-weight:650}.vr-sector p{font-size:15px;margin:0 0 18px}.vr-sector{border-bottom:1px solid #cdd7c8;padding-bottom:25px}.vr-more-sectors{display:grid;grid-template-columns:repeat(2,1fr);column-gap:42px;margin-top:26px}.vr-more-sectors a{padding:17px 0;border-bottom:1px solid #cdd7c8;text-decoration:none;display:flex;align-items:center;justify-content:space-between;font-weight:650}.vr-more-sectors a:hover{text-decoration:underline}
+.vr-feature{background:#fff}.vr-feature .vr-wrap{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}.vr-feature img{width:100%;aspect-ratio:1.25;object-fit:cover;display:block}.vr-feature p{font-size:17px}.vr-feature .vr-link{margin-top:12px}.vr-process{background:var(--vr-green);color:#fff}.vr-process p,.vr-process .vr-eyebrow{color:#dbe9d9}.vr-process .vr-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px}.vr-steps{display:grid;grid-template-columns:1fr 1fr;gap:28px}.vr-steps article{border-top:1px solid #739083;padding-top:17px}.vr-steps span{color:var(--vr-lime);font-size:14px;font-weight:700}.vr-steps h3{font-size:20px;line-height:1.2;margin:12px 0 8px}.vr-steps p{margin:0;font-size:14px}.vr-fee{font-size:14px!important;max-width:390px}
+.vr-candidate{background:#e4edcc}.vr-candidate .vr-wrap{display:flex;justify-content:space-between;align-items:center;gap:30px}.vr-candidate p{margin-bottom:0}.vr-faq .vr-wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:60px}.vr-faq details{border-bottom:1px solid #cdd7c8;padding:17px 0}.vr-faq summary{font-weight:650;cursor:pointer}.vr-faq details p{font-size:15px;margin-bottom:0}.vr-bottom{background:var(--vr-lime);padding:52px 0}.vr-bottom .vr-wrap{display:flex;justify-content:space-between;align-items:center;gap:30px}.vr-bottom h2{margin:0;font-size:clamp(29px,4vw,43px);letter-spacing:-.035em;line-height:1.15}.vr-bottom .vr-btn{background:var(--vr-green);color:white!important}.vr-bottom .vr-btn:hover{background:#245b45}
+@media(max-width:1100px){.vr-nav-links{gap:15px}.vr-nav-actions{gap:10px}.vr-wrap{width:calc(100% - 56px)}.vr-hero-copy{padding-left:28px;padding-right:30px}.vr-hero h1{font-size:clamp(42px,5.2vw,62px)}}
+@media(max-width:900px){.vr-nav-links,.vr-nav-actions{display:none}.vr-menu{display:block}.vr-nav-row{height:68px}.vr-hero{grid-template-columns:1fr}.vr-hero-copy{padding:54px 28px 48px}.vr-hero-image{min-height:0;aspect-ratio:1.65}.vr-hero h1{max-width:700px}.vr-proof .vr-wrap{flex-wrap:wrap;justify-content:flex-start;gap:14px 24px}.vr-section{padding:58px 0}.vr-feature .vr-wrap,.vr-process .vr-wrap,.vr-faq .vr-wrap{gap:30px}.vr-sectors{gap:18px}.vr-sector h3{font-size:20px}.vr-intro{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.vr-wrap{width:calc(100% - 40px)}.vr-hero-copy{padding:42px 20px 36px}.vr-hero h1{font-size:44px}.vr-hero-copy>p:not(.vr-eyebrow){font-size:16px}.vr-hero-image{aspect-ratio:1.35}.vr-btn{padding:12px 17px;gap:9px}.vr-proof .vr-wrap{flex-direction:column;align-items:flex-start}.vr-sectors,.vr-more-sectors,.vr-feature .vr-wrap,.vr-process .vr-wrap,.vr-faq .vr-wrap{grid-template-columns:1fr}.vr-candidate .vr-wrap,.vr-bottom .vr-wrap{align-items:flex-start;flex-direction:column}.vr-sectors{gap:30px}.vr-section h2{font-size:35px}}
+`;
 
 export default function Landing(){
+  const [open,setOpen]=useState(false);
   useEffect(()=>setSeo({
     title:'Vorlen | UK Permanent Recruitment Agency',
     description:'Vorlen helps UK businesses recruit permanent staff. We find suitable candidates, review their experience and help employers through the hiring process.',
@@ -42,162 +52,21 @@ export default function Landing(){
     ]
   }),[]);
 
-  return <div className="vp-site">
-    <a className="skip-link" href="#main">Skip to content</a>
 
-    <MarketingHeader/>
+  useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[open]);
+  return <div className="vr-concept">
+    <style>{styles}</style>
+    <a className="vr-skip" href="#main">Skip to content</a>
+    <header className="vr-nav"><div className="vr-wrap vr-nav-row"><VorlenBrand/><nav className="vr-nav-links" aria-label="Primary navigation">{links.map(([label,to])=>to.startsWith('#')?<a href={to} key={to}>{label}</a>:<Link key={to} to={to}>{label}</Link>)}</nav><div className="vr-nav-actions"><Link className="vr-signin" to="/login">Sign in</Link><Link className="vr-btn" to="/contact?reason=employer">Discuss a vacancy <ArrowRight size={17}/></Link></div><button className="vr-menu" type="button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="vr-mobile-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div><nav id="vr-mobile-menu" className="vr-mobile vr-wrap" hidden={!open} aria-label="Mobile navigation">{links.map(([label,to])=>to.startsWith('#')?<a href={to} key={to} onClick={()=>setOpen(false)}>{label}</a>:<Link key={to} to={to} onClick={()=>setOpen(false)}>{label}</Link>)}<Link to="/login">Sign in</Link><Link to="/contact?reason=employer">Discuss a vacancy</Link></nav></header>
     <main id="main">
-      <section className="vp-hero">
-        <div className="vp-hero-media" aria-hidden="true">
-          <img
-            src="/images/vorlen-hero-colleague.webp"
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-        <div className="vp-hero-copy">
-          <p className="vp-kicker">UK PERMANENT RECRUITMENT</p>
-          <h1>Hiring permanent staff? Start with a better shortlist.</h1>
-          <p className="vp-lead">Tell us who you need to hire and what the job involves. We search for suitable people, speak to them about the role and explain why we think they are worth meeting.</p><p className="vp-hero-fee">Our standard fee is 15% of the agreed first-year salary, subject to written terms. We agree the fee and payment terms with you before starting.</p>
-          <div className="vp-hero-actions">
-            <Link className="vp-btn" to="/contact?reason=employer">Discuss your vacancy <ArrowRight size={17}/></Link>
-            <Link className="vp-text-link" to="/careers">Looking for a role? View opportunities</Link>
-          </div>
-          <div className="vp-proof-row" aria-label="Vorlen service principles">
-            <span><CheckCircle2 size={16}/> Permanent recruitment</span>
-            <span><CheckCircle2 size={16}/> UK-wide search</span>
-            <span><CheckCircle2 size={16}/> Candidates we have spoken to</span>
-          </div>
-        </div>
-
-        <aside className="vp-hero-panel" aria-label="What employers can expect">
-          <div className="vp-panel-label">WHAT YOU CAN EXPECT</div>
-          <div className="vp-panel-item">
-            <span>01</span>
-            <div><strong>Tell us what you need</strong><p>We ask about the work, salary and experience you need.</p></div>
-          </div>
-          <div className="vp-panel-item">
-            <span>02</span>
-            <div><strong>We will start looking</strong><p>We search for people whose experience fits your brief.</p></div>
-          </div>
-        </aside>
-      </section>
-
-      <section className="vp-people-feature" aria-labelledby="vp-people-feature-title">
-        <div className="vp-people-feature-image">
-          <img
-            src="/images/vorlen-team-meeting.webp"
-            alt="Colleagues sharing ideas during a workplace meeting"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className="vp-people-feature-copy">
-          <p className="vp-kicker">PEOPLE FIRST, ALWAYS</p>
-          <h2 id="vp-people-feature-title">First, we get to know the job.</h2>
-          <p>A job title alone rarely tells the whole story. We ask about the day-to-day work, who the person will work with and what experience really matters.</p>
-          <Link className="vp-text-link" to="/employers">How we work with employers <ArrowRight size={15}/></Link><p><Link className="vp-text-link" to="/tools/recruitment-fee-calculator">Calculate your recruitment fee <ArrowRight size={15}/></Link></p><p><Link className="vp-text-link" to="/tools/recruitment-brief-template">Create your recruitment brief <ArrowRight size={15}/></Link></p>
-        </div>
-      </section>
-
-      <section className="vp-services">
-        <div className="vp-section-head">
-          <p className="vp-kicker">WHAT WE DO</p>
-          <h2>We help you hire permanent staff.</h2>
-          <Link to="/services/permanent-recruitment">Explore our recruitment service <ArrowRight size={15}/></Link>
-        </div>
-        <div className="vp-service-grid">
-          {services.map(({icon:Icon,title,copy})=><article key={title}>
-            <Icon size={22}/>
-            <h3>{title}</h3>
-            <p>{copy}</p>
-          </article>)}
-        </div>
-      </section>
-
-      <section className="vp-specialisms" aria-labelledby="vp-specialisms-title">
-        <div className="vp-section-head">
-          <p className="vp-kicker">RECRUITMENT SPECIALISMS</p>
-          <h2 id="vp-specialisms-title">Looking for someone with the right experience?</h2>
-          <p>Whether you need an engineer, an accountant or someone to keep the office running, tell us about the position and we will talk through your options.</p>
-        </div>
-        <div className="vp-specialisms-grid">
-          {[
-            ['Engineering & technical','Permanent roles requiring relevant technical knowledge, qualifications and practical experience.','/sectors/engineering'],
-            ['HGV & logistics','Permanent Class 1 and Class 2 driver recruitment for transport employers.','/sectors/hgv-driver-recruitment'],
-            ['Transport operations','Permanent transport planners, fleet coordinators and logistics staff in Cheshire.','/sectors/transport-logistics-recruitment-cheshire'],
-            ['Telesales & inside sales','Permanent telesales executives, appointment setters and inside sales professionals.','/sectors/telesales-recruitment'],
-            ['Residential childcare','Permanent residential childcare and senior support worker recruitment for children’s homes in England.','/sectors/childrens-residential-care-recruitment'],
-            ['Office & administration','Reliable administrative and operational support, from office staff to experienced coordinators.'],
-            ['Accounting & finance','Finance and accounts positions where accuracy, experience and attention to detail count.']
-          ].map(([title,copy,route])=><article key={title}><h3>{title}</h3><p>{copy}</p><Link to={route||'/contact'}>{route?'Explore recruitment':'Discuss a role'} <ArrowRight size={15}/></Link></article>)}
-        </div>
-        <p className="vp-section-note">Based in Greater Manchester, supporting permanent recruitment enquiries across the UK. Every assignment is reviewed individually.</p>
-      </section>
-
-      <section className="vp-process">
-        <div className="vp-process-intro">
-          <p className="vp-kicker vp-kicker-light">OUR APPROACH</p>
-          <h2>Here's how we work with you.</h2>
-          <p>You'll deal with people who understand your vacancy and can talk you through the next steps.</p>
-        </div>
-        <div className="vp-process-list">
-          {steps.map(([n,title,copy])=><article key={n}>
-            <span>{n}</span>
-            <div><h3>{title}</h3><p>{copy}</p></div>
-          </article>)}
-        </div>
-      </section>
-
-      <section className="vp-confidence">
-        <div>
-          <ShieldCheck size={26}/>
-          <p className="vp-kicker">RECRUITMENT WITH ACCOUNTABILITY</p>
-          <h2>You decide who gets an interview.</h2>
-        </div>
-        <div className="vp-confidence-copy">
-          <p className="vp-confidence-intro">We review each introduction against your brief, check that candidates are happy for their details to be shared and leave the final hiring decision with you.</p>
-          <div className="vp-assurance-list">
-            <article className="vp-assurance-item"><span className="vp-assurance-number" aria-hidden="true">01</span><div><h3>Assessed against your vacancy</h3><p>We look at the experience and skills you told us matter.</p></div></article>
-            <article className="vp-assurance-item"><span className="vp-assurance-number" aria-hidden="true">02</span><div><h3>Shared with permission</h3><p>We only share candidate details when we have the right permission.</p></div></article>
-            <article className="vp-assurance-item"><span className="vp-assurance-number" aria-hidden="true">03</span><div><h3>Decisions stay human</h3><p>Our team checks introductions. You decide who you'd like to meet.</p></div></article>
-          </div>
-        </div>
-      </section>
-
-      <section className="vp-discover" aria-labelledby="vp-discover-title">
-        <div className="vp-section-head">
-          <p className="vp-kicker">CURRENT OPPORTUNITIES</p>
-          <h2 id="vp-discover-title">Looking for your next role?</h2>
-          <p>Browse published vacancies and apply directly through Vorlen Careers.</p>
-          <Link to="/careers">Browse live opportunities <ArrowRight size={16}/></Link>
-        </div>
-      </section>
-
-      <section className="vp-faq">
-        <div className="vp-faq-head">
-          <p className="vp-kicker">COMMON QUESTIONS</p>
-          <h2>Questions employers often ask.</h2>
-        </div>
-        <div className="vp-faq-list">
-          {faqs.map(([q,a])=><details key={q}>
-            <summary><span>{q}</span><ChevronDown size={18}/></summary>
-            <p>{a}</p>
-          </details>)}
-        </div>
-      </section>
-
-      <section className="vp-final">
-        <div>
-          <p className="vp-kicker vp-kicker-light">HAVE A ROLE TO FILL?</p>
-          <h2>Let's talk about your vacancy.</h2>
-          <p>Tell us what you need and we will get back to you.</p>
-        </div>
-        <Link className="vp-final-btn" to="/contact">Discuss a vacancy <ArrowRight size={17}/></Link>
-      </section>
-    </main>
-
-    <MarketingFooter/>
+      <section className="vr-hero"><div className="vr-hero-copy"><p className="vr-eyebrow">Permanent recruitment across the UK</p><h1>Good people.<br/>Better business.</h1><p>We connect ambitious businesses with the right people, and help talented individuals find their next opportunity.</p><div className="vr-actions"><Link className="vr-btn" to="/contact?reason=employer">Hire staff <ArrowRight size={18}/></Link><Link className="vr-btn vr-secondary" to="/careers">Find a job <ArrowRight size={18}/></Link></div></div><div className="vr-hero-image"><img src="/images/vorlen-hero-colleague.webp" alt="" fetchPriority="high" decoding="async"/></div></section>
+      <div className="vr-proof"><div className="vr-wrap">{['Permanent recruitment','UK-wide candidate search','Human-led candidate assessment'].map(x=><span key={x}><CheckCircle2 size={20}/>{x}</span>)}</div></div>
+      <section className="vr-section" id="specialisms" style={{scrollMarginTop:100}}><div className="vr-wrap"><div className="vr-intro"><div><p className="vr-eyebrow">Our specialisms</p><h2>Expertise where it matters.</h2><p>From technical specialists to commercial teams, we help employers find people with the right experience.</p></div><Link className="vr-link" to="/employers">Recruitment for employers <ArrowRight size={17}/></Link></div><div className="vr-sectors">{sectors.map(s=><article className="vr-sector" key={s.to}><img src={s.image} alt="" loading="lazy"/><h3>{s.title}</h3><p>{s.copy}</p><Link className="vr-link" to={s.to}>Explore specialism <ArrowRight size={16}/></Link></article>)}</div><div className="vr-more-sectors">{otherSectors.map(([label,to])=><Link key={to} to={to}>{label}<ArrowRight size={18}/></Link>)}</div></div></section>
+      <section className="vr-section vr-feature"><div className="vr-wrap"><img src="/images/vorlen-team-meeting.webp" alt="Colleagues in a workplace meeting" loading="lazy"/><div><p className="vr-eyebrow">A more personal approach</p><h2>Recruitment starts with a conversation.</h2><p>We take time to understand your business, the vacancy and the people you need. We speak to suitable candidates before recommending them, so you can focus on making the right hiring decision.</p><Link className="vr-link" to="/about">Get to know Vorlen <ArrowRight size={17}/></Link></div></div></section>
+      <section className="vr-section vr-process"><div className="vr-wrap"><div><p className="vr-eyebrow">How we work</p><h2>From your first brief to your next hire.</h2><p>Clear communication, thoughtful assessment and support at every stage.</p><p className="vr-fee">Our standard permanent recruitment fee is 15% of the agreed first-year salary, subject to written terms.</p><Link className="vr-link" to="/tools/recruitment-fee-calculator">Calculate your recruitment fee <ArrowRight size={16}/></Link></div><div className="vr-steps">{[['Understand the brief','We discuss your role, salary and priorities.'],['Search the market','We identify people whose experience fits.'],['Assess suitability','We speak with candidates before making introductions.'],['Support your decision','We coordinate interviews and next steps.']].map(([title,copy],i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div></section>
+      <section className="vr-section vr-candidate"><div className="vr-wrap"><div><p className="vr-eyebrow">For candidates</p><h2>Ready for your next move?</h2><p>Explore published opportunities and find a role that works for you.</p></div><Link className="vr-btn" to="/careers">Browse vacancies <ArrowRight size={17}/></Link></div></section>
+      <section className="vr-section vr-faq"><div className="vr-wrap"><div><p className="vr-eyebrow">Frequently asked questions</p><h2>Good to know.</h2></div><div>{faqs.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
+      <section className="vr-bottom"><div className="vr-wrap"><h2>Have a vacancy to fill?</h2><Link className="vr-btn" to="/contact?reason=employer">Discuss your vacancy <ArrowRight size={17}/></Link></div></section>
+    </main><MarketingFooter/>
   </div>
 }
