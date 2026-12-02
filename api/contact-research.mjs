@@ -1,3 +1,4 @@
+import {requireManager} from '../src/lib/intelligenceAuth.mjs';
 import {reviewContact,contactResearchNote} from '../src/lib/contactResearch.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const ANON=process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY||'';
@@ -13,14 +14,9 @@ export default async function handler(req,res){
  if(req.method!=='POST')return reply(res,405,{error:'Method not allowed'});
  if(!ANON||!SERVICE)return reply(res,503,{error:'Contact research is not configured.'});
  try{
-  const token=String(req.headers.authorization||'').match(/^Bearer (\S+)$/i)?.[1];
-  if(!token)return reply(res,401,{error:'Sign in required.'});
-  const u=await fetch(SUPA+'/auth/v1/user',{headers:{apikey:ANON,authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});
-  if(!u.ok)return reply(res,401,{error:'Invalid session.'});
-  const user=await u.json();
-  if(!uuid(user.id))return reply(res,401,{error:'Invalid session.'});
-  const [profile]=await rest('profiles',{id:'eq.'+user.id,select:'id,company_id,role'});
-  if(!profile||!uuid(profile.company_id)||!['owner','manager'].includes(profile.role))return reply(res,403,{error:'Management access required.'});
+  const auth=await requireManager(req,{url:SUPA,anon:ANON});
+  if(auth.error)return reply(res,auth.status,{error:auth.error});
+  const {user,profile,headers,token}=auth;
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{return reply(res,400,{error:'Invalid JSON.'})}
   if(!uuid(body?.client_id))return reply(res,400,{error:'Select a client.'});
   const [client]=await rest('clients',{id:'eq.'+body.client_id,company_id:'eq.'+profile.company_id,select:'id,company_name,website,status,call_status'});
