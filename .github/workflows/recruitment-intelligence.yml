@@ -1,0 +1,24 @@
+name: Recruitment intelligence checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'api/**'
+      - 'tests/**'
+      - '.github/workflows/recruitment-intelligence.yml'
+      - 'package*.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/recruitment-intelligence.test.mjs tests/hiring-discovery.test.mjs tests/research-search.test.mjs
+      - run: npm run typecheck
+      - run: node --check api/recruitment-research.mjs && node --check api/hiring-discovery.mjs
