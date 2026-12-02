@@ -37,20 +37,22 @@ export default async function handler(req,res){
   const rows=await getNotes('prospect_outcome',{client_id:'eq.'+client.id});
   if(rows.length>=1000)return reply(res,409,{error:'Client outcome history capacity reached.'});
   const latest=latestOutcomes(rows).get(client.id);
-  if(b.action==='history')return reply(res,200,{latest:latest||null,history:rows.flatMap(r=>{try{return [{id:r.id,...JSON.parse(r.note)}]}catch{return []}}).slice(0,50)});
+  const meeting=latestOutcomes(rows,true).get(client.id);
+  if(b.action==='history')return reply(res,200,{latest:latest||null,meeting:meeting||null,history:rows.flatMap(r=>{try{return [{id:r.id,...JSON.parse(r.note)}]}catch{return []}}).slice(0,50)});
   if(b.action==='calendar'){
-   if(!latest||latest.kind!=='meeting_confirmed')return reply(res,409,{error:'No current confirmed meeting.'});
-   return reply(res,200,{calendar:calendarFile(client,latest),filename:'vorlen-recruitment-meeting.ics'});
+   if(!meeting||meeting.kind!=='meeting_confirmed')return reply(res,409,{error:'No current confirmed meeting.'});
+   return reply(res,200,{calendar:calendarFile(client,meeting),filename:'vorlen-recruitment-meeting.ics'});
   }
   let outcome;try{outcome=validateOutcome(b,client)}catch(e){return reply(res,400,{error:e.message})}
   if(['meeting_cancelled','meeting_completed'].includes(outcome.kind)){
-   if(!latest||!['meeting_proposed','meeting_confirmed'].includes(latest.kind)||outcome.kind==='meeting_completed'&&(latest.kind!=='meeting_confirmed'||Date.parse(latest.end)>Date.now()))return reply(res,409,{error:'A relevant prior meeting is required; completed meetings must have ended.'});
-   outcome={...outcome,start:latest.start,end:latest.end,mode:latest.mode,previous_id:latest.id};
+   if(!meeting||!['meeting_proposed','meeting_confirmed'].includes(meeting.kind)||outcome.kind==='meeting_completed'&&(meeting.kind!=='meeting_confirmed'||Date.parse(meeting.end)>Date.now()))return reply(res,409,{error:'A relevant prior meeting is required; completed meetings must have ended.'});
+   outcome={...outcome,start:meeting.start,end:meeting.end,mode:meeting.mode,previous_id:meeting.id};
   }
+  if(['meeting_proposed','meeting_confirmed'].includes(outcome.kind)&&meeting?.kind==='meeting_confirmed'&&Date.parse(meeting.end)>Date.now())return reply(res,409,{error:'Cancel the current confirmed meeting before recording a new one.'});
   if(outcome.kind==='meeting_confirmed'){
    const all=await getNotes('prospect_outcome');
    if(all.length>=1000)return reply(res,409,{error:'Meeting calendar capacity reached.'});
-   if(meetingConflict(outcome,latestOutcomes(all),client.id))return reply(res,409,{error:'Overlaps another recorded confirmed employer meeting. Check your calendar.'});
+   if(meetingConflict(outcome,latestOutcomes(all,true),client.id))return reply(res,409,{error:'Overlaps another recorded confirmed employer meeting. Check your calendar.'});
   }
   const id=randomUUID();
   await rest('client_contact_notes',{select:'id'},service,{method:'POST',headers:{prefer:'return=representation'},body:JSON.stringify({id,company_id:profile.company_id,client_id:client.id,note_type:'prospect_outcome',source:'recruitment_intelligence',note:JSON.stringify(outcome),created_by:user.id})});
