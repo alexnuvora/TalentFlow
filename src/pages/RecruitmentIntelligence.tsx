@@ -6,6 +6,7 @@ import AiOutreachDraft from '../components/AiOutreachDraft';
 import CampaignPlanner from '../components/CampaignPlanner';
 import CampaignTracking from '../components/CampaignTracking';
 import MostPlaceableCandidate from '../components/MostPlaceableCandidate';
+import TalentSourcing from '../components/TalentSourcing';
 import {Link} from 'react-router-dom';
 import {Search,RefreshCw,ExternalLink,Copy,BrainCircuit} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -91,6 +92,7 @@ export default function RecruitmentIntelligence(){
    <CampaignPlanner key={'campaign-'+companyId} clients={clients} signals={signals} now={now}/>
    <CampaignTracking key={'tracking-'+companyId} clients={clients} signals={signals}/>
    <MostPlaceableCandidate key={'mpc-'+companyId}/>
+   <TalentSourcing key={'talent-'+companyId}/>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,margin:'16px 0'}}>
     {stages.map(stage=><Card key={stage}><span className="metric-label">{labels[stage]}</span><h2>{counts[stage]}</h2><Button variant="ghost" onClick={()=>{setFilter(stage);setVisible(25)}}>View queue</Button></Card>)}
    </div>
