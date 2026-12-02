@@ -1,4 +1,4 @@
-import {outreachContext,outreachPrompt,validateOutreach,agnesConfigured} from '../_shared/intelligence-outreach.mjs';
+import {outreachContext,outreachPrompt,validateOutreach,agnesConfigured,agnesReadiness} from '../_shared/intelligence-outreach.mjs';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -20,10 +20,12 @@ Deno.serve(async req=>{
   const{data:{user}}=await udb.auth.getUser();if(!user)return json({error:'Authentication required'},401);
   const{data:p}=await udb.from('profiles').select('company_id,role').eq('id',user.id).maybeSingle();
   const b=await req.json(),action=String(b.action||'');
-  if(action==='intelligence_outreach'){
+  if(action==='intelligence_outreach'||action==='intelligence_outreach_status'){
     if(!p||!['owner','manager'].includes(p.role)||user.is_anonymous)return json({error:'Management access required'},403);
     const[{data:manager},{data:company},{data:ready}]=await Promise.all([udb.rpc('is_manager'),udb.rpc('current_company_id'),db.rpc('ai_governance_ready',{p_company:p.company_id})]);
-    if(manager!==true||company!==p.company_id||ready!==true)return json({error:'Workspace management and AI governance approval required.'},403);
+    if(manager!==true||company!==p.company_id)return json({error:'Workspace management approval required.'},403);
+    if(action==='intelligence_outreach_status')return json(agnesReadiness({base:Deno.env.get('AI_BASE_URL'),model:Deno.env.get('AI_MODEL'),key:Deno.env.get('AI_API_KEY'),approved:Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')==='true',governance:ready===true}));
+    if(ready!==true)return json({error:'Workspace AI governance approval required.'},403);
     if(Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')!=='true'||!agnesConfigured(Deno.env.get('AI_BASE_URL'),Deno.env.get('AI_MODEL'),Deno.env.get('AI_API_KEY')))return json({error:'Agnes AI outreach is disabled or not configured.'},503);
     const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
     if(!uuid(b.client_id)||!uuid(b.vacancy_id))return json({error:'Select a client and vacancy.'},400);

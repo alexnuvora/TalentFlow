@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {agnesConfigured,outreachContext as edgeContext,validateOutreach as edgeValidate} from '../supabase/functions/_shared/intelligence-outreach.mjs';
+import {agnesConfigured,agnesReadiness,outreachContext as edgeContext,validateOutreach as edgeValidate} from '../supabase/functions/_shared/intelligence-outreach.mjs';
 import {outreachContext,validateOutreach} from '../src/lib/outreachDraft.mjs';
 test('outreach accepts only the approved Agnes text endpoint and configured text models',()=>{
  for(const model of ['agnes-2.5-flash','agnes-3.0-flash','agnes-2.5-pro'])assert.equal(agnesConfigured('https://apihub.agnes-ai.com/v1/',model,'test-key'),true);
@@ -15,4 +15,12 @@ test('edge and gateway use equivalent evidence and draft validation',()=>{
  const output={body:'Hello, I noticed Example Ltd advertised an Engineer position and wondered whether recruitment is still ongoing. Would a brief conversation about recruitment support be useful?'};
  assert.deepEqual(edgeValidate(output,context),validateOutreach(output,context));
  assert.throws(()=>edgeContext(client,{...vacancy,status:'removed'},'direct',now));
+});
+
+test('Agnes readiness is configuration-only and never exposes a credential or claims a live test',()=>{
+ const settings={base:'https://apihub.agnes-ai.com/v1',model:'agnes-2.5-flash',key:'secret-test-key',approved:true,governance:true};
+ const ready=agnesReadiness(settings);
+ assert.deepEqual(ready,{provider:'agnes',configured:true,feature_approved:true,governance_approved:true,ready:true,live_request_tested:false});
+ assert.doesNotMatch(JSON.stringify(ready),/secret-test-key/);
+ for(const patch of [{approved:false},{governance:false},{base:'https://api.openai.com/v1'},{key:''}])assert.equal(agnesReadiness({...settings,...patch}).ready,false);
 });

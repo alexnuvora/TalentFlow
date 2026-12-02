@@ -18,6 +18,13 @@ export default async function handler(req,res){
   if(auth.error)return reply(res,auth.status,{error:auth.error});
   const {user,profile,headers,token}=auth;
   let input;try{input=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{return reply(res,400,{error:'Invalid JSON.'})}
+  if(input?.action==='status'){
+   const r=await fetch(SUPA+'/functions/v1/partner-ai-tools',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action:'intelligence_outreach_status'}),redirect:'error',signal:AbortSignal.timeout(10000)});
+   if(!r.ok)return reply(res,r.status===401||r.status===403?r.status:503,{error:'Agnes readiness check unavailable. Verify the deployed AI function.'});
+   const raw=await r.json();
+   if(raw.provider!=='agnes'||typeof raw.configured!=='boolean'||typeof raw.feature_approved!=='boolean'||typeof raw.governance_approved!=='boolean'||raw.live_request_tested!==false)return reply(res,503,{error:'Agnes readiness response unavailable.'});
+   return reply(res,200,{provider:'agnes',configured:raw.configured,feature_approved:raw.feature_approved,governance_approved:raw.governance_approved,ready:raw.configured&&raw.feature_approved&&raw.governance_approved,live_request_tested:false});
+  }
   if(!uuid(input?.client_id)||!uuid(input?.vacancy_id))return reply(res,400,{error:'Select a client and vacancy.'});
   const [clients,vacancies]=await Promise.all([
    read('clients',{id:'eq.'+input.client_id,company_id:'eq.'+profile.company_id,select:'id,company_name,status,call_status'},headers),

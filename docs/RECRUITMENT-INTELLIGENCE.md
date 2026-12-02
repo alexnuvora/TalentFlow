@@ -17,7 +17,7 @@ The `/api/recruitment-research` route provides transient UK hiring and corporate
 Provider onboarding, distributed throttling, licensed data enrichment, CRM contact verification, automated scheduling, candidate matching extensions, campaign approvals and MPC.
 
 ## AI outreach drafts
-- Configure a server-only OpenAI API key and a compatible chat-completions model using AI_API_KEY/AI_MODEL (or OPENAI_API_KEY/OPENAI_MODEL). This adapter uses the fixed OpenAI API endpoint; do not reuse a key issued by another provider.
+- Reuse the existing Supabase Agnes AI configuration. See the Agnes AI provider alignment section below; no separate Vercel AI credentials or OpenAI fallback are required for outreach.
 - Set VORLEN_AI_OUTREACH_APPROVED=true only after confirming the provider configuration and workspace AI governance. The endpoint checks the existing ai_governance_ready RPC on every generation.
 - Only company name, vacancy title, location and selected writing style are included in model input. No contact details, notes, CVs or message history are passed to it.
 - AI text is untrusted until a manager reviews its claims. Mandatory signature and opt-out footer are attached locally. The API never sends messages, updates recipients or stores the draft. Use existing client email preview and compliance checks separately.
@@ -57,3 +57,5 @@ The Hobby plan rejected the previous deployment at the output deployment step be
 
 ## Agnes AI provider alignment (supersedes earlier OpenAI/Vercel configuration)
 The recruitment intelligence outreach action now delegates to the existing Supabase partner-ai-tools provider integration, using the current AI_API_KEY, AI_MODEL and AI_BASE_URL server secrets. The new management-only action requires the Agnes international endpoint https://apihub.agnes-ai.com/v1 and an Agnes text model (flash/pro), explicit Supabase edge secret VORLEN_AI_OUTREACH_APPROVED=true, and workspace AI governance approval. No OpenAI fallback or duplicated key is used for this action. The edge function independently checks current tenant vacancy evidence and validates the draft, and the Vercel gateway validates it again. Existing partner actions keep their original access restrictions. Deploy and verify the updated edge function in an isolated staging environment before enabling the action; no provider secrets were read or modified, and no live AI requests were issued.
+
+The management-only Agnes readiness check is accessible from the writing assistant and returns configuration and governance booleans only. It does not issue a model request or expose secret values. A positive status is not proof of provider availability or a successful generation. The connected Supabase project is the live workspace; the updated function is not deployed as part of preview testing.
