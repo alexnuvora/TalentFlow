@@ -1,3 +1,4 @@
+import {requireManager} from '../src/lib/intelligenceAuth.mjs';
 import {outreachContext,outreachPrompt,validateOutreach} from '../src/lib/outreachDraft.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const ANON=process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY||'';
@@ -16,15 +17,9 @@ export default async function handler(req,res){
  if(req.method!=='POST')return reply(res,405,{error:'Method not allowed'});
  if(!ANON||!SERVICE)return reply(res,503,{error:'Authentication or governance configuration is unavailable.'});
  try{
-  const token=String(req.headers.authorization||'').match(/^Bearer (\S+)$/i)?.[1];
-  if(!token)return reply(res,401,{error:'Sign in required.'});
-  const headers={apikey:ANON,authorization:'Bearer '+token};
-  const u=await fetch(SUPA+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)});
-  if(!u.ok)return reply(res,401,{error:'Invalid session.'});
-  const user=await u.json();
-  if(!uuid(user.id))return reply(res,401,{error:'Invalid session.'});
-  const [profile]=await read('profiles',{id:'eq.'+user.id,select:'id,company_id,role'},headers);
-  if(!profile||!uuid(profile.company_id)||!['owner','manager'].includes(profile.role))return reply(res,403,{error:'Management access required.'});
+  const auth=await requireManager(req,{url:SUPA,anon:ANON});
+  if(auth.error)return reply(res,auth.status,{error:auth.error});
+  const {user,profile,headers,token}=auth;
   let input;try{input=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{return reply(res,400,{error:'Invalid JSON.'})}
   if(!uuid(input?.client_id)||!uuid(input?.vacancy_id))return reply(res,400,{error:'Select a client and vacancy.'});
   const [clients,vacancies]=await Promise.all([
