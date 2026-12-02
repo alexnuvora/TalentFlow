@@ -1,3 +1,4 @@
+import {requireManager} from '../src/lib/intelligenceAuth.mjs';
 import {mpcEligibility,mpcMatches,mpcDraft} from '../src/lib/mpc.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const ANON=process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY||'';
@@ -14,14 +15,9 @@ export default async function handler(req,res){
  if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
  if(!ANON)return send(res,503,{error:'MPC authentication is not configured.'});
  try{
-  const token=String(req.headers.authorization||'').match(/^Bearer (\S+)$/i)?.[1];
-  if(!token)return send(res,401,{error:'Sign in required.'});
-  const headers={apikey:ANON,authorization:'Bearer '+token};
-  const u=await fetch(SUPA+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)});
-  if(!u.ok)return send(res,401,{error:'Invalid session.'});
-  const user=await u.json();if(!uuid(user.id))return send(res,401,{error:'Invalid session.'});
-  const [profile]=await read('profiles',{id:'eq.'+user.id,select:'id,role,company_id'},headers);
-  if(!profile||!uuid(profile.company_id)||!['owner','manager'].includes(profile.role))return send(res,403,{error:'Management access required.'});
+  const auth=await requireManager(req,{url:SUPA,anon:ANON});
+  if(auth.error)return send(res,auth.status,{error:auth.error});
+  const {user,profile,headers,token}=auth;
   const gateResponse=await fetch(SUPA+'/rest/v1/rpc/candidate_processing_allowed',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({p_company_id:profile.company_id}),signal:AbortSignal.timeout(8000)});
   if(!gateResponse.ok||await gateResponse.json()!==true)return send(res,409,{error:'Candidate processing is disabled for this workspace.'});
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{return send(res,400,{error:'Invalid JSON.'})}
