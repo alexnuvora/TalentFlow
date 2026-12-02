@@ -31,7 +31,11 @@ export default async function handler(req,res){
   if(normaliseCompany(client.company_name)!==normaliseCompany(record.company_name))return send(res,409,{error:'Company name must match the selected client.'});
   if(['closed','paused'].includes(client.status)||['do_not_contact','do_not_call','not_interested','wrong_number'].includes(client.call_status))return send(res,409,{error:'Excluded client.'});
   const now=new Date();
-  const [saved]=await rest('client_external_vacancies',{on_conflict:'company_id,client_id,source_url,title',select:'id'},{method:'POST',headers:{prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({company_id:profile.company_id,client_id:client.id,title:record.title,location:record.location||null,source_url:record.source_url,source_domain:new URL(record.source_url).hostname,source_type:'web',evidence_excerpt:record.evidence_excerpt,last_verified_at:now.toISOString(),expires_at:new Date(now.getTime()+48*3600000).toISOString(),status:'verified',discovered_by:'manual_review:'+user.id})});
+  const payload={company_id:profile.company_id,client_id:client.id,title:record.title,location:record.location||null,source_url:record.source_url,source_domain:new URL(record.source_url).hostname,source_type:'web',evidence_excerpt:record.evidence_excerpt,last_verified_at:now.toISOString(),expires_at:new Date(now.getTime()+48*3600000).toISOString(),status:'verified',discovered_by:'manual_review:'+user.id};
+  const [inserted]=await rest('client_external_vacancies',{on_conflict:'company_id,client_id,source_url,title',select:'id'},{method:'POST',headers:{prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(payload)});
+  // A removed vacancy must never be restored by a fresh import or concurrent recheck.
+  const [saved]=inserted?[inserted]:await rest('client_external_vacancies',{company_id:'eq.'+profile.company_id,client_id:'eq.'+client.id,source_url:'eq.'+record.source_url,title:'eq.'+record.title,status:'in.(verified,stale)',select:'id'},{method:'PATCH',headers:{prefer:'return=representation'},body:JSON.stringify(payload)});
+  if(!saved)return send(res,409,{error:'Vacancy is removed or no longer available for revalidation.'});
   return send(res,200,{id:saved.id});
  }catch{return send(res,500,{error:'Could not save reviewed vacancy. No outreach was initiated.'})}
 }
