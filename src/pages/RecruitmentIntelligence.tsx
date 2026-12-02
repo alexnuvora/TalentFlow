@@ -6,6 +6,7 @@ import BusinessEnrichment from '../components/BusinessEnrichment';
 import AiOutreachDraft from '../components/AiOutreachDraft';
 import CampaignPlanner from '../components/CampaignPlanner';
 import CampaignTracking from '../components/CampaignTracking';
+import CampaignExecution from '../components/CampaignExecution';
 import MostPlaceableCandidate from '../components/MostPlaceableCandidate';
 import TalentSourcing from '../components/TalentSourcing';
 import {Link} from 'react-router-dom';
@@ -84,7 +85,7 @@ export default function RecruitmentIntelligence(){
  if(!allowed||!companyId)return <div className="page"><div className="notice">Workspace owner or manager access required.</div></div>;
  return <div className="page">
   <div className="page-actions"><div><div className="eyebrow">BUSINESS DEVELOPMENT</div><h2>Recruitment intelligence</h2><p>Turn public hiring research into an evidence-led prospecting queue.</p></div><Button variant="ghost" disabled={loading} onClick={()=>setRevision(r=>r+1)}><RefreshCw size={16}/> Refresh</Button></div>
-  <div className="notice"><strong>Research and drafts only</strong><p>Current vacancy evidence is not consent or outreach approval. Verify the original advert, agency restrictions, contact identity, subscriber classification and suppression status in the client workspace before contacting anyone. This module never sends email or starts calls.</p></div>
+  <div className="notice"><strong>Research and drafts only</strong><p>Current vacancy evidence is not consent or outreach approval. Verify the original advert, agency restrictions, contact identity, subscriber classification and suppression status in the client workspace before contacting anyone. Research does not authorise outreach. The separate execution queue requires explicit approval and enabled server configuration before an initial email can be sent.</p></div>
   <LiveResearch key={'live-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
   <BusinessEnrichment key={'enrichment-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
   <ContactResearch key={'contact-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
@@ -93,6 +94,7 @@ export default function RecruitmentIntelligence(){
   {loading?<div className="loading">Loading workspace hiring research…</div>:!error&&loadedCompany===companyId&&<>
    <CampaignPlanner key={'campaign-'+companyId} clients={clients} signals={signals} now={now}/>
    <CampaignTracking key={'tracking-'+companyId} clients={clients} signals={signals}/>
+   <CampaignExecution key={'execution-'+companyId} clients={clients} signals={signals}/>
    <MostPlaceableCandidate key={'mpc-'+companyId}/>
    <TalentSourcing key={'talent-'+companyId}/>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,margin:'16px 0'}}>
