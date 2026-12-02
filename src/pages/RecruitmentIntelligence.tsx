@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import HiringDiscovery from '../components/HiringDiscovery';
 import LiveResearch from '../components/LiveResearch';
 import ContactResearch from '../components/ContactResearch';
+import AiOutreachDraft from '../components/AiOutreachDraft';
 import {Link} from 'react-router-dom';
 import {Search,RefreshCw,ExternalLink,Copy,BrainCircuit} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -98,7 +99,7 @@ export default function RecruitmentIntelligence(){
     })}
    </Card>)}</div>
    {visible<filtered.length&&<Button variant="ghost" onClick={()=>setVisible(v=>v+25)}>Load more</Button>}
-   {selected&&<Card className="form-card"><div className="card-head"><div><h3><BrainCircuit size={18}/> Evidence-based introduction</h3><p>Template draft, not AI-generated and not approved for sending.</p></div><Button variant="ghost" onClick={()=>setSelected(null)}>Close</Button></div>{draft?<><label>Subject<input readOnly value={draft.subject}/></label><label>Message<textarea readOnly rows={12} value={draft.message}/></label><div className="button-row"><Button onClick={copyDraft}><Copy size={15}/> Copy draft</Button><Link to={'/dashboard/clients/'+encodeURIComponent(selected.clientId)}>Review contact compliance</Link></div>{copyMessage&&<p role="status">{copyMessage}</p>}</>:<p>The vacancy is no longer current or this prospect is excluded. Recheck the source before drafting.</p>}</Card>}
+   {selected&&<Card className="form-card"><div className="card-head"><div><h3><BrainCircuit size={18}/> Evidence-based introduction</h3><p>Template draft, not AI-generated and not approved for sending.</p></div><Button variant="ghost" onClick={()=>setSelected(null)}>Close</Button></div>{draft?<><label>Subject<input readOnly value={draft.subject}/></label><label>Message<textarea readOnly rows={12} value={draft.message}/></label><div className="button-row"><Button onClick={copyDraft}><Copy size={15}/> Copy draft</Button><Link to={'/dashboard/clients/'+encodeURIComponent(selected.clientId)}>Review contact compliance</Link></div>{copyMessage&&<p role="status">{copyMessage}</p>}{current&&vacancy&&<AiOutreachDraft key={current.client.id+'-'+vacancy.id} client={current.client} vacancy={vacancy}/>}</>:<p>The vacancy is no longer current or this prospect is excluded. Recheck the source before drafting.</p>}</Card>}
   </>}
  </div>
 }
