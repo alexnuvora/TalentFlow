@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import HiringDiscovery from '../components/HiringDiscovery';
+import LiveResearch from '../components/LiveResearch';
 import {Link} from 'react-router-dom';
 import {Search,RefreshCw,ExternalLink,Copy,BrainCircuit} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -77,6 +78,7 @@ export default function RecruitmentIntelligence(){
  return <div className="page">
   <div className="page-actions"><div><div className="eyebrow">BUSINESS DEVELOPMENT</div><h2>Recruitment intelligence</h2><p>Turn public hiring research into an evidence-led prospecting queue.</p></div><Button variant="ghost" disabled={loading} onClick={()=>setRevision(r=>r+1)}><RefreshCw size={16}/> Refresh</Button></div>
   <div className="notice"><strong>Research and drafts only</strong><p>Current vacancy evidence is not consent or outreach approval. Verify the original advert, agency restrictions, contact identity, subscriber classification and suppression status in the client workspace before contacting anyone. This module never sends email or starts calls.</p></div>
+  <LiveResearch key={'live-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
   <HiringDiscovery key={companyId} clients={loadedCompany===companyId?clients:[]} onSaved={()=>setRevision(r=>r+1)}/>
   {error&&<div role="alert" className="alert error">{error}</div>}
   {loading?<div className="loading">Loading workspace hiring research…</div>:!error&&loadedCompany===companyId&&<>
