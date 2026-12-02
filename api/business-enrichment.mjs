@@ -38,7 +38,7 @@ export default async function handler(req,res){
    return reply(res,200,{company,stored:false});
   }
   const url=new URL('https://api.hunter.io/v2/domain-search');
-  url.search=new URLSearchParams({domain,type:'generic',limit:'20'}).toString();
+  url.search=new URLSearchParams({domain,type:'generic',provenance:'found',limit:'10'}).toString();
   const r=await fetch(url,{headers:{Authorization:'Bearer '+HUNTER,Accept:'application/json'},signal:AbortSignal.timeout(12000),redirect:'error'});
   if(!r.ok)return reply(res,r.status===429?429:502,{error:'Enrichment provider unavailable or quota reached.'});
   return reply(res,200,{domain,mailboxes:publishedMailboxes(await r.json(),domain),stored:false,verified:false});
