@@ -1,3 +1,4 @@
+import {requireManager} from '../src/lib/intelligenceAuth.mjs';
 import {buildResearchQuery,normaliseSearchResults} from '../src/lib/researchSearch.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const ANON=process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY||'';
@@ -9,16 +10,9 @@ export default async function handler(req,res){
  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
  if(!ANON)return json(res,503,{error:'Authentication not configured.'});
  try{
-  const token=String(req.headers.authorization||'').match(/^Bearer (\S+)$/i)?.[1];
-  if(!token)return json(res,401,{error:'Sign in required.'});
-  const headers={apikey:ANON,authorization:'Bearer '+token};
-  const u=await fetch(SUPA+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)});
-  if(!u.ok)return json(res,401,{error:'Invalid session.'});
-  const user=await u.json();
-  const p=await fetch(SUPA+'/rest/v1/profiles?'+new URLSearchParams({id:'eq.'+user.id,select:'id,role,company_id'}),{headers,signal:AbortSignal.timeout(8000)});
-  if(!p.ok)return json(res,403,{error:'Workspace access unavailable.'});
-  const [profile]=await p.json();
-  if(!profile?.company_id||!['owner','manager'].includes(profile.role))return json(res,403,{error:'Management access required.'});
+  const auth=await requireManager(req,{url:SUPA,anon:ANON});
+  if(auth.error)return json(res,auth.status,{error:auth.error});
+  const {user,profile,headers,token}=auth;
   if(!KEY||!approved())return json(res,503,{error:'Live research is disabled until an approved provider agreement and server API key are configured.'});
   let query;try{query=buildResearchQuery(typeof req.body==='string'?JSON.parse(req.body):req.body)}catch{return json(res,400,{error:'Enter valid research criteria.'})}
   const now=Date.now();
