@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
+import HiringDiscovery from '../components/HiringDiscovery';
 import {Link} from 'react-router-dom';
 import {Search,RefreshCw,ExternalLink,Copy,BrainCircuit} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -40,7 +41,7 @@ export default function RecruitmentIntelligence(){
     for(let start=0;start<allClients.length;start+=100){
      const ids=allClients.slice(start,start+100).map(c=>c.id);
      for(let offset=0;;offset+=pageSize){
-      const {data,error}=await supabase.from('client_external_vacancies').select('id,client_id,title,location,source_url,source_domain,evidence_excerpt,status,last_verified_at,expires_at').in('client_id',ids).neq('status','removed').order('id').range(offset,offset+pageSize-1);
+      const {data,error}=await supabase.from('client_external_vacancies').select('id,client_id,title,location,source_url,source_domain,evidence_excerpt,status,last_verified_at,expires_at').eq('company_id',companyId!).in('client_id',ids).neq('status','removed').order('id').range(offset,offset+pageSize-1);
       if(!active)return;
       if(error)throw error;
       allSignals.push(...(data||[]) as Signal[]);
@@ -76,6 +77,7 @@ export default function RecruitmentIntelligence(){
  return <div className="page">
   <div className="page-actions"><div><div className="eyebrow">BUSINESS DEVELOPMENT</div><h2>Recruitment intelligence</h2><p>Turn public hiring research into an evidence-led prospecting queue.</p></div><Button variant="ghost" disabled={loading} onClick={()=>setRevision(r=>r+1)}><RefreshCw size={16}/> Refresh</Button></div>
   <div className="notice"><strong>Research and drafts only</strong><p>Current vacancy evidence is not consent or outreach approval. Verify the original advert, agency restrictions, contact identity, subscriber classification and suppression status in the client workspace before contacting anyone. This module never sends email or starts calls.</p></div>
+  <HiringDiscovery key={companyId} clients={loadedCompany===companyId?clients:[]} onSaved={()=>setRevision(r=>r+1)}/>
   {error&&<div role="alert" className="alert error">{error}</div>}
   {loading?<div className="loading">Loading workspace hiring research…</div>:!error&&loadedCompany===companyId&&<>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,margin:'16px 0'}}>
