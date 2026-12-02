@@ -3,6 +3,7 @@ import HiringDiscovery from '../components/HiringDiscovery';
 import LiveResearch from '../components/LiveResearch';
 import ContactResearch from '../components/ContactResearch';
 import AiOutreachDraft from '../components/AiOutreachDraft';
+import CampaignPlanner from '../components/CampaignPlanner';
 import {Link} from 'react-router-dom';
 import {Search,RefreshCw,ExternalLink,Copy,BrainCircuit} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -85,6 +86,7 @@ export default function RecruitmentIntelligence(){
   <HiringDiscovery key={companyId} clients={loadedCompany===companyId?clients:[]} onSaved={()=>setRevision(r=>r+1)}/>
   {error&&<div role="alert" className="alert error">{error}</div>}
   {loading?<div className="loading">Loading workspace hiring research…</div>:!error&&loadedCompany===companyId&&<>
+   <CampaignPlanner key={'campaign-'+companyId} clients={clients} signals={signals} now={now}/>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,margin:'16px 0'}}>
     {stages.map(stage=><Card key={stage}><span className="metric-label">{labels[stage]}</span><h2>{counts[stage]}</h2><Button variant="ghost" onClick={()=>{setFilter(stage);setVisible(25)}}>View queue</Button></Card>)}
    </div>
