@@ -31,10 +31,11 @@ export function validateOutcome(input,client,now=Date.now()){
  }
  return result;
 }
-export function latestOutcomes(rows){
+export function latestOutcomes(rows,meetingOnly=false){
  const map=new Map();
  for(const row of rows){try{
   const e=JSON.parse(row.note);
+  if(meetingOnly&&!String(e.kind).startsWith('meeting_'))continue;
   if(!outcomeKinds.includes(e.kind)||!row.client_id||!Number.isFinite(Date.parse(e.at)))continue;
   const prev=map.get(row.client_id);
   if(!prev||e.at>prev.at||(e.at===prev.at&&String(row.id)>prev.id))map.set(row.client_id,{...e,id:row.id,client_id:row.client_id});
