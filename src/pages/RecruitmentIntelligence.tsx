@@ -19,6 +19,8 @@ import {classifyOpportunity,draftIntroduction,safeSource} from '../lib/recruitme
 import type {Prospect,Signal,Stage} from '../lib/recruitmentIntelligence.mjs';
 
 const labels:Record<Stage,string>={verified:'Current vacancy evidence',recheck:'Recheck source',research:'Research required',excluded:'Excluded from queue'};
+const sections=[{id:'opportunities',label:'Opportunities'},{id:'research',label:'Research & contacts'},{id:'campaigns',label:'Campaigns & delivery'},{id:'talent',label:'Talent sourcing'},{id:'meetings',label:'Meetings & reporting'}] as const;
+type Section=typeof sections[number]['id'];
 const stages:Stage[]=['verified','recheck','research','excluded'];
 const formatDate=(v?:string|null)=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleDateString('en-GB'):'Not recorded';
 const researchUrl=(name:string)=>'https://www.google.com/search?q='+encodeURIComponent('"'+name+'" careers vacancies UK');
@@ -27,6 +29,7 @@ export default function RecruitmentIntelligence(){
  const access=useWorkspaceAccess();
  const [clients,setClients]=useState<Prospect[]>([]),[signals,setSignals]=useState<Signal[]>([]);
  const [loadedCompany,setLoadedCompany]=useState<string|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ const [section,setSection]=useState<Section>('opportunities');
  const [revision,setRevision]=useState(0),[search,setSearch]=useState(''),[filter,setFilter]=useState<Stage|'all'>('all');
  const [selected,setSelected]=useState<{clientId:string;signalId:string}|null>(null),[copyMessage,setCopyMessage]=useState('');
  const [now,setNow]=useState(Date.now());
@@ -86,19 +89,27 @@ export default function RecruitmentIntelligence(){
  if(!allowed||!companyId)return <div className="page"><div className="notice">Workspace owner or manager access required.</div></div>;
  return <div className="page">
   <div className="page-actions"><div><div className="eyebrow">BUSINESS DEVELOPMENT</div><h2>Recruitment intelligence</h2><p>Turn public hiring research into an evidence-led prospecting queue.</p></div><Button variant="ghost" disabled={loading} onClick={()=>setRevision(r=>r+1)}><RefreshCw size={16}/> Refresh</Button></div>
-  <div className="notice"><strong>Research and drafts only</strong><p>Current vacancy evidence is not consent or outreach approval. Verify the original advert, agency restrictions, contact identity, subscriber classification and suppression status in the client workspace before contacting anyone. Research does not authorise outreach. The separate execution queue requires explicit approval and enabled server configuration before an initial email can be sent.</p></div>
+  <div className="notice"><strong>Outreach controls</strong><p>Current vacancy evidence is not consent or outreach approval. Verify the original advert, agency restrictions, contact identity, subscriber classification and suppression status in the client workspace before contacting anyone. Research does not authorise outreach. The separate execution queue requires explicit approval and enabled server configuration before an initial email can be sent.</p></div>
+  <nav aria-label="Recruitment intelligence sections" style={{display:'flex',flexWrap:'wrap',gap:8,margin:'12px 0'}}>{sections.map(s=><Button key={s.id} variant={section===s.id?undefined:'ghost'} aria-pressed={section===s.id} onClick={()=>setSection(s.id)}>{s.label}</Button>)}</nav>
+  {section==='research'&&<>
   <LiveResearch key={'live-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
   <BusinessEnrichment key={'enrichment-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
   <ContactResearch key={'contact-'+companyId} clients={loadedCompany===companyId?clients:[]}/>
   <HiringDiscovery key={companyId} clients={loadedCompany===companyId?clients:[]} onSaved={()=>setRevision(r=>r+1)}/>
+  </>}
   {error&&<div role="alert" className="alert error">{error}</div>}
   {loading?<div className="loading">Loading workspace hiring research…</div>:!error&&loadedCompany===companyId&&<>
+   {section==='campaigns'&&<>
    <CampaignPlanner key={'campaign-'+companyId} clients={clients} signals={signals} now={now}/>
    <CampaignTracking key={'tracking-'+companyId} clients={clients} signals={signals}/>
    <CampaignExecution key={'execution-'+companyId} clients={clients} signals={signals}/>
-   <ProspectMeetings key={'meetings-'+companyId} clients={clients}/>
+   </>}
+   {section==='meetings'&&<ProspectMeetings key={'meetings-'+companyId} clients={clients}/>}
+   {section==='talent'&&<>
    <MostPlaceableCandidate key={'mpc-'+companyId}/>
    <TalentSourcing key={'talent-'+companyId}/>
+   </>}
+   {section==='opportunities'&&<>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,margin:'16px 0'}}>
     {stages.map(stage=><Card key={stage}><span className="metric-label">{labels[stage]}</span><h2>{counts[stage]}</h2><Button variant="ghost" onClick={()=>{setFilter(stage);setVisible(25)}}>View queue</Button></Card>)}
    </div>
@@ -114,6 +125,7 @@ export default function RecruitmentIntelligence(){
    </Card>)}</div>
    {visible<filtered.length&&<Button variant="ghost" onClick={()=>setVisible(v=>v+25)}>Load more</Button>}
    {selected&&<Card className="form-card"><div className="card-head"><div><h3><BrainCircuit size={18}/> Evidence-based introduction</h3><p>Template draft, not AI-generated and not approved for sending.</p></div><Button variant="ghost" onClick={()=>setSelected(null)}>Close</Button></div>{draft?<><label>Subject<input readOnly value={draft.subject}/></label><label>Message<textarea readOnly rows={12} value={draft.message}/></label><div className="button-row"><Button onClick={copyDraft}><Copy size={15}/> Copy draft</Button><Link to={'/dashboard/clients/'+encodeURIComponent(selected.clientId)}>Review contact compliance</Link></div>{copyMessage&&<p role="status">{copyMessage}</p>}{current&&vacancy&&<AiOutreachDraft key={current.client.id+'-'+vacancy.id} client={current.client} vacancy={vacancy}/>}</>:<p>The vacancy is no longer current or this prospect is excluded. Recheck the source before drafting.</p>}</Card>}
+   </>}
   </>}
  </div>
 }
