@@ -5,7 +5,7 @@ export function safeSource(value) {
   } catch { return null; }
 }
 export function classifyOpportunity(client, vacancies, now = Date.now()) {
-  const signals = vacancies.filter(v => v.status !== 'removed' && safeSource(v.source_url));
+  const signals = vacancies.filter(v => v.client_id === client.id && v.status !== 'removed' && safeSource(v.source_url));
   const fresh = signals.filter(v => {
     const verified = Date.parse(v.last_verified_at || '');
     const expires = Date.parse(v.expires_at || '');
