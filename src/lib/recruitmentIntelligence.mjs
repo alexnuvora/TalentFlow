@@ -9,7 +9,7 @@ export function classifyOpportunity(client, vacancies, now = Date.now()) {
   const fresh = signals.filter(v => {
     const verified = Date.parse(v.last_verified_at || '');
     const expires = Date.parse(v.expires_at || '');
-    return Number.isFinite(verified) && verified <= now && Number.isFinite(expires) && expires > now && expires > verified;
+    return v.status === 'verified' && Number.isFinite(verified) && verified <= now && Number.isFinite(expires) && expires > now && expires > verified;
   });
   const blocked = ['do_not_contact','do_not_call','not_interested','wrong_number'].includes(client.call_status) || ['closed','paused'].includes(client.status);
   return {signals, fresh, stage: blocked ? 'excluded' : fresh.length ? 'verified' : signals.length ? 'recheck' : 'research'};
