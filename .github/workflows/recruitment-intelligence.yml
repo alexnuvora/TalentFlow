@@ -4,6 +4,8 @@ on:
     paths:
       - 'src/**'
       - 'api/**'
+      - 'server/**'
+      - 'vercel.json'
       - 'tests/**'
       - '.github/workflows/recruitment-intelligence.yml'
       - 'package*.json'
@@ -21,4 +23,4 @@ jobs:
       - run: npm ci
       - run: node --test tests/recruitment-intelligence.test.mjs tests/hiring-discovery.test.mjs tests/research-search.test.mjs tests/contact-research.test.mjs tests/outreach-draft.test.mjs tests/campaign-plan.test.mjs tests/followup-state.test.mjs tests/mpc.test.mjs tests/talent-sourcing.test.mjs tests/business-enrichment.test.mjs tests/mailbox-monitor.test.mjs tests/campaign-execution.test.mjs tests/prospect-meetings.test.mjs tests/intelligence-auth.test.mjs
       - run: npm run typecheck
-      - run: node --check api/recruitment-research.mjs && node --check api/hiring-discovery.mjs && node --check api/contact-research.mjs && node --check api/outreach-draft.mjs && node --check api/campaign-plan.mjs && node --check api/campaign-tracking.mjs && node --check api/mpc.mjs && node --check api/talent-sourcing.mjs && node --check api/business-enrichment.mjs && node --check api/campaign-monitor.mjs && node --check api/campaign-execution.mjs && node --check api/prospect-meetings.mjs
+      - run: node --check api/intelligence.mjs && node --check server/recruitment-research.mjs && node --check server/hiring-discovery.mjs && node --check server/contact-research.mjs && node --check server/outreach-draft.mjs && node --check server/campaign-plan.mjs && node --check server/campaign-tracking.mjs && node --check server/mpc.mjs && node --check server/talent-sourcing.mjs && node --check server/business-enrichment.mjs && node --check server/campaign-monitor.mjs && node --check server/campaign-execution.mjs && node --check server/prospect-meetings.mjs

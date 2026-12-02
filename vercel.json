@@ -32,6 +32,54 @@
   ],
   "rewrites": [
     {
+      "source": "/api/business-enrichment",
+      "destination": "/api/intelligence?operation=business-enrichment"
+    },
+    {
+      "source": "/api/campaign-execution",
+      "destination": "/api/intelligence?operation=campaign-execution"
+    },
+    {
+      "source": "/api/campaign-monitor",
+      "destination": "/api/intelligence?operation=campaign-monitor"
+    },
+    {
+      "source": "/api/campaign-plan",
+      "destination": "/api/intelligence?operation=campaign-plan"
+    },
+    {
+      "source": "/api/campaign-tracking",
+      "destination": "/api/intelligence?operation=campaign-tracking"
+    },
+    {
+      "source": "/api/contact-research",
+      "destination": "/api/intelligence?operation=contact-research"
+    },
+    {
+      "source": "/api/hiring-discovery",
+      "destination": "/api/intelligence?operation=hiring-discovery"
+    },
+    {
+      "source": "/api/mpc",
+      "destination": "/api/intelligence?operation=mpc"
+    },
+    {
+      "source": "/api/outreach-draft",
+      "destination": "/api/intelligence?operation=outreach-draft"
+    },
+    {
+      "source": "/api/prospect-meetings",
+      "destination": "/api/intelligence?operation=prospect-meetings"
+    },
+    {
+      "source": "/api/recruitment-research",
+      "destination": "/api/intelligence?operation=recruitment-research"
+    },
+    {
+      "source": "/api/talent-sourcing",
+      "destination": "/api/intelligence?operation=talent-sourcing"
+    },
+    {
       "source": "/oauth/provider/callback",
       "destination": "https://mzkaodoruhklzluikagy.supabase.co/functions/v1/provider-oauth/callback"
     },
