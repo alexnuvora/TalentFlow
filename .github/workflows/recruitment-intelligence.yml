@@ -1,5 +1,8 @@
 name: Recruitment intelligence checks
 on:
+  push:
+    branches:
+      - feat/recruitment-intelligence
   pull_request:
     paths:
       - 'src/**'
@@ -23,6 +26,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/recruitment-intelligence.test.mjs tests/hiring-discovery.test.mjs tests/research-search.test.mjs tests/contact-research.test.mjs tests/outreach-draft.test.mjs tests/campaign-plan.test.mjs tests/followup-state.test.mjs tests/mpc.test.mjs tests/talent-sourcing.test.mjs tests/business-enrichment.test.mjs tests/mailbox-monitor.test.mjs tests/campaign-execution.test.mjs tests/prospect-meetings.test.mjs tests/intelligence-auth.test.mjs tests/intelligence-gateway.test.mjs tests/agnes-outreach.test.mjs tests/agnes-gateway-integration.test.mjs
+      - run: npm run test:intelligence
       - run: npm run typecheck
       - run: node --check api/intelligence.mjs && node --check server/recruitment-research.mjs && node --check server/hiring-discovery.mjs && node --check server/contact-research.mjs && node --check server/outreach-draft.mjs && node --check server/campaign-plan.mjs && node --check server/campaign-tracking.mjs && node --check server/mpc.mjs && node --check server/talent-sourcing.mjs && node --check server/business-enrichment.mjs && node --check server/campaign-monitor.mjs && node --check server/campaign-execution.mjs && node --check server/prospect-meetings.mjs
