@@ -19,6 +19,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/recruitment-intelligence.test.mjs tests/hiring-discovery.test.mjs tests/research-search.test.mjs tests/contact-research.test.mjs tests/outreach-draft.test.mjs tests/campaign-plan.test.mjs tests/followup-state.test.mjs
+      - run: node --test tests/recruitment-intelligence.test.mjs tests/hiring-discovery.test.mjs tests/research-search.test.mjs tests/contact-research.test.mjs tests/outreach-draft.test.mjs tests/campaign-plan.test.mjs tests/followup-state.test.mjs tests/mpc.test.mjs
       - run: npm run typecheck
-      - run: node --check api/recruitment-research.mjs && node --check api/hiring-discovery.mjs && node --check api/contact-research.mjs && node --check api/outreach-draft.mjs && node --check api/campaign-plan.mjs && node --check api/campaign-tracking.mjs
+      - run: node --check api/recruitment-research.mjs && node --check api/hiring-discovery.mjs && node --check api/contact-research.mjs && node --check api/outreach-draft.mjs && node --check api/campaign-plan.mjs && node --check api/campaign-tracking.mjs && node --check api/mpc.mjs
