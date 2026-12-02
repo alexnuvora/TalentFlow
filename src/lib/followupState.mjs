@@ -16,7 +16,7 @@ export function linkedReply(outbound,inbound){
 export function followupState({client,vacancy,outbound,inbound=[],suppressed=false,mailbox,manualStopped=false,now=Date.now()}){
  if(manualStopped)return {state:'stopped',reason:'Manual stop'};
  if(suppressed||['do_not_contact','do_not_call','not_interested','wrong_number'].includes(client?.call_status)||['closed','paused'].includes(client?.status))return {state:'stopped',reason:'Client or contact excluded'};
- if(!outbound||outbound.direction!=='outbound'||!outbound.message_id||!Date.parse(outbound.sent_at))return {state:'awaiting_initial',reason:'Link a confirmed outbound message first'};
+ if(!outbound||outbound.direction!=='outbound'||!/^<[^<>\s]+>$/.test(String(outbound.message_id||'').trim())||!Number.isFinite(Date.parse(outbound.sent_at)))return {state:'awaiting_initial',reason:'Link a confirmed outbound message first'};
  if(['failed','bounced','rejected','undelivered'].includes(String(outbound.delivery_status||'').toLowerCase()))return {state:'stopped',reason:'Delivery failure'};
  if(inbound.some(m=>linkedReply(outbound,m)))return {state:'stopped',reason:'Linked inbound message; review inbox'};
  if(!mailbox?.is_active||mailbox.last_sync_error||!Number.isFinite(Date.parse(mailbox.last_synced_at))||now-Date.parse(mailbox.last_synced_at)>5*60000||Date.parse(mailbox.last_synced_at)>now)return {state:'held',reason:'Mailbox sync unavailable or stale'};
