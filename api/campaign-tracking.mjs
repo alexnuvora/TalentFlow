@@ -1,4 +1,5 @@
 import {followupState} from '../src/lib/followupState.mjs';
+import {deterministicStopId} from '../src/lib/mailboxMonitor.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const ANON=process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY||'';
 const SERVICE=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
@@ -33,7 +34,11 @@ export default async function handler(req,res){
   const notes=await rest('client_contact_notes',{...clientFilter,note_type:'eq.'+noteType,source:'eq.'+source,select:'id,note,created_at',order:'created_at.desc,id.desc',limit:'1000'},serviceHeaders);
   if(notes.length>=1000)return reply(res,409,{error:'Tracking history requires administrative review.'});
   const events=notes.map(decode).filter(Boolean);
-  const save=async data=>rest('client_contact_notes',{select:'id'},serviceHeaders,{method:'POST',headers:{prefer:'return=representation'},body:JSON.stringify({company_id:profile.company_id,client_id:client.id,note:JSON.stringify(data),note_type:noteType,source,created_by:user.id})});
+  const save=async data=>{
+   const stop=data.event==='stopped';
+   const id=stop?deterministicStopId({company_id:profile.company_id,client_id:client.id,outbound_id:data.outbound_id}):undefined;
+   return rest('client_contact_notes',stop?{select:'id',on_conflict:'id'}:{select:'id'},serviceHeaders,{method:'POST',headers:{prefer:stop?'resolution=ignore-duplicates,return=representation':'return=representation'},body:JSON.stringify({...(id?{id}:{}),company_id:profile.company_id,client_id:client.id,note:JSON.stringify(data),note_type:noteType,source,created_by:user.id})});
+  };
   const threads=await rest('staff_email_threads',{...clientFilter,select:'id',limit:'1000'},headers);
   const threadIds=threads.map(t=>t.id).filter(uuid);
   if(threads.length>=1000)return reply(res,409,{error:'Too many linked threads; review in the inbox.'});
