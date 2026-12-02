@@ -9,13 +9,13 @@ const metrics:Record<string,string>={approved_clients:'Approved clients',provide
 const uk=(date:string)=>new Date(date).toLocaleString('en-GB',{timeZone:'Europe/London'});
 export default function ProspectMeetings({clients}:{clients:Prospect[]}){
  const [id,setId]=useState(''),[kind,setKind]=useState('interested'),[start,setStart]=useState(''),[duration,setDuration]=useState('30'),[mode,setMode]=useState('video'),[evidence,setEvidence]=useState(''),[confirmed,setConfirmed]=useState(false),[agreed,setAgreed]=useState(false);
- const [latest,setLatest]=useState<Outcome|null>(null),[history,setHistory]=useState<Outcome[]>([]),[report,setReport]=useState<Record<string,number>|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState('');
+ const [latest,setLatest]=useState<Outcome|null>(null),[meeting,setMeeting]=useState<Outcome|null>(null),[history,setHistory]=useState<Outcome[]>([]),[report,setReport]=useState<Record<string,number>|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState('');
  const scheduled=['meeting_proposed','meeting_confirmed'].includes(kind);
  async function request(action:string,extra:Record<string,unknown>={}){
   const {data:{session}}=await supabase.auth.getSession();if(!session)throw Error('Sign in required.');
   const r=await fetch('/api/prospect-meetings',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action,client_id:id,...extra})});const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data;
  }
- async function load(){const data=await request('history');setLatest(data.latest||null);setHistory(data.history||[])}
+ async function load(){const data=await request('history');setLatest(data.latest||null);setMeeting(data.meeting||null);setHistory(data.history||[])}
  async function run(action:string){if(busy)return;setBusy(true);setError('');setInfo('');try{
   if(action==='history')await load();
   else if(action==='summary'){setReport(null);const d=await request('summary');setReport(d.metrics)}
@@ -24,10 +24,11 @@ export default function ProspectMeetings({clients}:{clients:Prospect[]}){
  }catch(e){setError(e instanceof Error?e.message:'Request failed')}finally{setBusy(false)}}
  function change(){setConfirmed(false);setAgreed(false)}
  return <Card className="form-card"><h3>Prospect responses and employer meetings</h3><p>Record evidenced responses and mutually agreed meetings. This is an internal CRM record, not a live calendar reservation or invitation service. Check your calendar and the employer’s availability independently.</p>
- <label>Client<select disabled={busy} value={id} onChange={e=>{setId(e.target.value);setLatest(null);setHistory([]);setEvidence('');change();setError('');setInfo('')}}><option value="">Select client</option>{clients.map(c=><option key={c.id} value={c.id}>{c.company_name}</option>)}</select></label>
+ <label>Client<select disabled={busy} value={id} onChange={e=>{setId(e.target.value);setLatest(null);setMeeting(null);setHistory([]);setEvidence('');change();setError('');setInfo('')}}><option value="">Select client</option>{clients.map(c=><option key={c.id} value={c.id}>{c.company_name}</option>)}</select></label>
  {id&&<><div className="button-row"><Button disabled={busy} variant="ghost" onClick={()=>run('history')}>Load response history</Button><Link to={'/dashboard/clients/'+id}>Client record and compliance</Link></div>
  {latest&&<p>Latest: {labels[latest.kind]}{latest.start?' · '+uk(latest.start):''}{latest.end?' – '+uk(latest.end):''} UK time.</p>}
- {latest?.kind==='meeting_confirmed'&&<Button disabled={busy} variant="ghost" onClick={()=>run('calendar')}>Export calendar copy (.ics)</Button>}
+ {meeting&&<p>Meeting status: {labels[meeting.kind]}{meeting.start?' · '+uk(meeting.start):''} UK time.</p>}
+ {meeting?.kind==='meeting_confirmed'&&<Button disabled={busy} variant="ghost" onClick={()=>run('calendar')}>Export calendar copy (.ics)</Button>}
  <div className="form-grid"><label>Outcome<select disabled={busy} value={kind} onChange={e=>{setKind(e.target.value);change()}}>{Object.entries(labels).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
  {scheduled&&<><label>Meeting time (UK)<input disabled={busy} type="datetime-local" value={start} onChange={e=>{setStart(e.target.value);change()}}/></label><label>Duration (minutes)<select disabled={busy} value={duration} onChange={e=>{setDuration(e.target.value);change()}}>{[15,30,45,60].map(n=><option key={n} value={n}>{n}</option>)}</select></label><label>Format<select disabled={busy} value={mode} onChange={e=>{setMode(e.target.value);change()}}><option value="video">Video</option><option value="phone">Telephone</option><option value="in_person">In person</option></select></label></>}
  <label className="full">Evidence of response or agreement<textarea disabled={busy} rows={3} value={evidence} maxLength={1000} onChange={e=>{setEvidence(e.target.value);change()}} placeholder="Record the date and source of the actual response; avoid unnecessary personal information."/></label>
