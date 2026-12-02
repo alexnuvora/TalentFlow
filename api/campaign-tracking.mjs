@@ -1,3 +1,4 @@
+import {requireManager} from '../src/lib/intelligenceAuth.mjs';
 import {followupState} from '../src/lib/followupState.mjs';
 import {deterministicStopId} from '../src/lib/mailboxMonitor.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
@@ -18,14 +19,9 @@ export default async function handler(req,res){
  if(req.method!=='POST')return reply(res,405,{error:'Method not allowed'});
  if(!ANON||!SERVICE)return reply(res,503,{error:'Campaign tracking unavailable.'});
  try{
-  const token=String(req.headers.authorization||'').match(/^Bearer (\S+)$/i)?.[1];
-  if(!token)return reply(res,401,{error:'Sign in required.'});
-  const headers={apikey:ANON,authorization:'Bearer '+token};
-  const u=await fetch(SUPA+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)});
-  if(!u.ok)return reply(res,401,{error:'Invalid session.'});
-  const user=await u.json();if(!uuid(user.id))return reply(res,401,{error:'Invalid session.'});
-  const [profile]=await rest('profiles',{id:'eq.'+user.id,select:'id,company_id,role'},headers);
-  if(!profile||!uuid(profile.company_id)||!['owner','manager'].includes(profile.role))return reply(res,403,{error:'Management access required.'});
+  const auth=await requireManager(req,{url:SUPA,anon:ANON});
+  if(auth.error)return reply(res,auth.status,{error:auth.error});
+  const {user,profile,headers,token}=auth;
   let input;try{input=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{return reply(res,400,{error:'Invalid JSON.'})}
   if(!uuid(input?.client_id)||!['list','link','check','stop'].includes(input.action))return reply(res,400,{error:'Select a valid client and action.'});
   const tenant={company_id:'eq.'+profile.company_id},clientFilter={...tenant,client_id:'eq.'+input.client_id};
