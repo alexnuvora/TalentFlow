@@ -70,3 +70,6 @@ The separate workspace AI governance approval is no longer required for the dedi
 
 ### Provider-neutral browser interface
 The AI assistant UI and browser-facing readiness/draft responses omit provider and model identifiers. The existing provider remains configured on the server. Dedicated edge responses use neutral errors, and draft output is checked for provider names. Earlier provider-specific UI examples in this development document are superseded.
+
+### Draft activation default
+Manager-only drafting is available when the existing provider is configured unless `VORLEN_AI_OUTREACH_APPROVED=false` explicitly disables it. This is not authorization to send: campaign dispatch controls and human review are unchanged. No model request is made by a readiness check.

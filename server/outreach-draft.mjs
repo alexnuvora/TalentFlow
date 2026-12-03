@@ -37,7 +37,7 @@ export default async function handler(req,res){
   recent.set(user.id,now);
   const r=await fetch(SUPA+'/functions/v1/recruitment-intelligence-ai',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action:'intelligence_outreach',client_id:input.client_id,vacancy_id:input.vacancy_id,tone:input.tone}),redirect:'error',signal:AbortSignal.timeout(32000)});
   if(!r.ok)return reply(res,[401,403,404,409,422,429,503].includes(r.status)?r.status:502,{error:'AI drafting unavailable. Check provider configuration and draft activation, or use the factual template.'});
-  const raw=await r.json();let draft;try{if(raw.provider!=='agnes'||raw.sent!==false)throw Error('Unexpected provider');draft=validateOutreach(raw,context)}catch{return reply(res,422,{error:'Draft did not pass validation. Use the factual template or regenerate.'})}
+  const raw=await r.json();let draft;try{if(raw.sent!==false||raw.review_required!==true)throw Error('Unexpected draft response');draft=validateOutreach(raw,context)}catch{return reply(res,422,{error:'Draft did not pass validation. Use the factual template or regenerate.'})}
   return reply(res,200,{draft,review_required:true,sent:false});
  }catch{return reply(res,500,{error:'Draft generation failed. No outreach was sent.'})}
 }

@@ -32,8 +32,8 @@ Deno.serve(async req=>{
     if(!p||!['owner','manager'].includes(p.role)||user.is_anonymous)return json({error:'Management access required'},403);
     const[{data:manager,error:managerError},{data:company,error:companyError}]=await Promise.all([udb.rpc('is_manager'),udb.rpc('current_company_id')]);
     if(managerError||companyError||manager!==true||company!==p.company_id)return json({error:'Workspace management approval required.'},403);
-    if(action==='intelligence_outreach_status')return json(agnesReadiness({base:Deno.env.get('AI_BASE_URL'),model:Deno.env.get('AI_MODEL'),key:Deno.env.get('AI_API_KEY'),approved:Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')==='true'}));
-    if(Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')!=='true'||!agnesConfigured(Deno.env.get('AI_BASE_URL'),Deno.env.get('AI_MODEL'),Deno.env.get('AI_API_KEY')))return json({error:'AI drafting is disabled or not configured.'},503);
+    if(action==='intelligence_outreach_status')return json(agnesReadiness({base:Deno.env.get('AI_BASE_URL'),model:Deno.env.get('AI_MODEL'),key:Deno.env.get('AI_API_KEY'),approved:Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')!=='false'}));
+    if(Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')==='false'||!agnesConfigured(Deno.env.get('AI_BASE_URL'),Deno.env.get('AI_MODEL'),Deno.env.get('AI_API_KEY')))return json({error:'AI drafting is disabled or not configured.'},503);
     const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
     if(!uuid(b.client_id)||!uuid(b.vacancy_id))return json({error:'Select a client and vacancy.'},400);
     const[{data:client,error:ce},{data:vacancy,error:ve}]=await Promise.all([

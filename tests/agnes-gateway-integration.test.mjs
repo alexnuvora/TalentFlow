@@ -7,15 +7,15 @@ process.env.SUPABASE_ANON_KEY='synthetic-anon';
 const {default:handler}=await import('../server/outreach-draft.mjs');
 function response(){return {statusCode:0,headers:{},setHeader(k,v){this.headers[k]=v},end(s){this.body=JSON.parse(s)}}}
 const good={body:'Hello, I noticed Example Ltd advertised an Engineer position and wondered whether recruitment is still ongoing. Would a brief conversation about recruitment support be useful?',review_required:true,sent:false};
-function mock({role='manager',authStatus=200,company=T,client=true,vacancy=true,expired=false,provider=good,status=200}={}){
+function mock({role='manager',authStatus=200,company=T,client=true,vacancy=true,expired=false,provider=good,status=200,userId=U}={}){
  const calls=[];
  const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
  const fetcher=async(url,opt)=>{
   const parsed=new URL(url);assert.equal(parsed.origin,ROOT,'No external provider or live database requests allowed');
   calls.push({path:parsed.pathname,query:parsed.searchParams,body:opt.body,headers:opt.headers});
   switch(parsed.pathname){
-   case '/auth/v1/user':return json({id:U},authStatus);
-   case '/rest/v1/profiles':return json([{id:U,company_id:T,role}]);
+   case '/auth/v1/user':return json({id:userId},authStatus);
+   case '/rest/v1/profiles':return json([{id:userId,company_id:T,role}]);
    case '/rest/v1/rpc/is_manager':return json(role==='manager');
    case '/rest/v1/rpc/current_company_id':return json(company);
    case '/rest/v1/clients':return json(client?[{id:C,company_name:'Example Ltd',status:'prospect',call_status:'not_contacted'}]:[]);
@@ -57,4 +57,9 @@ test('valid evidence produces a reviewed-only Agnes draft and uses tenant filter
  assert.equal(m.calls.at(-1).headers.authorization,'Bearer synthetic-session');
  const repeat=response();await handler({method:'POST',headers:{authorization:'Bearer synthetic-session'},body:draft},repeat);
  assert.equal(repeat.statusCode,429);assert.equal(m.calls.filter(c=>c.path.includes('functions/v1')).length,1);
+});
+
+test('reject generation responses without explicit review and no-send flags',async t=>{
+ const m=mock({userId:'00000000-0000-0000-0000-000000000005',provider:{...good,review_required:false}}),res=await run(t,m);
+ assert.equal(res.statusCode,422);assert.equal('provider' in res.body,false);
 });
