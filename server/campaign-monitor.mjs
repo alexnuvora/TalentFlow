@@ -1,3 +1,4 @@
+import {refreshDelivery,retrieveProviderEmail} from '../src/lib/delivery-status.mjs';
 import {timingSafeEqual} from 'node:crypto';
 import {inboundReceiptFilter,readTrackingHistory} from './tracking-after-sync.mjs';
 import {trackingEvents,deterministicStopId,monitorDecision} from '../src/lib/mailboxMonitor.mjs';
@@ -13,7 +14,7 @@ async function rest(table,params,options={}){
  const r=await fetch(SUPA+'/rest/v1/'+table+'?'+new URLSearchParams(params),{...options,headers:{...headers,...(options.headers||{})},signal:AbortSignal.timeout(8000)});
  if(!r.ok)throw Error('Database request failed');return r.json();
 }
-const fields='id,company_id,thread_id,message_id,in_reply_to,references_header,direction,sender,recipients,sent_at,received_at,delivery_status,raw_headers';
+const fields='id,company_id,thread_id,provider,provider_email_id,subject,message_id,in_reply_to,references_header,direction,sender,recipients,sent_at,received_at,delivery_status,raw_headers';
 const filter=ids=>'in.('+[...new Set(ids)].join(',')+')';
 export default async function handler(req,res){
  if(req.method!=='GET')return reply(res,405,{error:'Method not allowed'});
@@ -39,14 +40,17 @@ export default async function handler(req,res){
   const scanComplete=times.length>0&&incoming.length<1000&&threads.length<1000&&suppressions.length<1000&&contacts.length<1000;
   const counts={checked:0,stopped:0,held:0,review_only:0,awaiting_initial:0};
   const stops=[];
+  const providerBudget=AbortSignal.timeout(8000);
   for(const link of active){
-   const message=outbound.find(x=>x.id===link.outbound_id);
+   let message=outbound.find(x=>x.id===link.outbound_id);
    const client=clients.find(x=>x.id===link.client_id);
    const vacancy=vacancies.find(x=>x.id===link.vacancy_id&&x.client_id===link.client_id);
    if(!client||!message||!threads.some(t=>t.id===message.thread_id&&t.client_id===link.client_id)||!Array.isArray(message.recipients)||message.recipients.length!==1){counts.checked++;counts.held++;continue}
    const recipient=String(message.recipients[0]||'').trim().toLowerCase();
    const suppressed=suppressions.some(s=>s.client_id===link.client_id||s.email_normalized===recipient)||contacts.some(c=>c.client_id===link.client_id);
-   const state=monitorDecision({link,client,vacancy,outbound:message,inbound:incoming,suppressed,mailbox:mailboxes.length===1?mailboxes[0]:null,scanComplete});
+   let providerStatusVerified=false;
+   try{const fresh=await refreshDelivery(message,{rest,getEmail:id=>retrieveProviderEmail(id,process.env.RESEND_TRACKING_API_KEY||process.env.RESEND_API_KEY,providerBudget)});message=fresh.outbound;providerStatusVerified=fresh.verified}catch{/* Hold on provider error, but still detect known replies or terminal failures. */}
+   const state=monitorDecision({link,client,vacancy,outbound:message,inbound:incoming,providerStatusVerified,suppressed,mailbox:mailboxes.length===1?mailboxes[0]:null,scanComplete});
    counts.checked++;counts[state.state]=(counts[state.state]||0)+1;
    if(state.state==='stopped')stops.push({id:deterministicStopId(link),company_id:COMPANY,client_id:link.client_id,note_type:'campaign_tracking',source:'recruitment_intelligence',note:JSON.stringify({event:'stopped',outbound_id:link.outbound_id,vacancy_id:link.vacancy_id,reason:state.reason,classification:state.classification||null}),created_by:null});
   }

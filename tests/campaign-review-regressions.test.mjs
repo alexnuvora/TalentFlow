@@ -25,13 +25,14 @@ test('accepted delivery creates real Message-ID and tracking link once; reply st
  const db={staff_email_threads:[],staff_email_messages:[],client_contact_notes:[],outbound_deliveries:[{company_id:company,provider_message_id:providerId,recipient:approval.recipient,payload:{client_id:client,subject:approval.subject,message_text:approval.message},sent_at}]};
  const rest=async(table,params,options)=>{
   if(options?.method==='POST'){const row=JSON.parse(options.body);if(db[table].some(x=>x.id===row.id))return [];db[table].push(row);return [{id:row.id}]}
+  if(options?.method==='PATCH'){const row=db[table].find(x=>x.id===params.id.slice(3)&&x.delivery_status===params.delivery_status.slice(3));if(!row)return [];Object.assign(row,JSON.parse(options.body));return [row]}
   assert.equal(params.company_id,'eq.'+company);
   return db[table].filter(row=>Object.entries(params).filter(([k,v])=>v.startsWith('eq.')&&Object.hasOwn(row,k)).every(([k,v])=>String(row[k])===v.slice(3)));
  };
- let gets=0;const input={company,client,vacancy,providerId,approval,rest,getEmail:async()=>{gets++;return {id:providerId,message_id,to:[approval.recipient],from:'Vorlen <hello@vorlen.co.uk>',subject:approval.subject}}};
+ let gets=0;const input={company,client,vacancy,providerId,approval,rest,getEmail:async()=>{gets++;return {id:providerId,message_id,last_event:'delivered',to:[approval.recipient],from:'Vorlen <hello@vorlen.co.uk>',subject:approval.subject}}};
  await assert.rejects(()=>reconcileCampaignDelivery({...input,getEmail:async()=>({id:providerId})}));assert.equal(db.staff_email_messages.length,0);
  const first=await reconcileCampaignDelivery(input);assert.equal(first.stopped,false);assert.equal(db.staff_email_messages[0].message_id,message_id);assert.equal(db.client_contact_notes.length,1);
- await reconcileCampaignDelivery(input);assert.equal(gets,1);assert.equal(db.staff_email_threads.length,1);assert.equal(db.client_contact_notes.length,1);
+ await reconcileCampaignDelivery(input);assert.equal(gets,2);assert.equal(db.staff_email_threads.length,1);assert.equal(db.client_contact_notes.length,1);
  db.staff_email_messages.push({id:'reply',company_id:company,thread_id:'other',direction:'inbound',in_reply_to:message_id,sent_at:'2026-12-02T00:00:00Z',received_at:'2026-12-03T03:09:16Z'});
  const stopped=await reconcileCampaignDelivery(input);assert.equal(stopped.stopped,true);assert.equal(db.client_contact_notes.length,2);
  await reconcileCampaignDelivery(input);assert.equal(db.client_contact_notes.length,2);

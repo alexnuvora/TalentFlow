@@ -4,7 +4,7 @@ import {supabase} from '../lib/supabase';
 import {Card,Button} from './Ui';
 import type {Prospect,Signal} from '../lib/recruitmentIntelligence.mjs';
 type Preview={recipient:string;subject:string;message:string;rendered:string};
-type Result={state:string;preview?:Preview;approval_matches?:boolean;dispatch_enabled?:boolean;followup_dates?:string[];tracking_status?:string;tracking_warning?:string};
+type Result={state:string;preview?:Preview;approval_matches?:boolean;dispatch_enabled?:boolean;followup_dates?:string[];tracking_status?:string;tracking_warning?:string;delivery_status?:string};
 export default function CampaignExecution({clients,signals}:{clients:Prospect[];signals:Signal[]}){
  const [client,setClient]=useState(''),[vacancy,setVacancy]=useState(''),[result,setResult]=useState<Result|null>(null),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  function reset(){setResult(null);setConfirm(false);setError('')}
@@ -26,6 +26,7 @@ export default function CampaignExecution({clients,signals}:{clients:Prospect[];
  {result.state==='draft'&&<Button disabled={busy||!confirm} onClick={()=>act('approve')}>Approve initial email</Button>}
  {result.state==='approved'&&<Button disabled={busy||!confirm||!result.approval_matches||!result.dispatch_enabled} onClick={()=>act('dispatch')}>Send approved initial email</Button>}
  {!result.dispatch_enabled&&<p>Live dispatch disabled in server configuration.</p>}</>}
+ {result?.delivery_status&&<p>Delivery status: {result.delivery_status.replaceAll('_',' ')}.</p>}
  {result?.tracking_status&&<p>Reply tracking: {result.tracking_status}. {result.tracking_warning||'Review the linked conversation before further contact.'}</p>}
  {result?.state==='reconciliation_required'&&<p>Do not retry. Check the provider and existing delivery records before further contact.</p>}
  {!!result?.followup_dates?.length&&<p>Manual follow-up review dates: {result.followup_dates.join(' and ')}. A provider acceptance is not confirmed delivery.</p>}

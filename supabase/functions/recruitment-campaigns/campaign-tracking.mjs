@@ -1,5 +1,6 @@
 import process from 'node:process';
 import {requireManager} from './lib/intelligenceAuth.mjs';
+import {terminalDelivery,refreshDelivery,retrieveProviderEmail} from './lib/delivery-status.mjs';
 import {followupState} from './lib/followupState.mjs';
 import {deterministicStopId} from './lib/mailboxMonitor.mjs';
 const SUPA=process.env.SUPABASE_URL||'';
@@ -14,7 +15,7 @@ async function rest(table,params,headers,options={}){
  if(!r.ok)throw Error('Database request failed');
  return r.json();
 }
-const messageFields='id,company_id,thread_id,message_id,in_reply_to,references_header,direction,sender,recipients,subject,sent_at,received_at,delivery_status';
+const messageFields='id,company_id,thread_id,provider,provider_email_id,message_id,in_reply_to,references_header,direction,sender,recipients,subject,sent_at,received_at,delivery_status';
 function decode(row){try{const data=JSON.parse(row.note);return uuid(data.outbound_id)&&uuid(data.vacancy_id)&&['linked','stopped'].includes(data.event)?{...data,note_id:row.id,created_at:row.created_at}:null}catch{return null}}
 export default async function handler(req,res){
  if(req.method!=='POST')return reply(res,405,{error:'Method not allowed'});
@@ -55,22 +56,24 @@ export default async function handler(req,res){
   const vacancyId=existing?.vacancy_id||input.vacancy_id;
   if(!uuid(vacancyId)||(!existing&&input.action==='check'))return reply(res,404,{error:'Tracking link not found.'});
   if(existing&&input.action==='link'&&existing.vacancy_id!==input.vacancy_id)return reply(res,409,{error:'Message is already linked to a different vacancy.'});
-  const [outbound]=await rest('staff_email_messages',{...tenant,id:'eq.'+input.outbound_id,direction:'eq.outbound',select:messageFields},headers);
-  if(!outbound||!threadIds.includes(outbound.thread_id)||!outbound.message_id||!Array.isArray(outbound.recipients)||outbound.recipients.length!==1)return reply(res,409,{error:'An original single-recipient outbound message in a linked client thread is required.'});
+  let [outbound]=await rest('staff_email_messages',{...tenant,id:'eq.'+input.outbound_id,direction:'eq.outbound',select:messageFields},headers);
+  if(!outbound||!threadIds.includes(outbound.thread_id)||(!outbound.message_id&&!terminalDelivery(outbound.delivery_status))||!Array.isArray(outbound.recipients)||outbound.recipients.length!==1)return reply(res,409,{error:'An original single-recipient outbound message in a linked client thread is required.'});
   const [vacancy]=await rest('client_external_vacancies',{...clientFilter,id:'eq.'+vacancyId,select:'id,client_id,title,source_url,status,last_verified_at,expires_at'},headers);
   if(!vacancy)return reply(res,404,{error:'Vacancy not found.'});
   if(!existing)await save({event:'linked',outbound_id:outbound.id,vacancy_id:vacancy.id});
+  let providerStatusVerified=false;
+  try{const fresh=await refreshDelivery(outbound,{rest:(table,params,options)=>rest(table,params,serviceHeaders,options),getEmail:id=>retrieveProviderEmail(id,process.env.RESEND_TRACKING_API_KEY||process.env.RESEND_API_KEY)});outbound=fresh.outbound;providerStatusVerified=fresh.verified}catch{/* A provider error cannot clear follow-up review. */}
   const recipients=outbound.recipients.map(x=>String(x).trim().toLowerCase()).filter(Boolean);
   const [inbound,direct,mailboxes,suppression,contacts,clientSuppressions]=await Promise.all([
    rest('staff_email_messages',{...tenant,thread_id:'eq.'+outbound.thread_id,direction:'eq.inbound',select:messageFields,limit:'1000'},headers),
-   rest('staff_email_messages',{...tenant,in_reply_to:'eq.'+outbound.message_id,direction:'eq.inbound',select:messageFields,limit:'1000'},headers),
+   outbound.message_id?rest('staff_email_messages',{...tenant,in_reply_to:'eq.'+outbound.message_id,direction:'eq.inbound',select:messageFields,limit:'1000'},headers):Promise.resolve([]),
    rest('workspace_mailboxes',{...tenant,select:'is_active,last_synced_at,last_sync_error',limit:'2'},serviceHeaders),
    rest('b2b_call_suppressions',{...tenant,email_normalized:'eq.'+recipients[0],select:'id',limit:'1'},serviceHeaders),
    rest('client_recruitment_contacts',{...clientFilter,communication_opt_out:'eq.true',select:'id',limit:'1'},serviceHeaders),
    rest('b2b_call_suppressions',{...clientFilter,select:'id',limit:'1'},serviceHeaders)
   ]);
   const manualStopped=events.some(e=>e.event==='stopped'&&e.outbound_id===outbound.id);
-  let state=followupState({client,vacancy,outbound,inbound:[...inbound,...direct],suppressed:!!(suppression.length||contacts.length||clientSuppressions.length),mailbox:mailboxes.length===1?mailboxes[0]:null,manualStopped});
+  let state=followupState({client,vacancy,outbound,inbound:[...inbound,...direct],providerStatusVerified,suppressed:!!(suppression.length||contacts.length||clientSuppressions.length),mailbox:mailboxes.length===1?mailboxes[0]:null,manualStopped});
   if(state.state==='review_only'&&(inbound.length>=1000||direct.length>=1000))state={state:'held',reason:'Mailbox scan incomplete; inspect manually'};
   if(state.state==='stopped'&&!manualStopped)await save({event:'stopped',outbound_id:outbound.id,vacancy_id:vacancy.id,reason:state.reason});
   return reply(res,200,{...state,sent:false});
