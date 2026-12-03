@@ -73,3 +73,6 @@ The AI assistant UI and browser-facing readiness/draft responses omit provider a
 
 ### Draft activation default
 Manager-only drafting is available when the existing provider is configured unless `VORLEN_AI_OUTREACH_APPROVED=false` explicitly disables it. This is not authorization to send: campaign dispatch controls and human review are unchanged. No model request is made by a readiness check.
+
+### Campaign service isolation
+Planning, execution and tracking are forwarded to the authenticated `recruitment-campaigns` edge function. The preview does not need privileged database credentials. The edge service revalidates identity and workspace, and production dispatch remains disabled unless explicitly enabled. Synthetic test vacancies are excluded from campaign planning and execution. Shared helper snapshots are tested against the application implementation to prevent drift.

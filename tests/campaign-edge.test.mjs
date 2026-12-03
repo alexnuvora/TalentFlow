@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+test('campaign edge uses identical shared validation helpers and no frontend service key',()=>{
+ for(const name of ["intelligenceAuth","campaignExecution","campaignPlan","recruitmentIntelligence","outreachDraft","followupState","mailboxMonitor"])assert.equal(read('supabase/functions/recruitment-campaigns/lib/'+name+'.mjs'),read('src/lib/'+name+'.mjs'));
+ for(const name of ["campaign-plan","campaign-execution","campaign-tracking"]){assert.match(read('server/'+name+'.mjs'),/campaignProxy/);assert.doesNotMatch(read('server/'+name+'.mjs'),/SERVICE_ROLE_KEY/);assert.match(read('supabase/functions/recruitment-campaigns/'+name+'.mjs'),/requireManager/)}
+ assert.doesNotMatch(read('server/campaign-proxy.mjs'),/SERVICE_ROLE_KEY/);
+ assert.match(read('supabase/functions/recruitment-campaigns/campaign-execution.mjs'),/VORLEN_CAMPAIGN_DISPATCH_ENABLED!=='true'/);
+ assert.match(read('supabase/functions/recruitment-campaigns/campaign-execution.mjs'),/internal_test.*dispatch_enabled:false/);
+});
