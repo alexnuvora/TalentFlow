@@ -11,7 +11,7 @@ const signal={id:vacancy,client_id:client,title:'Fixture Engineer',location:'Man
 const readiness={provider:'agnes',configured:true,feature_approved:true,governance_approved:true,ready:true,live_request_tested:false};
 const browser=await chromium.launch({headless:true});
 const target=origin+'/dashboard/recruitment-intelligence';
-async function fixture(viewport,authenticated){
+async function fixture(viewport,authenticated,empty=false){
  const context=await browser.newContext({viewport,serviceWorkers:'block'});
  await context.routeWebSocket('**/*',ws=>ws.close());
  if(authenticated)await context.addInitScript(s=>{localStorage.setItem('sb-fixture-auth-token',JSON.stringify(s));},session);
@@ -33,7 +33,7 @@ async function fixture(viewport,authenticated){
   const path=url.pathname;
   if(path==='/auth/v1/user')return reply(user);
   if(path==='/rest/v1/profiles')return reply([{id:uid,role:'manager',company_id:company,full_name:'Fixture manager'}]);
-  if(path==='/rest/v1/clients')return reply([{id:client,company_id:company,company_name:'Fixture Ltd',status:'prospect',call_status:'not_contacted',website:'https://example.invalid'}]);
+  if(path==='/rest/v1/clients')return reply(empty?[]:[{id:client,company_id:company,company_name:'Fixture Ltd',status:'prospect',call_status:'not_contacted',website:'https://example.invalid'}]);
   if(path==='/rest/v1/client_external_vacancies')return reply([signal]);
   if(path.endsWith('/rpc/current_subscription_snapshot'))return reply({status:'active',features:{}});
   if(path.endsWith('/rpc/candidate_processing_allowed')||path.endsWith('/rpc/has_candidate_data_access'))return reply(true);
@@ -54,6 +54,14 @@ try{
  await anonymous.page.waitForURL(/\/login\?redirect=/,{timeout:20000});
  await anonymous.context.close();
  console.log('PASS unauthenticated dashboard redirects to sign-in');
+ const empty=await fixture({width:390,height:844},true,true);
+ await empty.page.goto(target);
+ await empty.page.getByText('No matching opportunities.',{exact:false}).waitFor();
+ await empty.page.getByRole('button',{name:'Check Agnes readiness',exact:true}).click();
+ await empty.page.getByText('Configuration checks passed. Live generation has not been tested.',{exact:true}).waitFor();
+ assert.deepEqual(empty.actions,[{action:'status'}]);
+ await empty.context.close();
+ console.log('PASS readiness check with empty vacancy queue');
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const {context,page,actions}=await fixture(viewport,true);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -62,6 +70,7 @@ try{
   await checkWidth(page,'Opportunities '+viewport.width);
   await page.getByRole('button',{name:'Prepare draft',exact:true}).click();
   await heading(page,'Agnes AI writing assistant');
+  assert.equal(await page.getByRole('button',{name:'Generate AI draft',exact:true}).isEnabled(),false);
   await page.getByRole('button',{name:'Check Agnes readiness',exact:true}).click();
   await page.getByText('Configuration checks passed. Live generation has not been tested.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Generate AI draft',exact:true}).click();
