@@ -1,11 +1,11 @@
+import {readTrackingHistory} from './tracking-after-sync.mjs';
 import {trackingEvents,deterministicStopId,classifyInbound} from '../src/lib/mailboxMonitor.mjs';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const fields='id,company_id,thread_id,message_id,in_reply_to,references_header,direction,sender,recipients,sent_at,received_at,delivery_status,raw_headers';
 export async function stopTrackedReplies(company,rest){
  if(!uuid(company))throw Error('Invalid workspace.');
  const tenant={company_id:'eq.'+company};
- const notes=await rest('client_contact_notes',{...tenant,note_type:'eq.campaign_tracking',source:'eq.recruitment_intelligence',select:'company_id,client_id,note',limit:'1000',order:'id'});
- if(notes.length>=1000)throw Error('Tracking history exceeds scan capacity.');
+ const notes=await readTrackingHistory(rest,tenant);
  const active=trackingEvents(notes).filter(x=>x.company_id===company&&!x.stopped&&!x.conflict);
  if(active.length>100)throw Error('Tracking scan capacity exceeded.');
  let stopped=0;

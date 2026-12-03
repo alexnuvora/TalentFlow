@@ -3,7 +3,7 @@ import {deterministicStopId,classifyInbound} from './lib/mailboxMonitor.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const exactId=v=>typeof v==='string'&&/^<[^<>\s]+>$/.test(v);
 const lower=v=>String(v||'').trim().toLowerCase();
-const fields='id,company_id,thread_id,message_id,in_reply_to,references_header,direction,sender,recipients,sent_at,received_at,delivery_status,raw_headers';
+const fields='id,company_id,thread_id,message_id,in_reply_to,references_header,direction,sender,recipients,subject,sent_at,received_at,delivery_status,raw_headers';
 const recipientMatch=(a,b)=>Array.isArray(a)&&a.length===1&&lower(a[0])===lower(b);
 export async function reconcileCampaignDelivery({company,client,vacancy,providerId,approval,rest,getEmail}){
  if(![company,client,vacancy,providerId].every(uuid)||!approval?.recipient||!approval?.subject||typeof approval.message!=='string')throw Error('Invalid delivery reconciliation context.');
@@ -25,7 +25,7 @@ export async function reconcileCampaignDelivery({company,client,vacancy,provider
   rows=await rest('staff_email_messages',{...tenant,provider_email_id:'eq.'+providerId,provider:'eq.resend',direction:'eq.outbound',select:fields,limit:'2'});
  }
  const out=rows[0];
- if(rows.length!==1||!out||out.company_id!==company||!uuid(out.id)||!exactId(out.message_id)||!recipientMatch(out.recipients,approval.recipient)||!uuid(out.thread_id))throw Error('Outbound identity unavailable.');
+ if(rows.length!==1||!out||out.company_id!==company||!uuid(out.id)||!exactId(out.message_id)||!recipientMatch(out.recipients,approval.recipient)||lower(out.sender)!=='hello@vorlen.co.uk'||out.subject!==approval.subject||!uuid(out.thread_id))throw Error('Outbound identity unavailable.');
  const threads=await rest('staff_email_threads',{...tenant,id:'eq.'+out.thread_id,client_id:'eq.'+client,select:'id',limit:'1'});
  if(threads.length!==1)throw Error('Client thread unavailable.');
  const links=await rest('client_contact_notes',{...tenant,client_id:'eq.'+client,note_type:'eq.campaign_tracking',source:'eq.recruitment_intelligence',select:'note',limit:'1000'});

@@ -1,5 +1,5 @@
 import {timingSafeEqual} from 'node:crypto';
-import {inboundReceiptFilter} from './tracking-after-sync.mjs';
+import {inboundReceiptFilter,readTrackingHistory} from './tracking-after-sync.mjs';
 import {trackingEvents,deterministicStopId,monitorDecision} from '../src/lib/mailboxMonitor.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const SERVICE=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
@@ -21,8 +21,7 @@ export default async function handler(req,res){
  if(process.env.VORLEN_CAMPAIGN_MONITOR_ENABLED!=='true'||!SERVICE||!uuid(COMPANY))return reply(res,503,{error:'Monitor disabled or unconfigured'});
  const tenant={company_id:'eq.'+COMPANY};
  try{
-  const notes=await rest('client_contact_notes',{...tenant,note_type:'eq.campaign_tracking',source:'eq.recruitment_intelligence',select:'company_id,client_id,note',order:'id',limit:'1000'});
-  if(notes.length>=1000)return reply(res,409,{error:'Tracking history capacity reached; migrate to dedicated transactional storage.'});
+  const notes=await readTrackingHistory(rest,tenant);
   const active=trackingEvents(notes).filter(e=>e.company_id===COMPANY&&!e.stopped);
   if(!active.length)return reply(res,200,{checked:0,stopped:0,held:0,review_only:0,sent:false});
   if(active.length>100)return reply(res,409,{error:'Active tracking capacity reached; no automatic clearance.'});
