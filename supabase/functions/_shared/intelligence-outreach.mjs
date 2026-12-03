@@ -41,5 +41,5 @@ export function agnesConfigured(base,model,key){
 // Configuration-only readiness; never return credential values or perform a model request.
 export function agnesReadiness({base,model,key,approved}){
  const configured=agnesConfigured(base,model,key),featureApproved=approved===true;
- return {provider:'agnes',configured,feature_approved:featureApproved,ready:configured&&featureApproved,live_request_tested:false};
+ return {configured,feature_approved:featureApproved,ready:configured&&featureApproved,live_request_tested:false};
 }

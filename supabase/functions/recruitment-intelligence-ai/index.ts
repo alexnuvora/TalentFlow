@@ -5,12 +5,12 @@ const outreachRecent=new Map<string,number>();
 class AiProviderError extends Error{constructor(message:string,public status=502){super(message)}}
 async function ai(prompt:string,_action:string,system:string){
  const base=Deno.env.get('AI_BASE_URL'),model=Deno.env.get('AI_MODEL'),key=Deno.env.get('AI_API_KEY');
- if(!agnesConfigured(base,model,key))throw new AiProviderError('Agnes is not configured.',503);
+ if(!agnesConfigured(base,model,key))throw new AiProviderError('AI service is not configured.',503);
  const r=await fetch('https://apihub.agnes-ai.com/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content:prompt}]})});
- if(!r.ok)throw new AiProviderError('Agnes provider request failed.',502);
+ if(!r.ok)throw new AiProviderError('AI service request failed.',502);
  const x=await r.json(),content=x?.choices?.[0]?.message?.content;
- if(typeof content!=='string'||content.length>8000)throw new AiProviderError('Agnes returned an invalid response.',502);
- try{return JSON.parse(content)}catch{throw new AiProviderError('Agnes returned invalid JSON.',502)}
+ if(typeof content!=='string'||content.length>8000)throw new AiProviderError('AI service returned an invalid response.',502);
+ try{return JSON.parse(content)}catch{throw new AiProviderError('AI service returned invalid JSON.',502)}
 }
 Deno.serve(async req=>{
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
@@ -33,7 +33,7 @@ Deno.serve(async req=>{
     const[{data:manager,error:managerError},{data:company,error:companyError}]=await Promise.all([udb.rpc('is_manager'),udb.rpc('current_company_id')]);
     if(managerError||companyError||manager!==true||company!==p.company_id)return json({error:'Workspace management approval required.'},403);
     if(action==='intelligence_outreach_status')return json(agnesReadiness({base:Deno.env.get('AI_BASE_URL'),model:Deno.env.get('AI_MODEL'),key:Deno.env.get('AI_API_KEY'),approved:Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')==='true'}));
-    if(Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')!=='true'||!agnesConfigured(Deno.env.get('AI_BASE_URL'),Deno.env.get('AI_MODEL'),Deno.env.get('AI_API_KEY')))return json({error:'Agnes AI outreach is disabled or not configured.'},503);
+    if(Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')!=='true'||!agnesConfigured(Deno.env.get('AI_BASE_URL'),Deno.env.get('AI_MODEL'),Deno.env.get('AI_API_KEY')))return json({error:'AI drafting is disabled or not configured.'},503);
     const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
     if(!uuid(b.client_id)||!uuid(b.vacancy_id))return json({error:'Select a client and vacancy.'},400);
     const[{data:client,error:ce},{data:vacancy,error:ve}]=await Promise.all([
@@ -48,8 +48,8 @@ Deno.serve(async req=>{
     outreachRecent.set(user.id,now);
     const prompt=outreachPrompt(context);
     const output=await ai(prompt.user,'intelligence_outreach',prompt.system);
-    try{validateOutreach(output,context)}catch{return json({error:'Draft did not pass validation.'},422)}
-    return json({body:output.body,provider:'agnes',review_required:true,sent:false});
+    try{validateOutreach(output,context);if(/\bagnes\b|\bopenai\b|\bchatgpt\b|\bgpt-[\w.]+|\bclaude\b|\bgemini\b/i.test(output.body))throw Error('Provider disclosure');}catch{return json({error:'Draft did not pass validation.'},422)}
+    return json({body:output.body,review_required:true,sent:false});
   }
   return json({error:'Unsupported action'},400);
  }catch(e){if(e instanceof AiProviderError)return json({error:e.message},e.status);return json({error:'Recruitment intelligence AI unavailable.'},503)}

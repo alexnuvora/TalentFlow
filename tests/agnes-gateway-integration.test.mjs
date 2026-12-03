@@ -6,7 +6,7 @@ process.env.SUPABASE_URL=ROOT;
 process.env.SUPABASE_ANON_KEY='synthetic-anon';
 const {default:handler}=await import('../server/outreach-draft.mjs');
 function response(){return {statusCode:0,headers:{},setHeader(k,v){this.headers[k]=v},end(s){this.body=JSON.parse(s)}}}
-const good={body:'Hello, I noticed Example Ltd advertised an Engineer position and wondered whether recruitment is still ongoing. Would a brief conversation about recruitment support be useful?',provider:'agnes',sent:false};
+const good={body:'Hello, I noticed Example Ltd advertised an Engineer position and wondered whether recruitment is still ongoing. Would a brief conversation about recruitment support be useful?',review_required:true,sent:false};
 function mock({role='manager',authStatus=200,company=T,client=true,vacancy=true,expired=false,provider=good,status=200}={}){
  const calls=[];
  const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
@@ -41,7 +41,7 @@ test('readiness returns only configuration booleans and invokes status action',a
  const m=mock({provider:{provider:'agnes',configured:true,feature_approved:true,governance_approved:false,ready:true,live_request_tested:false,secret:'synthetic-secret'}});
  const res=await run(t,m,{action:'status'});
  assert.equal(res.statusCode,200);
- assert.deepEqual(res.body,{provider:'agnes',configured:true,feature_approved:true,ready:true,live_request_tested:false});
+ assert.deepEqual(res.body,{configured:true,feature_approved:true,ready:true,live_request_tested:false});
  assert.equal(JSON.parse(m.calls.at(-1).body).action,'intelligence_outreach_status');
  assert.ok(!m.calls.some(c=>c.path.includes('clients')||c.path.includes('vacancies')));
 });
@@ -50,7 +50,7 @@ test('missing client and expired evidence never reach Agnes',async t=>{
 });
 test('valid evidence produces a reviewed-only Agnes draft and uses tenant filters',async t=>{
  const m=mock(),res=await run(t,m);
- assert.equal(res.statusCode,200);assert.equal(res.body.provider,'agnes');assert.equal(res.body.review_required,true);assert.equal(res.body.sent,false);
+ assert.equal(res.statusCode,200);assert.equal('provider' in res.body,false);assert.equal(res.body.review_required,true);assert.equal(res.body.sent,false);
  assert.match(res.body.draft.message,/prefer not to receive further messages/);
  for(const path of ['/rest/v1/clients','/rest/v1/client_external_vacancies'])assert.equal(m.calls.find(c=>c.path===path).query.get('company_id'),'eq.'+T);
  assert.deepEqual(JSON.parse(m.calls.at(-1).body),{action:'intelligence_outreach',client_id:C,vacancy_id:V,tone:'direct'});

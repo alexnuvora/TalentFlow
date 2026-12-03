@@ -67,3 +67,6 @@ Recruitment intelligence uses the separate `recruitment-intelligence-ai` edge fu
 
 ### Draft-only readiness update
 The separate workspace AI governance approval is no longer required for the dedicated recruitment-intelligence-ai draft function. Manager authorization, tenant isolation, current vacancy evidence, validation, request throttling and human review remain mandatory. The dedicated function no longer needs a service-role client. The draft-generation feature flag `VORLEN_AI_OUTREACH_APPROVED` remains an independent operational switch. Existing partner AI governance and campaign sending controls are unchanged. This update supersedes earlier governance instructions for recruitment intelligence drafting only.
+
+### Provider-neutral browser interface
+The AI assistant UI and browser-facing readiness/draft responses omit provider and model identifiers. The existing provider remains configured on the server. Dedicated edge responses use neutral errors, and draft output is checked for provider names. Earlier provider-specific UI examples in this development document are superseded.

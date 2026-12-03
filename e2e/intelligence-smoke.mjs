@@ -8,7 +8,7 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 const session={access_token:encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:uid,aud:'authenticated',role:'authenticated',exp})+'.synthetic',refresh_token:'synthetic',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const signal={id:vacancy,client_id:client,title:'Fixture Engineer',location:'Manchester',source_url:'https://example.invalid/jobs',source_domain:'example.invalid',evidence_excerpt:'Synthetic vacancy evidence for browser testing only.',status:'verified',last_verified_at:new Date(Date.now()-60000).toISOString(),expires_at:new Date(Date.now()+3600000).toISOString()};
-const readiness={provider:'agnes',configured:true,feature_approved:true,ready:true,live_request_tested:false};
+const readiness={configured:true,feature_approved:true,ready:true,live_request_tested:false};
 const browser=await chromium.launch({headless:true});
 const target=origin+'/dashboard/recruitment-intelligence';
 async function fixture(viewport,authenticated,empty=false){
@@ -23,7 +23,7 @@ async function fixture(viewport,authenticated,empty=false){
    if(url.pathname==='/api/outreach-draft'){
     const body=request.postDataJSON();actions.push(body);
     if(body.action==='status')return reply(readiness);
-    return reply({provider:'agnes',review_required:true,sent:false,draft:{subject:'Recruitment support for Fixture Engineer',message:'Hello, Fixture Ltd — synthetic browser fixture. No email has been sent.'}});
+    return reply({review_required:true,sent:false,draft:{subject:'Recruitment support for Fixture Engineer',message:'Hello, Fixture Ltd — synthetic browser fixture. No email has been sent.'}});
    }
    if(url.pathname.startsWith('/api/'))return reply({error:'No live operations in browser fixtures'},503);
    return route.continue();
@@ -57,7 +57,7 @@ try{
  const empty=await fixture({width:390,height:844},true,true);
  await empty.page.goto(target);
  await empty.page.getByText('No matching opportunities.',{exact:false}).waitFor();
- await empty.page.getByRole('button',{name:'Check Agnes readiness',exact:true}).click();
+ await empty.page.getByRole('button',{name:'Check AI readiness',exact:true}).click();
  await empty.page.getByText('Configuration checks passed. Live generation has not been tested.',{exact:true}).waitFor();
  assert.deepEqual(empty.actions,[{action:'status'}]);
  await empty.context.close();
@@ -69,9 +69,9 @@ try{
   await heading(page,'Recruitment intelligence');await heading(page,'Fixture Ltd');
   await checkWidth(page,'Opportunities '+viewport.width);
   await page.getByRole('button',{name:'Prepare draft',exact:true}).click();
-  await heading(page,'Agnes AI writing assistant');
+  await heading(page,'AI writing assistant');
   assert.equal(await page.getByRole('button',{name:'Generate AI draft',exact:true}).isEnabled(),false);
-  await page.getByRole('button',{name:'Check Agnes readiness',exact:true}).click();
+  await page.getByRole('button',{name:'Check AI readiness',exact:true}).click();
   await page.getByText('Configuration checks passed. Live generation has not been tested.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Generate AI draft',exact:true}).click();
   await page.getByText('I reviewed this wording against the vacancy evidence. This is not approval to send.',{exact:true}).waitFor();
@@ -84,6 +84,7 @@ try{
    await page.getByRole('button',{name:tab,exact:true}).click();
    await heading(page,title);await checkWidth(page,tab+' '+viewport.width);
   }
+  assert.doesNotMatch(await page.locator('body').innerText(),/\bagnes\b/i);
   assert.deepEqual(errors,[]);
   console.log('PASS synthetic manager workspace, all five sections, Agnes draft review and viewport '+viewport.width);
   await context.close();
