@@ -61,3 +61,6 @@ The recruitment intelligence outreach action now delegates to the existing Supab
 The management-only Agnes readiness check is accessible from the writing assistant and returns configuration and governance booleans only. It does not issue a model request or expose secret values. A positive status is not proof of provider availability or a successful generation. The connected Supabase project is the live workspace; the updated function is not deployed as part of preview testing.
 
 The Agnes gateway integration test exercises synthetic manager authentication, role denial, readiness response sanitisation, expired evidence rejection, tenant filtering, draft-only output and request throttling with intercepted HTTP requests. It requires no API key, live workspace or paid generation.
+
+### Dedicated Agnes backend
+Recruitment intelligence uses the separate `recruitment-intelligence-ai` edge function. Keep `partner-ai-tools` unchanged. The new function uses existing `AI_BASE_URL`, `AI_MODEL`, and `AI_API_KEY` configuration; it requires current manager/tenant access, workspace AI governance approval and explicit `VORLEN_AI_OUTREACH_APPROVED=true` before generation. Status is configuration-only. Deploy only the dedicated function, with JWT verification enabled. Never enable outreach or send a provider request solely to test readiness.

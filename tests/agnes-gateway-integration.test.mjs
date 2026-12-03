@@ -20,7 +20,7 @@ function mock({role='manager',authStatus=200,company=T,client=true,vacancy=true,
    case '/rest/v1/rpc/current_company_id':return json(company);
    case '/rest/v1/clients':return json(client?[{id:C,company_name:'Example Ltd',status:'prospect',call_status:'not_contacted'}]:[]);
    case '/rest/v1/client_external_vacancies':return json(vacancy?[{id:V,client_id:C,title:'Engineer',source_url:'https://example.invalid/jobs',status:'verified',last_verified_at:new Date(Date.now()-10000).toISOString(),expires_at:new Date(Date.now()+(expired?-1000:3600000)).toISOString()}]:[]);
-   case '/functions/v1/partner-ai-tools':return json(provider,status);
+   case '/functions/v1/recruitment-intelligence-ai':return json(provider,status);
    default:throw Error('Unexpected endpoint');
   }
  };

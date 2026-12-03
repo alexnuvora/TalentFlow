@@ -9,6 +9,7 @@ on:
       - 'api/**'
       - 'server/**'
       - 'supabase/functions/partner-ai-tools/**'
+      - 'supabase/functions/recruitment-intelligence-ai/**'
       - 'supabase/functions/_shared/intelligence-outreach.mjs'
       - 'vercel.json'
       - 'tests/**'
