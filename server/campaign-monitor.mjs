@@ -1,4 +1,5 @@
 import {timingSafeEqual} from 'node:crypto';
+import {inboundReceiptFilter} from './tracking-after-sync.mjs';
 import {trackingEvents,deterministicStopId,monitorDecision} from '../src/lib/mailboxMonitor.mjs';
 const SUPA=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL||'https://mzkaodoruhklzluikagy.supabase.co';
 const SERVICE=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
@@ -35,7 +36,7 @@ export default async function handler(req,res){
    rest('client_recruitment_contacts',{...tenant,client_id:filter(active.map(x=>x.client_id)),communication_opt_out:'eq.true',select:'client_id',limit:'1000'})
   ]);
   const times=outbound.map(x=>Date.parse(x.sent_at)).filter(Number.isFinite);
-  const incoming=times.length?await rest('staff_email_messages',{...tenant,direction:'eq.inbound',sent_at:'gte.'+new Date(Math.min(...times)).toISOString(),select:fields,order:'sent_at.desc',limit:'1000'}):[];
+  const incoming=times.length?await rest('staff_email_messages',{...tenant,direction:'eq.inbound',...inboundReceiptFilter(Math.min(...times)),select:fields,limit:'1000'}):[];
   const scanComplete=times.length>0&&incoming.length<1000&&threads.length<1000&&suppressions.length<1000&&contacts.length<1000;
   const counts={checked:0,stopped:0,held:0,review_only:0,awaiting_initial:0};
   const stops=[];

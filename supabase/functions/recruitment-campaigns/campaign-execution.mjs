@@ -1,4 +1,5 @@
 import process from 'node:process';
+import {reconcileCampaignDelivery} from './reconcile-delivery.mjs';
 import {requireManager} from './lib/intelligenceAuth.mjs';
 import {executionKey,eventId,slotId,executionStatus,prepareExecution,dispatchWindow,followupReviewDates,sameApproval,DAILY_LIMIT} from './lib/campaignExecution.mjs';
 import {londonDate} from './lib/campaignPlan.mjs';
@@ -45,7 +46,19 @@ export default async function handler(req,res){
    await insert(eventId(key,'stopped'),{event:'stopped',at:new Date().toISOString()});
    return reply(res,200,{state:'stopped'});
   }
-  if(['stopped','sent','reconciliation_required'].includes(state))return reply(res,200,{state,followup_dates:events.find(e=>e.event==='sent')?.followup_dates||[]});
+  const reconcile=async(sent,approved)=>{
+   try{
+    const tracking=await reconcileCampaignDelivery({company:profile.company_id,client:b.client_id,vacancy:b.vacancy_id,providerId:sent.provider_id,approval:approved,rest:(table,params,options)=>rest(table,params,service,options),getEmail:async id=>{
+     const key=process.env.RESEND_TRACKING_API_KEY||process.env.RESEND_API_KEY;
+     if(!key)throw Error('Tracking retrieval not configured.');
+     const r=await fetch('https://api.resend.com/emails/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(5000)});
+     if(!r.ok)throw Error('Tracking retrieval unavailable.');return r.json();
+    }});
+    return {state:tracking.stopped?'stopped':'sent',tracking_status:tracking.stopped?'stopped':'linked',provider_accepted:true,followup_dates:[]};
+   }catch{return {state:'sent',tracking_status:'pending',provider_accepted:true,followup_dates:[],tracking_warning:'Email accepted. Tracking requires reconciliation; refresh to retry tracking only. Do not resend.'};}
+  };
+  if(state==='sent')return reply(res,200,await reconcile(events.find(e=>e.event==='sent'),events.find(e=>e.event==='approved')));
+  if(['stopped','reconciliation_required'].includes(state))return reply(res,200,{state,followup_dates:[]});
   const compliance=async(c,v)=>{
    const draft=prepareExecution(c,v);
    const phone=String(c.phone||'').replace(/[^0-9]/g,'');
@@ -93,8 +106,9 @@ export default async function handler(req,res){
    const result=await r.json();
    if(!r.ok||result.ok!==true||!result.id||result.audit_warning)throw Error('Provider outcome requires reconciliation.');
    const acceptedAt=new Date().toISOString(),dates=followupReviewDates(acceptedAt);
-   await insert(eventId(key,'sent'),{event:'sent',provider_id:result.id,accepted_at:acceptedAt,followup_dates:dates});
-   return reply(res,200,{state:'sent',followup_dates:dates,provider_accepted:true});
+   const sent={event:'sent',provider_id:result.id,accepted_at:acceptedAt,followup_dates:dates};
+   if(!await insert(eventId(key,'sent'),sent))throw Error('Sent event already exists; reconcile before contact.');
+   return reply(res,200,await reconcile(sent,approval));
   }catch{return reply(res,409,{state:'reconciliation_required',error:'Delivery not confirmed. Do not retry; reconcile existing delivery records manually.'})}
  }catch{return reply(res,500,{error:'Execution request failed. Refresh state before taking any action.'})}
 }
