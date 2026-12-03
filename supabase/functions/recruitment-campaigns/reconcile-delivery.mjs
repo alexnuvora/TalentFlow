@@ -1,3 +1,4 @@
+import {readTerminalEvidence} from './lib/delivery-events.mjs';
 import {terminalDelivery,validateProviderEmail,refreshDelivery} from './lib/delivery-status.mjs';
 import {stableId} from './lib/campaignExecution.mjs';
 import {deterministicStopId,classifyInbound} from './lib/mailboxMonitor.mjs';
@@ -16,8 +17,11 @@ export async function reconcileCampaignDelivery({company,client,vacancy,provider
  let rows=await rest('staff_email_messages',{...tenant,provider_email_id:'eq.'+providerId,provider:'eq.resend',direction:'eq.outbound',select:fields,limit:'2'});
  if(rows.length>1)throw Error('Ambiguous outbound record.');
  if(!rows.length){
-  const email=await getEmail(providerId);initialEmail=email;
-  const status=validateProviderEmail(email,{providerId,recipient:approval.recipient,subject:approval.subject});
+  const evidence=await readTerminalEvidence(company,providerId,rest);
+  if(evidence&&evidence.client_id!==client)throw Error('Delivery evidence client mismatch.');
+  // A verified terminal webhook may predate mailbox creation or the retrieval API may no longer expose it.
+  const email=evidence?{}:await getEmail(providerId);initialEmail=evidence?undefined:email;
+  const status=evidence?.status||validateProviderEmail(email,{providerId,recipient:approval.recipient,subject:approval.subject});
   const threadId=stableId('campaign-email-thread',company,providerId),messageId=stableId('campaign-email-message',company,providerId);
   await insert('staff_email_threads',{id:threadId,company_id:company,client_id:client,subject:approval.subject,normalized_subject:lower(approval.subject),last_message_at:d.sent_at,last_message_preview:approval.message.slice(0,220),message_count:1,unread_count:0});
   const thread=await rest('staff_email_threads',{...tenant,id:'eq.'+threadId,client_id:'eq.'+client,select:'id',limit:'1'});

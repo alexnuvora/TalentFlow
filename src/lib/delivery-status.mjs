@@ -1,3 +1,4 @@
+import {readTerminalEvidence} from './delivery-events.mjs';
 // Server-side delivery status handling. A terminal result is sticky, including across concurrent refreshes.
 const terminal=new Set(['bounced','failed','suppressed','complained','rejected','undelivered','unsubscribed','canceled','cancelled']);
 const known=new Set([...terminal,'sent','delivered','delivery_delayed','opened','clicked','scheduled','queued']);
@@ -26,28 +27,33 @@ export async function retrieveProviderEmail(id,key,signal){
  if(!r.ok)throw Error('Delivery retrieval unavailable.');
  return r.json();
 }
-// Refresh an existing outbound record, without allowing an old concurrent response to overwrite a terminal result.
-export async function refreshDelivery(out,{rest,getEmail,email}){
- if(out?.direction!=='outbound'||out.provider!=='resend')return {outbound:out,verified:true};
- if(terminalDelivery(out.delivery_status))return {outbound:out,verified:true};
- if(!out.provider_email_id||!Array.isArray(out.recipients)||out.recipients.length!==1)throw Error('Provider delivery identity unavailable.');
- const remote=email||await getEmail(out.provider_email_id);
- const status=validateProviderEmail(remote,{providerId:out.provider_email_id,recipient:out.recipients[0],subject:out.subject,messageId:out.message_id});
+// Compare and set. A terminal observation wins over concurrent nonterminal updates.
+export async function persistDeliveryStatus(out,status,rest,messageId){
+ if(terminalDelivery(out.delivery_status))return {...out};
  const scope={company_id:'eq.'+out.company_id,id:'eq.'+out.id,provider:'eq.resend',provider_email_id:'eq.'+out.provider_email_id,direction:'eq.outbound'};
- const patch={delivery_status:status};
- if(!out.message_id&&exactMessageId(remote.message_id))patch.message_id=remote.message_id;
- // Compare and set. Even if the status is unchanged, re-read on a lost race.
+ const patch={delivery_status:deliveryStatus(status)};
+ if(!out.message_id&&exactMessageId(messageId))patch.message_id=messageId;
  let observed=out;
  for(let attempt=0;attempt<3;attempt++){
   const rows=await rest('staff_email_messages',{...scope,delivery_status:observed.delivery_status==null?'is.null':'eq.'+observed.delivery_status,select:'id,delivery_status,message_id'},{method:'PATCH',headers:{prefer:'return=representation'},body:JSON.stringify(patch)});
-  if(rows.length===1)return {outbound:{...out,...rows[0]},verified:true};
+  if(rows.length===1)return {...out,...rows[0]};
   const current=await rest('staff_email_messages',{...scope,select:'id,delivery_status,message_id',limit:'2'});
   if(current.length!==1)break;
-  if(terminalDelivery(current[0].delivery_status))return {outbound:{...out,...current[0]},verified:true};
-  // A known terminal observation must win over a concurrent nonterminal update.
-  // Nonterminal stale observations never overwrite newer delivery evidence.
+  if(terminalDelivery(current[0].delivery_status))return {...out,...current[0]};
   if(!terminalDelivery(status))break;
   observed={...out,...current[0]};
  }
  throw Error('Concurrent delivery refresh requires retry.');
+}
+export async function refreshDelivery(out,{rest,getEmail,email}){
+ if(out?.direction!=='outbound'||out.provider!=='resend')return {outbound:out,verified:true};
+ if(terminalDelivery(out.delivery_status))return {outbound:out,verified:true};
+ if(!out.provider_email_id||!Array.isArray(out.recipients)||out.recipients.length!==1)throw Error('Provider delivery identity unavailable.');
+ let evidence=await readTerminalEvidence(out.company_id,out.provider_email_id,rest);
+ if(evidence)return {outbound:await persistDeliveryStatus(out,evidence.status,rest),verified:true};
+ const remote=email||await getEmail(out.provider_email_id);
+ const status=validateProviderEmail(remote,{providerId:out.provider_email_id,recipient:out.recipients[0],subject:out.subject,messageId:out.message_id});
+ // Check the durable event ledger again after the provider lookup to cover an event arriving during it.
+ evidence=await readTerminalEvidence(out.company_id,out.provider_email_id,rest);
+ return {outbound:await persistDeliveryStatus(out,evidence?.status||status,rest,remote.message_id),verified:true};
 }
