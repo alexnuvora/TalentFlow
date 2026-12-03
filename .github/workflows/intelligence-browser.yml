@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
-      - run: npx --no-install playwright install --with-deps chromium
+      - run: mkdir -p /tmp/vorlen-playwright && npm install --prefix /tmp/vorlen-playwright --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+      - run: /tmp/vorlen-playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: Run synthetic desktop and mobile browser smoke
         env:
           VITE_SUPABASE_URL: https://fixture.supabase.co
@@ -40,4 +40,5 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+          ln -s /tmp/vorlen-playwright/node_modules/playwright node_modules/playwright
           node e2e/intelligence-smoke.mjs
