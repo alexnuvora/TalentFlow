@@ -64,3 +64,6 @@ The Agnes gateway integration test exercises synthetic manager authentication, r
 
 ### Dedicated Agnes backend
 Recruitment intelligence uses the separate `recruitment-intelligence-ai` edge function. Keep `partner-ai-tools` unchanged. The new function uses existing `AI_BASE_URL`, `AI_MODEL`, and `AI_API_KEY` configuration; it requires current manager/tenant access, workspace AI governance approval and explicit `VORLEN_AI_OUTREACH_APPROVED=true` before generation. Status is configuration-only. Deploy only the dedicated function, with JWT verification enabled. Never enable outreach or send a provider request solely to test readiness.
+
+### Draft-only readiness update
+The separate workspace AI governance approval is no longer required for the dedicated recruitment-intelligence-ai draft function. Manager authorization, tenant isolation, current vacancy evidence, validation, request throttling and human review remain mandatory. The dedicated function no longer needs a service-role client. The draft-generation feature flag `VORLEN_AI_OUTREACH_APPROVED` remains an independent operational switch. Existing partner AI governance and campaign sending controls are unchanged. This update supersedes earlier governance instructions for recruitment intelligence drafting only.

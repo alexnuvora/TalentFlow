@@ -8,7 +8,7 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 const session={access_token:encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:uid,aud:'authenticated',role:'authenticated',exp})+'.synthetic',refresh_token:'synthetic',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const signal={id:vacancy,client_id:client,title:'Fixture Engineer',location:'Manchester',source_url:'https://example.invalid/jobs',source_domain:'example.invalid',evidence_excerpt:'Synthetic vacancy evidence for browser testing only.',status:'verified',last_verified_at:new Date(Date.now()-60000).toISOString(),expires_at:new Date(Date.now()+3600000).toISOString()};
-const readiness={provider:'agnes',configured:true,feature_approved:true,governance_approved:true,ready:true,live_request_tested:false};
+const readiness={provider:'agnes',configured:true,feature_approved:true,ready:true,live_request_tested:false};
 const browser=await chromium.launch({headless:true});
 const target=origin+'/dashboard/recruitment-intelligence';
 async function fixture(viewport,authenticated,empty=false){

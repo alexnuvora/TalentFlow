@@ -41,7 +41,7 @@ test('readiness returns only configuration booleans and invokes status action',a
  const m=mock({provider:{provider:'agnes',configured:true,feature_approved:true,governance_approved:false,ready:true,live_request_tested:false,secret:'synthetic-secret'}});
  const res=await run(t,m,{action:'status'});
  assert.equal(res.statusCode,200);
- assert.deepEqual(res.body,{provider:'agnes',configured:true,feature_approved:true,governance_approved:false,ready:false,live_request_tested:false});
+ assert.deepEqual(res.body,{provider:'agnes',configured:true,feature_approved:true,ready:true,live_request_tested:false});
  assert.equal(JSON.parse(m.calls.at(-1).body).action,'intelligence_outreach_status');
  assert.ok(!m.calls.some(c=>c.path.includes('clients')||c.path.includes('vacancies')));
 });

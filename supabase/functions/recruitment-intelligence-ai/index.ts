@@ -17,10 +17,10 @@ Deno.serve(async req=>{
  try{
   const auth=req.headers.get('Authorization')||'',token=auth.match(/^Bearer (\S+)$/i)?.[1];
   if(!token||token.length>16384)return json({error:'Authentication required'},401);
-  const url=Deno.env.get('SUPABASE_URL'),anon=Deno.env.get('SUPABASE_ANON_KEY'),service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if(!url||!anon||!service)return json({error:'Workspace configuration unavailable.'},503);
+  const url=Deno.env.get('SUPABASE_URL'),anon=Deno.env.get('SUPABASE_ANON_KEY');
+  if(!url||!anon)return json({error:'Workspace configuration unavailable.'},503);
   const opts={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
-  const udb=createClient(url,anon,{...opts,global:{headers:{Authorization:'Bearer '+token}}}),db=createClient(url,service,opts);
+  const udb=createClient(url,anon,{...opts,global:{headers:{Authorization:'Bearer '+token}}});
   const {data:{user},error:authError}=await udb.auth.getUser(token);
   if(authError||!user||user.is_anonymous)return json({error:'Authentication required'},401);
   const {data:p,error:profileError}=await udb.from('profiles').select('company_id,role').eq('id',user.id).maybeSingle();
@@ -30,10 +30,9 @@ Deno.serve(async req=>{
   const action=b?.action;
   if(action==='intelligence_outreach'||action==='intelligence_outreach_status'){
     if(!p||!['owner','manager'].includes(p.role)||user.is_anonymous)return json({error:'Management access required'},403);
-    const[{data:manager},{data:company},{data:ready}]=await Promise.all([udb.rpc('is_manager'),udb.rpc('current_company_id'),db.rpc('ai_governance_ready',{p_company:p.company_id})]);
-    if(manager!==true||company!==p.company_id)return json({error:'Workspace management approval required.'},403);
-    if(action==='intelligence_outreach_status')return json(agnesReadiness({base:Deno.env.get('AI_BASE_URL'),model:Deno.env.get('AI_MODEL'),key:Deno.env.get('AI_API_KEY'),approved:Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')==='true',governance:ready===true}));
-    if(ready!==true)return json({error:'Workspace AI governance approval required.'},403);
+    const[{data:manager,error:managerError},{data:company,error:companyError}]=await Promise.all([udb.rpc('is_manager'),udb.rpc('current_company_id')]);
+    if(managerError||companyError||manager!==true||company!==p.company_id)return json({error:'Workspace management approval required.'},403);
+    if(action==='intelligence_outreach_status')return json(agnesReadiness({base:Deno.env.get('AI_BASE_URL'),model:Deno.env.get('AI_MODEL'),key:Deno.env.get('AI_API_KEY'),approved:Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')==='true'}));
     if(Deno.env.get('VORLEN_AI_OUTREACH_APPROVED')!=='true'||!agnesConfigured(Deno.env.get('AI_BASE_URL'),Deno.env.get('AI_MODEL'),Deno.env.get('AI_API_KEY')))return json({error:'Agnes AI outreach is disabled or not configured.'},503);
     const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
     if(!uuid(b.client_id)||!uuid(b.vacancy_id))return json({error:'Select a client and vacancy.'},400);

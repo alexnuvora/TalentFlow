@@ -12,7 +12,7 @@ async function read(table,params,headers){
 }
 export default async function handler(req,res){
  if(req.method!=='POST')return reply(res,405,{error:'Method not allowed'});
- if(!ANON)return reply(res,503,{error:'Authentication or governance configuration is unavailable.'});
+ if(!ANON)return reply(res,503,{error:'Authentication configuration is unavailable.'});
  try{
   const auth=await requireManager(req,{url:SUPA,anon:ANON});
   if(auth.error)return reply(res,auth.status,{error:auth.error});
@@ -22,8 +22,8 @@ export default async function handler(req,res){
    const r=await fetch(SUPA+'/functions/v1/recruitment-intelligence-ai',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action:'intelligence_outreach_status'}),redirect:'error',signal:AbortSignal.timeout(10000)});
    if(!r.ok)return reply(res,r.status===401||r.status===403?r.status:503,{error:'Agnes readiness check unavailable. Verify the deployed AI function.'});
    const raw=await r.json();
-   if(raw.provider!=='agnes'||typeof raw.configured!=='boolean'||typeof raw.feature_approved!=='boolean'||typeof raw.governance_approved!=='boolean'||raw.live_request_tested!==false)return reply(res,503,{error:'Agnes readiness response unavailable.'});
-   return reply(res,200,{provider:'agnes',configured:raw.configured,feature_approved:raw.feature_approved,governance_approved:raw.governance_approved,ready:raw.configured&&raw.feature_approved&&raw.governance_approved,live_request_tested:false});
+   if(raw.provider!=='agnes'||typeof raw.configured!=='boolean'||typeof raw.feature_approved!=='boolean'||raw.live_request_tested!==false)return reply(res,503,{error:'Agnes readiness response unavailable.'});
+   return reply(res,200,{provider:'agnes',configured:raw.configured,feature_approved:raw.feature_approved,ready:raw.configured&&raw.feature_approved,live_request_tested:false});
   }
   if(!uuid(input?.client_id)||!uuid(input?.vacancy_id))return reply(res,400,{error:'Select a client and vacancy.'});
   const [clients,vacancies]=await Promise.all([
@@ -36,7 +36,7 @@ export default async function handler(req,res){
   if(recent.has(user.id)&&now-recent.get(user.id)<10000||recent.size>=1000)return reply(res,429,{error:'Draft generation is temporarily throttled.'});
   recent.set(user.id,now);
   const r=await fetch(SUPA+'/functions/v1/recruitment-intelligence-ai',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action:'intelligence_outreach',client_id:input.client_id,vacancy_id:input.vacancy_id,tone:input.tone}),redirect:'error',signal:AbortSignal.timeout(32000)});
-  if(!r.ok)return reply(res,[401,403,404,409,422,429,503].includes(r.status)?r.status:502,{error:'Agnes AI drafting unavailable. Check provider configuration and workspace approval, or use the factual template.'});
+  if(!r.ok)return reply(res,[401,403,404,409,422,429,503].includes(r.status)?r.status:502,{error:'Agnes AI drafting unavailable. Check provider configuration and draft activation, or use the factual template.'});
   const raw=await r.json();let draft;try{if(raw.provider!=='agnes'||raw.sent!==false)throw Error('Unexpected provider');draft=validateOutreach(raw,context)}catch{return reply(res,422,{error:'Draft did not pass validation. Use the factual template or regenerate.'})}
   return reply(res,200,{draft,provider:'agnes',review_required:true,sent:false});
  }catch{return reply(res,500,{error:'Draft generation failed. No outreach was sent.'})}

@@ -18,9 +18,10 @@ test('edge and gateway use equivalent evidence and draft validation',()=>{
 });
 
 test('Agnes readiness is configuration-only and never exposes a credential or claims a live test',()=>{
- const settings={base:'https://apihub.agnes-ai.com/v1',model:'agnes-2.5-flash',key:'secret-test-key',approved:true,governance:true};
+ const settings={base:'https://apihub.agnes-ai.com/v1',model:'agnes-2.5-flash',key:'secret-test-key',approved:true};
  const ready=agnesReadiness(settings);
- assert.deepEqual(ready,{provider:'agnes',configured:true,feature_approved:true,governance_approved:true,ready:true,live_request_tested:false});
+ assert.deepEqual(ready,{provider:'agnes',configured:true,feature_approved:true,ready:true,live_request_tested:false});
  assert.doesNotMatch(JSON.stringify(ready),/secret-test-key/);
- for(const patch of [{approved:false},{governance:false},{base:'https://api.openai.com/v1'},{key:''}])assert.equal(agnesReadiness({...settings,...patch}).ready,false);
+ assert.deepEqual(agnesReadiness({...settings,governance:false}),ready);
+ for(const patch of [{approved:false},{base:'https://api.openai.com/v1'},{key:''}])assert.equal(agnesReadiness({...settings,...patch}).ready,false);
 });
