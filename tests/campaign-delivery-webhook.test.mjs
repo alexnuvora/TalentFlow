@@ -2,14 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
 import {deliveryWebhook} from '../supabase/functions/recruitment-delivery-webhook/handler.mjs';
-import {readTerminalEvidence} from '../src/lib/delivery-events.mjs';
+import {stableId} from '../src/lib/campaignExecution.mjs';
+import {deterministicStopId} from '../src/lib/mailboxMonitor.mjs';
+import {automaticTrackingLinkId,deliveryTrackingStopId,readTerminalEvidence} from '../src/lib/delivery-events.mjs';
 import {reconcileCampaignDelivery} from '../supabase/functions/recruitment-campaigns/reconcile-delivery.mjs';
 import {refreshDelivery} from '../src/lib/delivery-status.mjs';
 const [company,client,vacancy,providerId]=[1,2,3,4].map(n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0'));
 const key=Buffer.alloc(32,7),secret='whsec_'+key.toString('base64'),now=Date.parse('2026-12-03T10:00:00Z');
 const approval={recipient:'test@example.com',subject:'Synthetic test',message:'Test body'};
 function fixture(){
- const db={clients:[{id:client,company_id:company}],outbound_deliveries:[{id:'audit',company_id:company,kind:'partner_client_email',provider:'resend',provider_message_id:providerId,status:'sent',recipient:approval.recipient,payload:{client_id:client,subject:approval.subject,message_text:approval.message},sent_at:'2026-12-03T09:59:00Z'}],staff_email_messages:[],staff_email_threads:[],client_contact_notes:[]};
+ const db={client_external_vacancies:[{id:vacancy,company_id:company,client_id:client}],clients:[{id:client,company_id:company}],outbound_deliveries:[{id:'audit',company_id:company,kind:'partner_client_email',provider:'resend',provider_message_id:providerId,status:'sent',recipient:approval.recipient,payload:{client_id:client,subject:approval.subject,message_text:approval.message},sent_at:'2026-12-03T09:59:00Z'}],staff_email_messages:[],staff_email_threads:[],client_contact_notes:[]};
  let reads=0,writes=0;
  const rest=async(table,p,options={})=>{
   if(options.method==='POST'){writes++;const row=JSON.parse(options.body);if(db[table].some(x=>x.id===row.id))return [];db[table].push(row);return [{id:row.id}]}
@@ -63,6 +65,7 @@ test('webhook after outbound creation updates status, ignores success and preven
  assert.equal((await f.handler(f.request('complained'))).status,200);
  await f.handler(f.request('delivered'));
  assert.equal(f.db.staff_email_messages[0].delivery_status,'complained');
+ assert.equal(f.db.client_contact_notes.filter(x=>JSON.parse(x.note).event==='stopped').length,1);
  assert.equal((await f.reconcile(getEmail)).stopped,true);
  assert.equal(f.db.client_contact_notes.filter(x=>JSON.parse(x.note).event==='stopped').length,1);
 });
@@ -74,4 +77,16 @@ test('durable event wins even if a concurrent outbound row was not updated by we
  const old={...f.db.staff_email_messages[0],delivery_status:'delivered'};
  const refreshed=await refreshDelivery(old,{rest:f.rest,getEmail});
  assert.equal(refreshed.outbound.delivery_status,'failed');
+});
+
+test('webhook identifiers match the original deterministic campaign and monitor identifiers',()=>{
+ assert.equal(automaticTrackingLinkId(company,client,providerId),stableId('campaign-tracking-link',company,client,providerId));
+ assert.equal(deliveryTrackingStopId(company,client,providerId),deterministicStopId({company_id:company,client_id:client,outbound_id:providerId}));
+});
+test('oversized body and missing signature fail before any database access',async()=>{
+ const f=fixture();
+ const oversized=new Request('https://example.invalid/webhook',{method:'POST',body:'x'.repeat(65537)});
+ assert.equal((await f.handler(oversized)).status,413);
+ assert.equal((await f.handler(new Request('https://example.invalid/webhook',{method:'POST',body:'{}'}))).status,401);
+ assert.equal(f.reads(),0);assert.equal(f.writes(),0);
 });

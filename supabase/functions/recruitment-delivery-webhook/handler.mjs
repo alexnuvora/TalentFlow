@@ -1,4 +1,4 @@
-import {terminalWebhookStatuses,isUuid,terminalEventId,terminalEventSource,terminalEventType} from './lib/delivery-events.mjs';
+import {terminalWebhookStatuses,isUuid,terminalEventId,terminalEventSource,terminalEventType,automaticTrackingLinkId,deliveryTrackingStopId} from './lib/delivery-events.mjs';
 import {persistDeliveryStatus,terminalDelivery} from './lib/delivery-status.mjs';
 import {verifyDeliverySignature,boundedBody} from './verify.mjs';
 const response=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -39,9 +39,21 @@ export function deliveryWebhook({company,secret,rest,now=()=>Date.now()}){
     if(out.company_id!==company||!isUuid(out.thread_id)||!isUuid(out.id)||out.provider_email_id!==d.email_id||out.subject!==d.subject||address(out.sender)!=='hello@vorlen.co.uk'||out.recipients?.length!==1||address(out.recipients[0])!==address(a.recipient))return response(409,{error:'Outbound identity mismatch'});
     const threads=await rest('staff_email_threads',{...tenant,id:'eq.'+out.thread_id,client_id:'eq.'+client,select:'id',limit:'2'});
     if(threads.length!==1)return response(409,{error:'Outbound thread mismatch'});
-    if(!terminalDelivery(out.delivery_status))await persistDeliveryStatus(out,status,rest);
+    const updated=terminalDelivery(out.delivery_status)?out:await persistDeliveryStatus(out,status,rest);
+    // A campaign-created link has a deterministic ID. Stop it immediately when it already exists.
+    // Manually linked or not-yet-created records remain protected by the durable terminal evidence.
+    const linkId=automaticTrackingLinkId(company,client,out.id);
+    const links=await rest('client_contact_notes',{...tenant,client_id:'eq.'+client,id:'eq.'+linkId,note_type:'eq.campaign_tracking',source:'eq.recruitment_intelligence',select:'id,note',limit:'2'});
+    if(links.length>1)return response(409,{error:'Ambiguous tracking link'});
+    if(links.length===1){
+     let link;try{link=JSON.parse(links[0].note)}catch{return response(409,{error:'Invalid tracking link'})}
+     if(links[0].id!==linkId||link.event!=='linked'||link.outbound_id!==out.id||!isUuid(link.vacancy_id))return response(409,{error:'Invalid tracking link'});
+     const vacancies=await rest('client_external_vacancies',{...tenant,client_id:'eq.'+client,id:'eq.'+link.vacancy_id,select:'id',limit:'2'});
+     if(vacancies.length!==1)return response(409,{error:'Tracking vacancy unavailable'});
+     await rest('client_contact_notes',{on_conflict:'id',select:'id'},{method:'POST',headers:{prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify({id:deliveryTrackingStopId(company,client,out.id),company_id:company,client_id:client,note_type:'campaign_tracking',source:'recruitment_intelligence',note:JSON.stringify({event:'stopped',outbound_id:out.id,vacancy_id:link.vacancy_id,reason:'Delivery stopped: '+updated.delivery_status,classification:'terminal_delivery',delivery_status:updated.delivery_status}),created_by:null})});
+    }
    }
-   // Reconciliation / monitor consumes the durable terminal evidence and records the campaign stop.
+   // Existing automatic links stop immediately; reconciliation / monitor consumes retained evidence for other links.
    return response(200,{ok:true,recorded:true});
   }catch{return response(503,{error:'Delivery event processing unavailable'})}
  };

@@ -24,3 +24,12 @@ export async function readTerminalEvidence(company,providerId,rest){
  if(rows.length!==evidence.length)throw Error('Invalid terminal delivery evidence.');
  return evidence.sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at)||a.status.localeCompare(b.status))[0]||null;
 }
+
+// Identical identifiers to the existing campaign execution / mailbox monitor.
+const uuidFromHash=h=>h.slice(0,8)+'-'+h.slice(8,12)+'-5'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32);
+export function automaticTrackingLinkId(company,client,outbound){
+ return uuidFromHash(createHash('sha256').update(JSON.stringify(['vorlen-execution-v1','campaign-tracking-link',company,client,outbound])).digest('hex'));
+}
+export function deliveryTrackingStopId(company,client,outbound){
+ return uuidFromHash(createHash('sha256').update('vorlen-monitor-stop-v1:'+company+':'+client+':'+outbound).digest('hex'));
+}
