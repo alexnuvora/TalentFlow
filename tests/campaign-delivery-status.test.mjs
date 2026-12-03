@@ -49,3 +49,10 @@ test('compare-and-set protects terminal failure against concurrent stale success
  assert.equal(result.outbound.delivery_status,'complained');assert.equal(f.db.staff_email_messages[0].delivery_status,'complained');
  assert.equal(terminalDelivery(result.outbound.delivery_status),true);
 });
+
+test('terminal observation survives a concurrent nonterminal update',async()=>{
+ const f=fixture('sent');await f.run();const stale={...f.db.staff_email_messages[0]};
+ f.db.staff_email_messages[0].delivery_status='delivered';f.setStatus('bounced');
+ const result=await refreshDelivery(stale,{rest:f.rest,getEmail:f.getEmail});
+ assert.equal(result.outbound.delivery_status,'bounced');assert.equal(f.db.staff_email_messages[0].delivery_status,'bounced');
+});

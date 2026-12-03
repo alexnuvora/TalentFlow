@@ -37,9 +37,17 @@ export async function refreshDelivery(out,{rest,getEmail,email}){
  const patch={delivery_status:status};
  if(!out.message_id&&exactMessageId(remote.message_id))patch.message_id=remote.message_id;
  // Compare and set. Even if the status is unchanged, re-read on a lost race.
- const rows=await rest('staff_email_messages',{...scope,delivery_status:out.delivery_status==null?'is.null':'eq.'+out.delivery_status,select:'id,delivery_status,message_id'},{method:'PATCH',headers:{prefer:'return=representation'},body:JSON.stringify(patch)});
- if(rows.length===1)return {outbound:{...out,...rows[0]},verified:true};
- const current=await rest('staff_email_messages',{...scope,select:'id,delivery_status,message_id',limit:'2'});
- if(current.length===1&&terminalDelivery(current[0].delivery_status))return {outbound:{...out,...current[0]},verified:true};
+ let observed=out;
+ for(let attempt=0;attempt<3;attempt++){
+  const rows=await rest('staff_email_messages',{...scope,delivery_status:observed.delivery_status==null?'is.null':'eq.'+observed.delivery_status,select:'id,delivery_status,message_id'},{method:'PATCH',headers:{prefer:'return=representation'},body:JSON.stringify(patch)});
+  if(rows.length===1)return {outbound:{...out,...rows[0]},verified:true};
+  const current=await rest('staff_email_messages',{...scope,select:'id,delivery_status,message_id',limit:'2'});
+  if(current.length!==1)break;
+  if(terminalDelivery(current[0].delivery_status))return {outbound:{...out,...current[0]},verified:true};
+  // A known terminal observation must win over a concurrent nonterminal update.
+  // Nonterminal stale observations never overwrite newer delivery evidence.
+  if(!terminalDelivery(status))break;
+  observed={...out,...current[0]};
+ }
  throw Error('Concurrent delivery refresh requires retry.');
 }
