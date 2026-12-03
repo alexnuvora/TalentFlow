@@ -28,7 +28,7 @@ export default async function handler(req,res){
   if(!uuid(input?.client_id)||!uuid(input?.vacancy_id))return reply(res,400,{error:'Select a client and vacancy.'});
   const [clients,vacancies]=await Promise.all([
    read('clients',{id:'eq.'+input.client_id,company_id:'eq.'+profile.company_id,select:'id,company_name,status,call_status'},headers),
-   read('client_external_vacancies',{id:'eq.'+input.vacancy_id,company_id:'eq.'+profile.company_id,client_id:'eq.'+input.client_id,select:'id,client_id,title,location,source_url,status,last_verified_at,expires_at'},headers)
+   read('client_external_vacancies',{id:'eq.'+input.vacancy_id,company_id:'eq.'+profile.company_id,client_id:'eq.'+input.client_id,select:'id,client_id,title,location,source_url,source_type,status,last_verified_at,expires_at'},headers)
   ]);
   if(!clients[0]||!vacancies[0])return reply(res,404,{error:'Client or vacancy not found.'});
   let context;try{context=outreachContext(clients[0],vacancies[0],input.tone)}catch(e){return reply(res,409,{error:e.message})}

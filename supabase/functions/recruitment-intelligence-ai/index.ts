@@ -38,7 +38,7 @@ Deno.serve(async req=>{
     if(!uuid(b.client_id)||!uuid(b.vacancy_id))return json({error:'Select a client and vacancy.'},400);
     const[{data:client,error:ce},{data:vacancy,error:ve}]=await Promise.all([
       udb.from('clients').select('id,company_name,status,call_status').eq('id',b.client_id).eq('company_id',p.company_id).maybeSingle(),
-      udb.from('client_external_vacancies').select('id,client_id,title,location,source_url,status,last_verified_at,expires_at').eq('id',b.vacancy_id).eq('company_id',p.company_id).eq('client_id',b.client_id).maybeSingle()
+      udb.from('client_external_vacancies').select('id,client_id,title,location,source_url,source_type,status,last_verified_at,expires_at').eq('id',b.vacancy_id).eq('company_id',p.company_id).eq('client_id',b.client_id).maybeSingle()
     ]);
     if(ce||ve)return json({error:'Evidence lookup failed.'},503);
     if(!client||!vacancy)return json({error:'Client or vacancy not found.'},404);
@@ -48,7 +48,7 @@ Deno.serve(async req=>{
     outreachRecent.set(user.id,now);
     const prompt=outreachPrompt(context);
     const output=await ai(prompt.user,'intelligence_outreach',prompt.system);
-    try{validateOutreach(output,context);if(/\bagnes\b|\bopenai\b|\bchatgpt\b|\bgpt-[\w.]+|\bclaude\b|\bgemini\b/i.test(output.body))throw Error('Provider disclosure');}catch{return json({error:'Draft did not pass validation.'},422)}
+    try{validateOutreach(output,context);if(/\bagnes\b|\bopenai\b|\bchatgpt\b|\bgpt-[\w.]+|\bclaude\b|\bgemini\b/i.test(output.body))throw Error('Provider disclosure');}catch{console.warn('recruitment-intelligence draft rejected by output validation');return json({error:'Draft did not pass validation.'},422)}
     return json({body:output.body,review_required:true,sent:false});
   }
   return json({error:'Unsupported action'},400);

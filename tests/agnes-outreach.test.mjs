@@ -25,3 +25,13 @@ test('Agnes readiness is configuration-only and never exposes a credential or cl
  assert.deepEqual(agnesReadiness({...settings,governance:false}),ready);
  for(const patch of [{approved:false},{base:'https://api.openai.com/v1'},{key:''}])assert.equal(agnesReadiness({...settings,...patch}).ready,false);
 });
+
+test('internal fixture prompts and drafts are unmistakably synthetic in both validators',()=>{
+ const now=Date.parse('2026-12-02T12:00Z'),client={id:'c',company_name:'Vorlen Internal Workflow Test — NOT A REAL CLIENT',status:'prospect',call_status:'not_contacted'},vacancy={client_id:'c',title:'TEST ONLY — Software Engineer',source_type:'internal_test',source_url:'https://vorlen-workflow-test.invalid/fixture/20261203',status:'verified',last_verified_at:'2026-12-01T12:00Z',expires_at:'2026-12-03T12:00Z'};
+ const context=outreachContext(client,vacancy,'direct',now);
+ assert.equal(context.internalTest,true);assert.deepEqual(edgeContext(client,vacancy,'direct',now),context);
+ const output={body:'Hello, this is an internal test for Vorlen Internal Workflow Test — NOT A REAL CLIENT and TEST ONLY — Software Engineer. No actual vacancy exists. This sample is solely for testing the recruitment workflow.'};
+ const result=validateOutreach(output,context);assert.match(result.message,/^INTERNAL TEST ONLY/);assert.deepEqual(edgeValidate(output,context),result);
+ assert.throws(()=>validateOutreach({body:output.body.replace('No actual vacancy exists.','')},context));
+ assert.throws(()=>outreachContext(client,{...vacancy,source_type:'web'},'direct',now));
+});
