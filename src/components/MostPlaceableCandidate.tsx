@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
 import {Card,Button} from './Ui';
+import CandidateRequirementReview from './CandidateRequirementReview';
 type Candidate={id:string;name:string};
 type Match={client_id:string;vacancy_id:string;company_name:string;title:string;location:string;source_url:string;groups:string[]};
 type Checks={specificPermission:boolean;suitabilityReviewed:boolean;availabilityConfirmed:boolean;privacyReviewed:boolean};
@@ -27,6 +28,7 @@ export default function MostPlaceableCandidate(){
  {info&&<p role="status">{info}</p>}{error&&<p role="alert">{error}</p>}
  {matches.map(m=><div className="list-row" key={m.vacancy_id}><div><strong>{m.company_name} · {m.title}</strong><span>{m.location||'Location not stated'} · {m.groups.join(', ')}</span><a href={m.source_url} target="_blank" rel="noopener noreferrer">Check vacancy source</a></div><Button disabled={busy} variant="ghost" onClick={()=>{setSelected(m);setChecks(blank);setDraft(null);setError('')}}>Review introduction</Button></div>)}
  {selected&&<div className="form-card"><h4>{selected.company_name} — {selected.title}</h4>
+ <CandidateRequirementReview key={candidate+'-'+selected.vacancy_id} request={request} candidateId={candidate} clientId={selected.client_id} vacancyId={selected.vacancy_id}/>
  {Object.entries(labels).map(([k,label])=><label key={k} className="check"><input type="checkbox" disabled={busy} checked={checks[k as keyof Checks]} onChange={e=>{setChecks(x=>({...x,[k]:e.target.checked}));setDraft(null)}}/><span>{label}</span></label>)}
  <Button disabled={busy||!Object.values(checks).every(Boolean)} onClick={generate}>Prepare non-identifying draft</Button>
  {draft&&<><label>Subject<input readOnly value={draft.subject}/></label><label>Draft<textarea readOnly rows={9} value={draft.message}/></label><p>Draft only. Recheck current candidate permission and employer communication compliance before use. No message has been sent.</p><Link to={'/dashboard/clients/'+selected.client_id}>Open client compliance review</Link></>}
