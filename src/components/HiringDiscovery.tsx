@@ -13,7 +13,14 @@ export default function HiringDiscovery({clients,onSaved}:{clients:Prospect[];on
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const record=selected===null?null:rows[selected];
  const matches=record?clients.filter(c=>normaliseCompany(c.company_name)===normaliseCompany(record.company_name)):[];
- function review(){setSelected(null);setClientId('');setConfirmed(false);setError('');setMessage('');setRows([]);setIssues([]);try{const p=parseDiscovery(raw);setRows(p.results);setIssues(p.issues)}catch(e){setError(e instanceof Error?e.message:'Invalid import')}}
+ function review(input=raw){setSelected(null);setClientId('');setConfirmed(false);setError('');setMessage('');setRows([]);setIssues([]);try{const p=parseDiscovery(input);setRows(p.results);setIssues(p.issues)}catch(e){setError(e instanceof Error?e.message:'Invalid import')}}
+ async function loadReviewBatch(file:File){
+  setBusy(true);setSelected(null);setRows([]);setIssues([]);setRaw('');setError('');setMessage('');setConfirmed(false);setClientId('');
+  try{
+   if(file.size>250000||!file.name.toLowerCase().endsWith('.json'))throw Error('Select a review JSON file under 250 KB.');
+   const input=await file.text();setRaw(input);review(input);
+  }catch(e){setError(e instanceof Error?e.message:'Could not read review batch.')}finally{setBusy(false)}
+ }
  async function save(){
   if(!record||!confirmed||!clientId||busy)return;
   setBusy(true);setError('');setMessage('');
@@ -28,8 +35,10 @@ export default function HiringDiscovery({clients,onSaved}:{clients:Prospect[];on
   <h3>Discover hiring opportunities</h3><p>Search public employer adverts, or import research from a source licensed for recruitment prospecting. Imported records are unverified until individually reviewed.</p>
   <div className="form-grid"><label>Role or sector<input value={role} onChange={e=>setRole(e.target.value)} placeholder="Electrical design engineer"/></label><label>Location<input value={location} onChange={e=>setLocation(e.target.value)}/></label></div>
   {role.trim()&&<a href={searchLink(role,location)} target="_blank" rel="noopener noreferrer">Search public vacancies</a>}
+  <p>Scheduled employer-feed collections produce review JSON batches. Upload a review file or paste its contents below; every vacancy still needs independent verification before saving.</p>
+  <label>Upload a hiring discovery review batch<input type="file" accept=".json,application/json" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void loadReviewBatch(f)}}/></label>
   <label>Import vacancy JSON<textarea disabled={busy} value={raw} onChange={e=>setRaw(e.target.value)} rows={5} placeholder={'[{"company_name":"Example Ltd","title":"Engineer","location":"Manchester","source_url":"https://example.com/careers/engineer","evidence_excerpt":"Public advert for an engineer"}]'}/></label>
-  <Button disabled={busy||!raw.trim()} onClick={review}>Validate and review import</Button>
+  <Button disabled={busy||!raw.trim()} onClick={()=>review()}>Validate and review import</Button>
   {error&&<p role="alert" className="alert error">{error}</p>}{message&&<p role="status">{message}</p>}
   {issues.map((issue,i)=><p key={i}>{issue}</p>)}
   {rows.map((r,i)=><div key={i} className="list-row" style={{flexWrap:'wrap'}}><div><strong>{r.company_name} · {r.title}</strong><span>{r.location||'Location not stated'}</span><a href={r.source_url} target="_blank" rel="noopener noreferrer">Inspect original source</a></div><Button disabled={busy} variant="ghost" onClick={()=>{setSelected(i);setClientId('');setConfirmed(false);setMessage('');setError('')}}>Review evidence</Button></div>)}
