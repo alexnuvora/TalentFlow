@@ -23,6 +23,9 @@ jobs:
       - name: Collect approved employer feeds
         env:
           VORLEN_HIRING_DISCOVERY_ENABLED: ${{ vars.VORLEN_HIRING_DISCOVERY_ENABLED }}
+          VORLEN_DISCOVERY_QUEUE_ENABLED: ${{ vars.VORLEN_DISCOVERY_QUEUE_ENABLED }}
+          VORLEN_DISCOVERY_QUEUE_ENDPOINT: ${{ vars.VORLEN_DISCOVERY_QUEUE_ENDPOINT }}
+          VORLEN_DISCOVERY_QUEUE_SECRET: ${{ secrets.VORLEN_DISCOVERY_QUEUE_SECRET }}
           VORLEN_HIRING_DISCOVERY_SOURCES: ${{ secrets.VORLEN_HIRING_DISCOVERY_SOURCES }}
         run: node scripts/collect-hiring-feeds.mjs
       - name: Preserve review batches and source manifest

@@ -32,6 +32,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/discovery-inbox",
+      "destination": "/api/intelligence?operation=discovery-inbox"
+    },
+    {
       "source": "/api/business-enrichment",
       "destination": "/api/intelligence?operation=business-enrichment"
     },

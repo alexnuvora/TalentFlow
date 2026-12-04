@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import handler from '../api/intelligence.mjs';
-const names=["business-enrichment","campaign-execution","campaign-monitor","campaign-plan","campaign-tracking","contact-research","hiring-discovery","mpc","outreach-draft","prospect-meetings","recruitment-research","talent-sourcing"];
+const names=["discovery-inbox","business-enrichment","campaign-execution","campaign-monitor","campaign-plan","campaign-tracking","contact-research","hiring-discovery","mpc","outreach-draft","prospect-meetings","recruitment-research","talent-sourcing"];
 function response(){return {statusCode:0,headers:{},setHeader(k,v){this.headers[k]=v},end(s){this.body=JSON.parse(s)}}}
 test('every legacy recruitment endpoint rewrites to the single gateway and has no separate function file',()=>{
  const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));

@@ -10,7 +10,8 @@ import h8 from '../server/outreach-draft.mjs';
 import h9 from '../server/prospect-meetings.mjs';
 import h10 from '../server/recruitment-research.mjs';
 import h11 from '../server/talent-sourcing.mjs';
-const handlers=new Map([['business-enrichment',h0],['campaign-execution',h1],['campaign-monitor',h2],['campaign-plan',h3],['campaign-tracking',h4],['contact-research',h5],['hiring-discovery',h6],['mpc',h7],['outreach-draft',h8],['prospect-meetings',h9],['recruitment-research',h10],['talent-sourcing',h11]]);
+import discoveryInbox from '../server/discovery-inbox.mjs';
+const handlers=new Map([['discovery-inbox',discoveryInbox],['business-enrichment',h0],['campaign-execution',h1],['campaign-monitor',h2],['campaign-plan',h3],['campaign-tracking',h4],['contact-research',h5],['hiring-discovery',h6],['mpc',h7],['outreach-draft',h8],['prospect-meetings',h9],['recruitment-research',h10],['talent-sourcing',h11]]);
 export default async function handler(req,res){
  const operation=req.query?.operation;
  if(typeof operation!=='string'||!handlers.has(operation)){res.statusCode=404;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');return res.end(JSON.stringify({error:'Unknown intelligence endpoint.'}))}
