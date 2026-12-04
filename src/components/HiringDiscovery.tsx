@@ -6,6 +6,7 @@ import {parseDiscovery,normaliseCompany,searchLink} from '../lib/hiringDiscovery
 import type {Discovery} from '../lib/hiringDiscovery.mjs';
 import type {Prospect} from '../lib/recruitmentIntelligence.mjs';
 
+type BoardCandidate={id:string;provider:string;board_token:string;source_url:string;first_seen_at:string;last_seen_at:string};
 type QueueItem={id:string;employer_name:string;title:string;location:string;source_url:string;evidence_excerpt:string;first_seen_at:string;last_seen_at:string;fresh:boolean};
 export default function HiringDiscovery({clients,onSaved}:{clients:Prospect[];onSaved:()=>void}){
  const [role,setRole]=useState(''),[location,setLocation]=useState('Greater Manchester');
@@ -13,7 +14,17 @@ export default function HiringDiscovery({clients,onSaved}:{clients:Prospect[];on
  const [selected,setSelected]=useState<number|null>(null),[clientId,setClientId]=useState(''),[confirmed,setConfirmed]=useState(false);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [queue,setQueue]=useState<QueueItem[]>([]),[queueLoaded,setQueueLoaded]=useState(false),[queueMore,setQueueMore]=useState(false),[queueError,setQueueError]=useState(''),[queued,setQueued]=useState<QueueItem|null>(null);
+ const [boards,setBoards]=useState<BoardCandidate[]>([]),[boardsLoaded,setBoardsLoaded]=useState(false),[boardsMore,setBoardsMore]=useState(false),[boardsError,setBoardsError]=useState('');
  const record=selected===null?null:rows[selected];
+ async function refreshBoards(){
+  setBusy(true);setBoardsError('');setBoardsLoaded(false);setBoards([]);setBoardsMore(false);
+  try{const data=await queueRequest('list-boards');setBoards(data.rows||[]);setBoardsMore(data.more===true);setBoardsLoaded(true)}catch(e){setBoardsError(e instanceof Error?e.message:'Employer board queue unavailable.')}finally{setBusy(false)}
+ }
+ async function dismissBoard(b:BoardCandidate){
+  if(!window.confirm('Dismiss this unverified board suggestion? It will not reopen automatically.'))return;
+  setBusy(true);setBoardsError('');
+  try{await queueRequest('dismiss-board',{id:b.id,last_seen_at:b.last_seen_at});setBoards(items=>items.filter(x=>x.id!==b.id))}catch(e){setBoardsError(e instanceof Error?e.message:'Could not dismiss board.')}finally{setBusy(false)}
+ }
  async function queueRequest(action:string,extra:Record<string,unknown>={}){
   const {data:{session}}=await supabase.auth.getSession();if(!session)throw Error('Sign in required.');
   const r=await fetch('/api/discovery-inbox',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action,...extra})});
@@ -55,6 +66,11 @@ export default function HiringDiscovery({clients,onSaved}:{clients:Prospect[];on
   <h3>Discover hiring opportunities</h3><p>Search public employer adverts, or import research from a source licensed for recruitment prospecting. Imported records are unverified until individually reviewed.</p>
   <div className="form-grid"><label>Role or sector<input value={role} onChange={e=>setRole(e.target.value)} placeholder="Electrical design engineer"/></label><label>Location<input value={location} onChange={e=>setLocation(e.target.value)}/></label></div>
   {role.trim()&&<a href={searchLink(role,location)} target="_blank" rel="noopener noreferrer">Search public vacancies</a>}
+  <h3>Potential employer job boards</h3><p>Search-discovered board identifiers, not verified employers or current vacancies. Confirm the legal company identity, ownership of the board, and commercial reuse permission before onboarding a feed. No automatic approval, company creation or outreach occurs.</p>
+  <Button variant="ghost" disabled={busy} onClick={()=>void refreshBoards()}>Refresh employer board suggestions</Button>
+  {boardsError&&<p role="alert" className="alert error">{boardsError}</p>}{boardsLoaded&&boards.length===0&&<p>No pending board suggestions.</p>}
+  {boardsMore&&<p>Showing the latest 100 pending board suggestions.</p>}
+  {boards.map(b=><div key={b.id} className="list-row" style={{flexWrap:'wrap'}}><div><strong>{b.board_token}</strong><p>{b.provider} · Unverified board identifier · Seen {new Date(b.last_seen_at).toLocaleString('en-GB')}</p><a href={b.source_url} target="_blank" rel="noopener noreferrer">Inspect original job-board link</a></div><Button variant="ghost" disabled={busy} onClick={()=>void dismissBoard(b)}>Dismiss</Button></div>)}
   <h3>Automated hiring discovery inbox</h3><p>Unverified observations from approved employer feeds. A possible CRM name match is not verified company identity. No new clients or outreach are created automatically.</p>
   <Button variant="ghost" disabled={busy} onClick={()=>void refreshQueue()}>Refresh discovery inbox</Button>
   {queueError&&<p role="alert" className="alert error">{queueError}</p>}

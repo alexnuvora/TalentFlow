@@ -70,4 +70,43 @@ end;
 $$;
 revoke all on function public.promote_hiring_discovery(uuid,uuid,timestamptz,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.promote_hiring_discovery(uuid,uuid,timestamptz,uuid,uuid) to service_role;
+-- Discovered boards are source suggestions, not known companies or verified vacancies.
+create table public.hiring_board_candidates (
+ id uuid primary key default gen_random_uuid(),
+ company_id uuid not null references public.companies(id) on delete cascade,
+ provider text not null check (provider in ('greenhouse','lever','lever_eu')),
+ board_token text not null check (board_token ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}),
+ board_key text generated always as (lower(board_token)) stored,
+ source_url text not null check (char_length(source_url) between 1 and 2000),
+ first_seen_at timestamptz not null,
+ last_seen_at timestamptz not null check(last_seen_at>=first_seen_at),
+ status text not null default 'pending' check(status in ('pending','dismissed')),
+ reviewed_at timestamptz,
+ reviewed_by uuid,
+ unique(company_id,provider,board_key),
+ check((status='pending' and reviewed_at is null and reviewed_by is null) or (status='dismissed' and reviewed_at is not null and reviewed_by is not null))
+);
+create index hiring_board_candidates_review_idx on public.hiring_board_candidates(company_id,status,last_seen_at desc,id desc);
+alter table public.hiring_board_candidates enable row level security;
+revoke all on public.hiring_board_candidates from public,anon,authenticated;
+grant select on public.hiring_board_candidates to authenticated;
+grant select,insert,update,delete on public.hiring_board_candidates to service_role;
+create policy hiring_board_manager_select on public.hiring_board_candidates for select to authenticated using(company_id=(select public.current_company_id()) and (select public.is_manager()));
+create function public.ingest_hiring_board_candidates(p_company uuid,p_observed_at timestamptz,p_records jsonb)
+returns integer language plpgsql security invoker set search_path='' as $
+declare affected integer;
+begin
+ if p_company is null or p_observed_at is null or p_observed_at>now()+interval '5 minutes' or p_observed_at<now()-interval '24 hours' then raise exception 'Invalid observation';end if;
+ if jsonb_typeof(p_records) is distinct from 'array' or jsonb_array_length(p_records) not between 1 and 100 then raise exception 'Invalid batch';end if;
+ insert into public.hiring_board_candidates as b(company_id,provider,board_token,source_url,first_seen_at,last_seen_at)
+ select p_company,r.provider,r.board_token,r.source_url,p_observed_at,p_observed_at
+ from jsonb_to_recordset(p_records) as r(provider text,board_token text,source_url text)
+ on conflict(company_id,provider,board_key) do update set source_url=excluded.source_url,last_seen_at=excluded.last_seen_at
+ where b.status='pending' and excluded.last_seen_at>b.last_seen_at;
+ get diagnostics affected=row_count;
+ return affected;
+end;
+$;
+revoke all on function public.ingest_hiring_board_candidates(uuid,timestamptz,jsonb) from public,anon,authenticated;
+grant execute on function public.ingest_hiring_board_candidates(uuid,timestamptz,jsonb) to service_role;
 commit;
