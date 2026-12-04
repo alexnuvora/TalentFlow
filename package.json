@@ -3,8 +3,32 @@
   "private": true,
   "version": "8.0.0",
   "type": "module",
-  "scripts": {"dev":"vite","test":"node --test tests/*.test.mjs","typecheck":"tsc -b --pretty false","build":"node --test tests/public-attribution.test.mjs tests/site-consent.test.mjs tests/recruitment-fees.test.mjs && tsc -b && vite build && node scripts/seo-build.mjs && node scripts/seo-verify.mjs","check":"npm test && npm run typecheck && npm audit --audit-level=high","preview":"vite preview"},
-  "engines":{"node":">=22.0.0 <23"},
-  "dependencies": {"@supabase/supabase-js":"2.116.0","lucide-react":"0.468.0","react":"19.3.0","react-dom":"19.3.0","react-router-dom":"7.18.4"},
-  "devDependencies": {"@types/react":"19.3.0","@types/react-dom":"19.3.0","@vitejs/plugin-react":"5.2.0","typescript":"5.9.3","vite":"7.3.7"}
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc -b --pretty false",
+    "build": "npm run test:intelligence && node --test tests/public-attribution.test.mjs tests/site-consent.test.mjs tests/recruitment-fees.test.mjs && tsc -b && vite build && node scripts/seo-build.mjs && node scripts/seo-verify.mjs",
+    "check": "npm test && npm run typecheck && npm audit --audit-level=high",
+    "preview": "vite preview",
+    "test:intelligence": "node --test tests/recruitment-intelligence.test.mjs tests/hiring-discovery.test.mjs tests/research-search.test.mjs tests/contact-research.test.mjs tests/outreach-draft.test.mjs tests/campaign-plan.test.mjs tests/followup-state.test.mjs tests/mpc.test.mjs tests/talent-sourcing.test.mjs tests/business-enrichment.test.mjs tests/mailbox-monitor.test.mjs tests/campaign-execution.test.mjs tests/prospect-meetings.test.mjs tests/intelligence-auth.test.mjs tests/intelligence-gateway.test.mjs tests/agnes-outreach.test.mjs tests/agnes-gateway-integration.test.mjs tests/campaign-edge.test.mjs tests/mailbox-sync-helpers.test.mjs tests/stop-tracked-replies.test.mjs tests/campaign-review-regressions.test.mjs tests/campaign-delivery-status.test.mjs tests/campaign-delivery-webhook.test.mjs tests/automated-hiring-discovery.test.mjs tests/discovery-inbox.test.mjs tests/board-discovery.test.mjs tests/named-hiring-contacts.test.mjs tests/candidate-requirement-review.test.mjs",
+    "discover:hiring": "node scripts/collect-hiring-feeds.mjs",
+    "discover:boards": "node scripts/discover-employer-boards.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0 <23"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.116.0",
+    "lucide-react": "0.468.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
 }

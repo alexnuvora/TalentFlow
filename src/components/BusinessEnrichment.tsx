@@ -1,0 +1,33 @@
+import {useState} from 'react';
+import {supabase} from '../lib/supabase';
+import {Card,Button} from './Ui';
+import type {Prospect} from '../lib/recruitmentIntelligence.mjs';
+type Company={name:string;number:string;status:string;nameMatches:boolean;source:string};
+type HiringContact={name:string;role_title:string;address:string;category:string;providerConfidence:number|null;sources:{url:string;lastSeen:string}[]};
+type Verification={status:string;deliverability:string};
+type Mailbox={address:string;category:string;authority:string;providerConfidence:number|null;sources:{url:string;lastSeen:string}[]};
+export default function BusinessEnrichment({clients}:{clients:Prospect[]}){
+ const [id,setId]=useState(''),[number,setNumber]=useState(''),[confirmed,setConfirmed]=useState(false),[company,setCompany]=useState<Company|null>(null),[mailboxes,setMailboxes]=useState<Mailbox[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState('');
+ const [researchConfirmed,setResearchConfirmed]=useState(false),[contacts,setContacts]=useState<HiringContact[]>([]),[verification,setVerification]=useState<Record<string,Verification>>({});
+ const client=clients.find(c=>c.id===id);
+ function clear(){setCompany(null);setMailboxes([]);setError('');setInfo('');setConfirmed(false);setResearchConfirmed(false);setContacts([]);setVerification({})}
+ async function lookup(action:'company'|'mailboxes'|'hiring-contacts'|'verify-contact',address?:string){
+  if(!client||busy)return;setBusy(true);setError('');setInfo('');if(action==='company')setCompany(null);else if(action==='mailboxes')setMailboxes([]);else if(action==='hiring-contacts'){setContacts([]);setVerification({})}else if(address)setVerification(v=>Object.fromEntries(Object.entries(v).filter(([k])=>k!==address)));
+  try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw Error('Sign in required.');
+   const r=await fetch('/api/business-enrichment',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({action,client_id:id,company_number:number,confirmed,research_confirmed:researchConfirmed,address})});
+   const data=await r.json();if(!r.ok)throw Error(data.error||'Lookup failed');
+   if(action==='company')setCompany(data.company);else if(action==='hiring-contacts'){setContacts(data.contacts||[]);setInfo((data.contacts||[]).length+' published role-relevant contact suggestions; independent review required.')}else if(action==='verify-contact'&&address&&data.address===address){setVerification(v=>({...v,[address]:data.verification}));}else if(action==='mailboxes'){setMailboxes(data.mailboxes||[]);setInfo((data.mailboxes||[]).length+' source-backed mailbox leads; review required.')}
+  }catch(e){setError(e instanceof Error?e.message:'Lookup failed')}finally{setBusy(false)}
+ }
+ return <Card className="form-card"><h3>Business enrichment</h3><p>Check a legal company record and locate recently observed generic business mailboxes. Provider confidence is an estimate, not a deliverability guarantee or permission to contact.</p>
+ <label>Client<select disabled={busy} value={id} onChange={e=>{setId(e.target.value);setNumber('');clear()}}><option value="">Select a client</option>{clients.map(c=><option key={c.id} value={c.id}>{c.company_name}</option>)}</select></label>
+ {client&&<><label>Companies House registration number<input disabled={busy} maxLength={8} value={number} onChange={e=>{setNumber(e.target.value);setCompany(null)}}/></label><Button disabled={busy||number.trim().length!==8} onClick={()=>lookup('company')}>Check legal company record</Button>
+ {company&&<div><strong>{company.name} · {company.number}</strong><p>{company.status} · {company.nameMatches?'Name matches CRM record':'Name differs — investigate before use'}</p><a href={company.source} target="_blank" rel="noopener noreferrer">Companies House record</a><p>Name match alone does not verify website ownership.</p></div>}
+ <p>Recorded website: {client.website||'Not recorded'}</p><label className="check"><input disabled={busy} type="checkbox" checked={confirmed} onChange={e=>{setConfirmed(e.target.checked);setMailboxes([]);setContacts([]);setVerification({});setResearchConfirmed(false);setInfo('')}}/><span>I independently checked the official business domain and permitted provider use.</span></label><Button disabled={busy||!confirmed||!client.website} onClick={()=>lookup('mailboxes')}>Find published business mailboxes</Button></>}
+ {mailboxes.map(m=><div className="list-row" key={m.address}><div><strong>{m.address}</strong><p>{m.category} · Provider confidence: {m.providerConfidence===null?'Not available':m.providerConfidence+'%'} · Hiring authority unknown</p>{m.sources.map((s,i)=><p key={i}><a href={s.url} target="_blank" rel="noopener noreferrer">Original source</a> · Provider last observed {s.lastSeen}</p>)}</div></div>)}
+ {client&&<><h3>Hiring manager discovery</h3><p>Find named HR and recruitment professionals whose business email is reported as published on the recorded employer domain. Role relevance is not verified hiring authority. Searches and verification may use provider credits.</p><label className="check"><input type="checkbox" checked={researchConfirmed} disabled={busy||!confirmed} onChange={e=>{setResearchConfirmed(e.target.checked);setContacts([]);setVerification({})}}/><span>I confirmed the professional research is necessary, lawful and permitted by the provider, with privacy and contact suppression requirements reviewed separately.</span></label><Button disabled={busy||!confirmed||!researchConfirmed||!client.website} onClick={()=>lookup('hiring-contacts')}>Discover hiring contacts</Button></>}
+ {contacts.map(c=><div className="list-row" key={c.address} style={{flexWrap:'wrap'}}><div><strong>{c.name} · {c.role_title}</strong><p>{c.category} · Hiring authority unconfirmed</p><p>{c.address}</p>{c.sources.map((s,i)=><p key={i}><a href={s.url} target="_blank" rel="noopener noreferrer">Published source</a> · Last observed {s.lastSeen}</p>)}{verification[c.address]&&<p>Provider result: {verification[c.address].status} · {verification[c.address].deliverability==='provider_valid'?'Provider reports valid (not guaranteed delivery)':'Deliverability not confirmed'}</p>}</div><Button variant="ghost" disabled={busy||!confirmed||!researchConfirmed} onClick={()=>lookup('verify-contact',c.address)}>Check email deliverability</Button></div>)}
+ {info&&<p role="status">{info}</p>}{error&&<p role="alert">{error}</p>}
+ <p>No leads are stored automatically. Check original evidence and use the separate contact research form only where permitted.</p>
+ </Card>
+}

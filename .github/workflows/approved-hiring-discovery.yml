@@ -1,0 +1,38 @@
+name: Approved employer hiring discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 6 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: vorlen-hiring-discovery
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: vars.VORLEN_HIRING_DISCOVERY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect approved employer feeds
+        env:
+          VORLEN_HIRING_DISCOVERY_ENABLED: ${{ vars.VORLEN_HIRING_DISCOVERY_ENABLED }}
+          VORLEN_DISCOVERY_QUEUE_ENABLED: ${{ vars.VORLEN_DISCOVERY_QUEUE_ENABLED }}
+          VORLEN_DISCOVERY_QUEUE_ENDPOINT: ${{ vars.VORLEN_DISCOVERY_QUEUE_ENDPOINT }}
+          VORLEN_DISCOVERY_QUEUE_SECRET: ${{ secrets.VORLEN_DISCOVERY_QUEUE_SECRET }}
+          VORLEN_HIRING_DISCOVERY_SOURCES: ${{ secrets.VORLEN_HIRING_DISCOVERY_SOURCES }}
+        run: node scripts/collect-hiring-feeds.mjs
+      - name: Preserve review batches and source manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hiring-discovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: hiring-discovery-output/
+          if-no-files-found: warn
+          retention-days: 7

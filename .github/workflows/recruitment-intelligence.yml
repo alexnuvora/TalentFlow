@@ -1,0 +1,32 @@
+name: Recruitment intelligence checks
+on:
+  push:
+    branches:
+      - feat/recruitment-intelligence
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'api/**'
+      - 'server/**'
+      - 'supabase/functions/partner-ai-tools/**'
+      - 'supabase/functions/recruitment-intelligence-ai/**'
+      - 'supabase/functions/_shared/intelligence-outreach.mjs'
+      - 'vercel.json'
+      - 'tests/**'
+      - '.github/workflows/recruitment-intelligence.yml'
+      - 'package*.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:intelligence
+      - run: npm run typecheck
+      - run: node --check api/intelligence.mjs && node --check server/recruitment-research.mjs && node --check server/hiring-discovery.mjs && node --check server/contact-research.mjs && node --check server/outreach-draft.mjs && node --check server/campaign-plan.mjs && node --check server/campaign-tracking.mjs && node --check server/mpc.mjs && node --check server/talent-sourcing.mjs && node --check server/business-enrichment.mjs && node --check server/campaign-monitor.mjs && node --check server/campaign-execution.mjs && node --check server/prospect-meetings.mjs
