@@ -44,22 +44,30 @@ end;
 $$;
 revoke all on function public.ingest_hiring_discovery(uuid,timestamptz,jsonb) from public,anon,authenticated;
 grant execute on function public.ingest_hiring_discovery(uuid,timestamptz,jsonb) to service_role;
--- A dedicated acknowledgement function binds a reviewed row to the exact verified vacancy.
--- Only called by the server after re-verifying manager identity and original source review.
-create function public.ack_hiring_discovery(p_company uuid,p_id uuid,p_seen timestamptz,p_user uuid,p_vacancy uuid)
-returns boolean language plpgsql security invoker set search_path='' as $$
-declare changed integer;
+-- Promotion locks the exact observed queue row and selected client, saves verified evidence,
+-- and records the disposition in one transaction. A concurrent dismissal/refresh cannot win halfway.
+create function public.promote_hiring_discovery(p_company uuid,p_id uuid,p_seen timestamptz,p_user uuid,p_client uuid)
+returns uuid language plpgsql security invoker set search_path='' as $$
+declare
+ item public.hiring_discovery_inbox%rowtype;
+ client public.clients%rowtype;
+ saved uuid;
+ reviewed timestamptz:=now();
 begin
- update public.hiring_discovery_inbox i set status='reviewed',reviewed_at=now(),reviewed_by=p_user,reviewed_vacancy_id=p_vacancy
- where i.company_id=p_company and i.id=p_id and i.status='pending' and i.last_seen_at=p_seen
- and exists(select 1 from public.client_external_vacancies v join public.clients c on c.id=v.client_id and c.company_id=v.company_id
- where v.id=p_vacancy and v.company_id=p_company and v.status='verified' and v.expires_at>now()
- and v.source_url=i.source_url and v.title=i.title and coalesce(v.location,'')=i.location
- and lower(regexp_replace(btrim(c.company_name),'[[:space:]]+',' ','g'))=lower(regexp_replace(btrim(i.employer_name),'[[:space:]]+',' ','g')));
- get diagnostics changed=row_count;
- return changed=1;
+ select * into item from public.hiring_discovery_inbox where company_id=p_company and id=p_id for update;
+ if not found or item.status<>'pending' or item.last_seen_at<>p_seen or item.last_seen_at<=reviewed-interval '48 hours' or item.last_seen_at>reviewed+interval '5 minutes' then return null; end if;
+ select * into client from public.clients where company_id=p_company and id=p_client for share;
+ if not found or client.status::text in ('closed','paused') or client.call_status::text in ('do_not_call','do_not_contact','not_interested','wrong_number') or lower(regexp_replace(btrim(client.company_name),'[[:space:]]+',' ','g'))<>lower(regexp_replace(btrim(item.employer_name),'[[:space:]]+',' ','g')) then return null; end if;
+ insert into public.client_external_vacancies as v(company_id,client_id,title,location,source_url,source_domain,source_type,evidence_excerpt,last_verified_at,expires_at,status,discovered_by)
+ values(p_company,p_client,item.title,nullif(item.location,''),item.source_url,split_part(split_part(item.source_url,'://',2),'/',1),'web',item.evidence_excerpt,reviewed,reviewed+interval '48 hours','verified','manual_review:'||p_user::text)
+ on conflict(company_id,client_id,source_url,title) do update set location=excluded.location,source_domain=excluded.source_domain,source_type=excluded.source_type,evidence_excerpt=excluded.evidence_excerpt,last_verified_at=excluded.last_verified_at,expires_at=excluded.expires_at,status='verified',discovered_by=excluded.discovered_by
+ where v.status in ('verified','stale')
+ returning id into saved;
+ if saved is null then return null; end if;
+ update public.hiring_discovery_inbox set status='reviewed',reviewed_at=reviewed,reviewed_by=p_user,reviewed_vacancy_id=saved where id=item.id and company_id=p_company;
+ return saved;
 end;
 $$;
-revoke all on function public.ack_hiring_discovery(uuid,uuid,timestamptz,uuid,uuid) from public,anon,authenticated;
-grant execute on function public.ack_hiring_discovery(uuid,uuid,timestamptz,uuid,uuid) to service_role;
+revoke all on function public.promote_hiring_discovery(uuid,uuid,timestamptz,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.promote_hiring_discovery(uuid,uuid,timestamptz,uuid,uuid) to service_role;
 commit;

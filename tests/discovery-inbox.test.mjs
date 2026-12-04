@@ -46,3 +46,14 @@ test('deployment SQL enables tenant read RLS and prevents disposition reset',()=
  const sql=readFileSync(new URL('../supabase/deployment/hiring-discovery-inbox.sql',import.meta.url),'utf8');
  assert.match(sql,/enable row level security/i);assert.match(sql,/company_id=\(select public.current_company_id\(\)\)/);assert.match(sql,/inbox.status='pending' and excluded.last_seen_at>inbox.last_seen_at/);assert.match(sql,/revoke all on function public.ingest_hiring_discovery.*from public,anon,authenticated/);assert.doesNotMatch(sql,/security definer/i);
 });
+
+test('promotion is transactional, locks pending queue and protects removed vacancies',()=>{
+ const sql=readFileSync(new URL('../supabase/deployment/hiring-discovery-inbox.sql',import.meta.url),'utf8');
+ assert.match(sql,/promote_hiring_discovery/);assert.match(sql,/and id=p_id for update/);assert.match(sql,/item.last_seen_at<>p_seen/);assert.match(sql,/where v.status in \('verified','stale'\)/);assert.match(sql,/status='reviewed',reviewed_at=reviewed/);
+ const handler=readFileSync(new URL('../server/hiring-discovery.mjs',import.meta.url),'utf8');
+ assert.match(handler,/rpc\/promote_hiring_discovery/);assert.doesNotMatch(handler,/rpc\/ack_hiring_discovery/);
+});
+test('non-ASCII wrong credentials and array auth headers safely deny access',async()=>{
+ const handler=createInboxHandler({configuration:()=>({enabled:true,secret,company,service:'configured'}),clock:()=>now,db:async()=>assert.fail('unexpected DB')});
+ for(const authorization of ['Bearer '+'é'.repeat(40),['Bearer '+secret]])assert.equal((await call(handler,{action:'ingest',observed_at,records:[row]},authorization)).statusCode,401);
+});
