@@ -335,3 +335,14 @@
 .vorlen-home.vh-header-shell .vh-header{scroll-margin-top:0}
 .vorlen-home main section[id],.vorlen-home main [id="opportunities"]{scroll-margin-top:96px}
 @media(max-width:850px){.vorlen-home main section[id],.vorlen-home main [id="opportunities"]{scroll-margin-top:84px}}
+
+/* Keep one icon mounted so the hamburger genuinely morphs into a close X. */
+.vorlen-home .vh-menu-toggle .vh-menu-icon{width:25px;height:25px;display:block;flex:none;overflow:visible}
+.vorlen-home .vh-menu-icon path{transform-box:view-box;transition:transform 220ms cubic-bezier(.2,.75,.25,1),opacity 150ms ease;will-change:auto}
+.vorlen-home .vh-menu-line-top{transform-origin:12px 6px}
+.vorlen-home .vh-menu-line-middle{transform-origin:12px 12px}
+.vorlen-home .vh-menu-line-bottom{transform-origin:12px 18px}
+.vorlen-home .vh-menu-toggle[aria-expanded="true"] .vh-menu-line-top{transform:translateY(6px) rotate(45deg)}
+.vorlen-home .vh-menu-toggle[aria-expanded="true"] .vh-menu-line-middle{transform:scaleX(0);opacity:0}
+.vorlen-home .vh-menu-toggle[aria-expanded="true"] .vh-menu-line-bottom{transform:translateY(-6px) rotate(-45deg)}
+@media(prefers-reduced-motion:reduce){.vorlen-home .vh-menu-icon path{transition:none}}

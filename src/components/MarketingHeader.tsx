@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
-import {ArrowRight,ChevronDown,Menu,X} from 'lucide-react';
+import {ArrowRight,ChevronDown} from 'lucide-react';
 import VorlenBrand from './VorlenBrand';
 import '../pages/vorlen-home-reference.css';
 const iconProps={className:'vh-icon','aria-hidden':true as const};
@@ -52,5 +52,5 @@ export default function MarketingHeader(){
  <details><summary>Candidates <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/candidates">Candidate guide</Link><Link to="/careers">Find jobs</Link><Link to="/candidate-terms">Candidate terms</Link></div></details>
  <details><summary>Specialisms <ChevronDown {...iconProps}/></summary><div className="vh-dropdown">{specialisms.map(([to,label])=><Link key={to} to={to}>{label}</Link>)}</div></details>
  {navLink('/careers','Jobs')}{navLink('/about','About')}{navLink('/contact','Contact')}{navLink('/login','Sign in')}
- </nav><Link className="vh-btn vh-btn-lime" to="/contact?reason=employer">Get in Touch <ArrowRight {...iconProps}/></Link><button ref={toggle} className="vh-menu-toggle" type="button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="home-navigation" onClick={()=>setOpen(value=>!value)}>{open?<X/>:<Menu/>}</button></div></header></div>
+ </nav><Link className="vh-btn vh-btn-lime" to="/contact?reason=employer">Get in Touch <ArrowRight {...iconProps}/></Link><button ref={toggle} className="vh-menu-toggle" type="button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="home-navigation" onClick={()=>setOpen(value=>!value)}><svg className="vh-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false"><path className="vh-menu-line-top" d="M3 6h18"/><path className="vh-menu-line-middle" d="M3 12h18"/><path className="vh-menu-line-bottom" d="M3 18h18"/></svg></button></div></header></div>
 }
