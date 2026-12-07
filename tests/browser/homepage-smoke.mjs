@@ -68,6 +68,18 @@ try{
    assert.equal(new URL(page.url()).searchParams.get('location'),'Manchester');
    await page.getByRole('heading',{name:'Electrical Engineer',exact:true}).waitFor();
    assert.equal(await page.getByRole('heading',{name:'Sales Specialist',exact:true}).count(),0);
+   await page.getByLabel('Role or keyword').fill('');
+   await page.getByLabel('Location',{exact:true}).fill('');
+   await page.getByRole('button',{name:'Search',exact:true}).click();
+   assert.equal(await page.locator('.ce-list .ce-job').count(),2);
+   await page.getByLabel('Sort opportunities').selectOption('title');
+   assert.equal(await page.locator('.ce-job h3').first().textContent(),'Electrical Engineer');
+   await page.getByLabel('Role or keyword').fill('unmatched-role');
+   await page.getByRole('heading',{name:'No matching opportunities.'}).waitFor();
+   await page.getByRole('button',{name:'Clear filters'}).click();
+   assert.equal(await page.locator('.ce-list .ce-job').count(),2);
+   assert.equal(await page.locator('.ce-job-link').first().getAttribute('href'),'/careers/electrical-engineer-manchester');
+   await page.screenshot({path:'homepage-qa/careers-'+width+'.png',fullPage:true,animations:'disabled'});
    await assertNoOverflow(page,'careers '+width);
    assert.equal(await page.locator('.vh-header-shell').count(),1);
    assert.equal(await page.locator('.vh-footer-shell').count(),1);

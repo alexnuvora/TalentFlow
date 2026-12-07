@@ -1,0 +1,55 @@
+/* Public careers listing only. Shared header, footer and job application styles stay unchanged. */
+.ve-page.ce-reference{background:#f7f6f2;--ce-green:#073b2a;--ce-lime:#c4ef43}
+.ce-reference .ve-wrap{width:calc(100% - 8.4%);max-width:1440px}
+.ce-reference .vs-hero{min-height:clamp(300px,34vw,460px);padding:clamp(76px,8vw,124px) 0 46px;background:#063827}
+.ce-reference .vs-hero .ve-hero-copy{width:47%;max-width:660px}
+.ce-reference .vs-hero:before{background:#063827;clip-path:polygon(0 0,55% 0,46% 100%,0 100%)}
+.ce-reference .vs-hero .ve-hero-image{inset:0 0 0 41%;background-position:center 48%;opacity:1}
+.ce-reference .vs-hero:after{width:10%;height:60%}
+.ce-reference .vs-hero h1{font-size:clamp(30px,3.75vw,58px);line-height:1.05;letter-spacing:-.035em;margin-bottom:7px}
+.ce-reference .vs-hero .ve-eyebrow{margin-bottom:5px;font-size:clamp(11px,1.3vw,15px);letter-spacing:.015em}
+.ce-reference .vs-hero .ve-hero-copy>p:not(.ve-eyebrow){font-size:clamp(14px,1.55vw,20px);max-width:560px;margin-bottom:12px;line-height:1.35}
+.ce-reference .vs-hero .ve-button{border-radius:7px;min-height:44px;gap:16px}
+.ce-reference .ce-opportunities{position:relative;padding:0 0 28px;scroll-margin-top:88px}
+.ce-reference .ce-filter{position:relative;z-index:2;margin:-24px -4px 19px;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr) minmax(0,.94fr) auto;gap:12px;padding:16px;border:1px solid #efeee8;border-radius:12px;background:#fff;box-shadow:0 7px 14px #14281a13}
+.ce-reference .ce-filter label>div{border:1px solid #dfdfda;border-radius:7px;min-height:48px;background:#fff;box-shadow:0 1px 2px #10251a08}
+.ce-reference .ce-filter label>div:focus-within{outline:2px solid #579526;outline-offset:2px}
+.ce-reference .ce-filter input,.ce-reference .ce-filter select{padding:0;min-width:0;min-height:44px;border:0;background:transparent;outline:none;font-size:15px;font-weight:500;color:#17241a}
+.ce-reference .ce-filter input::placeholder{color:#525752;opacity:1}
+.ce-reference .ce-filter input[list]::-webkit-calendar-picker-indicator{display:none!important}
+.ce-reference .ce-filter select,.ce-reference .ce-sort select{appearance:none;cursor:pointer}
+.ce-reference .ce-filter .ce-chevron{color:#4f574e;pointer-events:none}
+.ce-reference .ce-search-button{min-height:48px;padding:0 20px;border-radius:7px;background:var(--ce-lime);color:#15200d;font-size:16px;font-weight:750}
+.ce-reference .ce-search-button:hover,.ce-reference .ce-job-link:hover{background:#d6f66e}
+.ce-reference .ce-opportunities-head{align-items:center;flex-direction:row;margin:0 8px 13px;gap:12px}
+.ce-reference .ce-heading-group{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.ce-reference .ce-opportunities-head h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,3.3vw,44px);letter-spacing:-.025em;line-height:1.12;scroll-margin-top:90px}
+.ce-reference .ce-count{border-radius:18px;padding:4px 12px;background:#e5f6b1;color:#1b3012;font-size:12px;font-weight:700;white-space:nowrap}
+.ce-reference .ce-sort{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;color:#17241a}
+.ce-reference .ce-sort select{border:0;background:transparent;color:inherit;font-size:inherit;padding:8px 0;max-width:145px}
+.ce-reference .ce-list{margin:0;gap:6px}
+.ce-reference .ce-job{grid-template-columns:minmax(0,1fr) minmax(0,.38fr) 44px;gap:16px;min-height:88px;padding:11px 17px 11px 20px;border:1px solid #e4e3dc;border-radius:11px;box-shadow:0 2px 5px #25341b0b;background:#fff}
+.ce-reference .ce-job-main h3{font-family:Georgia,'Times New Roman',serif;font-size:clamp(19px,2.12vw,28px);letter-spacing:-.018em;line-height:1.1;margin:0 0 4px;color:#103526}
+.ce-reference .ce-job-main h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.ce-reference .ce-job-meta{gap:4px 16px;font-size:13px;line-height:1.3;margin-bottom:4px}
+.ce-reference .ce-job-meta span{display:inline-flex;align-items:center;gap:5px;text-transform:capitalize}
+.ce-reference .ce-job-meta svg{flex:none;color:#26372d;stroke-width:1.8}
+.ce-reference .ce-job-main p,.ce-reference .ce-job-terms p{font-size:14px;line-height:1.35}
+.ce-reference .ce-job-main p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ce-reference .ce-job-terms{border-left:1px solid #e1e1d9;padding-left:20px}
+.ce-reference .ce-job-terms>span{display:block;letter-spacing:.1em;font-size:10px;margin-bottom:4px}
+.ce-reference .ce-job-terms p{font-weight:600}
+.ce-reference .ce-job-link{border-radius:7px;width:44px;height:44px}
+.ce-reference .ve-cta{padding:22px 0;background:#063827}
+.ce-reference .ve-cta .ve-wrap{display:flex;gap:24px;align-items:center}
+.ce-reference .ce-cta-copy{width:46%;max-width:680px}
+.ce-reference .ve-cta .ve-eyebrow{color:var(--ce-lime);font-size:12px;letter-spacing:0;margin:0 0 4px}
+.ce-reference .ve-cta .ve-eyebrow:after{display:none}
+.ce-reference .ve-cta h2{max-width:none;font-size:clamp(24px,2.7vw,39px);line-height:1.1;margin:0}
+.ce-reference .ve-cta .ve-button{min-height:44px;white-space:nowrap;border-radius:7px}
+.ce-reference .ve-cta:after{inset:0 0 0 69%;opacity:1;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)}
+.ce-reference .ce-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:851px){.ce-reference .vs-hero{padding-bottom:50px}}
+@media(max-width:850px) and (min-width:601px){.ce-reference .vs-hero{min-height:300px;padding:78px 0 44px}.ce-reference .vs-hero .ve-hero-copy{width:48%}.ce-reference .vs-hero h1{font-size:clamp(28px,3.75vw,35px)}.ce-reference .ce-filter{gap:9px;padding:13px}.ce-reference .ce-filter label>div{padding-inline:8px;gap:6px}.ce-reference .ce-filter input,.ce-reference .ce-filter select{font-size:14px}.ce-reference .ce-search-button{padding-inline:15px}.ce-reference .ce-job{min-height:76px;gap:12px;padding:10px 14px 10px 17px}.ce-reference .ce-job-terms{padding-left:16px}.ce-reference .ce-job-main p,.ce-reference .ce-job-terms p{font-size:13px}.ce-reference .ce-job-meta{font-size:12px}}
+@media(max-width:600px){.ce-reference .ve-wrap{width:calc(100% - 32px)}.ce-reference .vs-hero{padding:86px 0 54px;min-height:0}.ce-reference .vs-hero .ve-hero-copy{width:100%;max-width:430px}.ce-reference .vs-hero:before{clip-path:none;background:linear-gradient(90deg,#063827 8%,#063827ed 57%,#06382780 100%)}.ce-reference .vs-hero .ve-hero-image{inset:0 0 0 26%;opacity:.75}.ce-reference .vs-hero h1{font-size:clamp(30px,7.5vw,42px)}.ce-reference .vs-hero .ve-hero-copy>p:not(.ve-eyebrow){max-width:320px}.ce-reference .ce-filter{margin:-24px 0 19px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:12px}.ce-reference .ce-filter label:first-child,.ce-reference .ce-search-button{grid-column:1/-1}.ce-reference .ce-filter label>div{padding-inline:9px;gap:5px}.ce-reference .ce-filter input,.ce-reference .ce-filter select{font-size:16px}.ce-reference .ce-opportunities-head{margin-inline:0;align-items:flex-start;flex-wrap:wrap;gap:7px}.ce-reference .ce-heading-group{gap:8px}.ce-reference .ce-count{padding:4px 8px}.ce-reference .ce-job{grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:13px;min-height:0}.ce-reference .ce-job-main h3{font-size:21px}.ce-reference .ce-job-terms{grid-column:1;border-left:0;border-top:1px solid #e1e1d9;padding:8px 0 0}.ce-reference .ce-job-link{grid-column:2;grid-row:1/3;align-self:center}.ce-reference .ve-cta .ve-wrap{display:block}.ce-reference .ce-cta-copy{width:100%;max-width:350px;margin-bottom:13px}.ce-reference .ve-cta:after{inset:0 0 0 42%;opacity:.25}.ce-reference .ve-cta h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.ce-reference{scroll-behavior:auto}}
