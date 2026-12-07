@@ -1,0 +1,43 @@
+/* Public marketing templates share the approved Vorlen employer design. */
+.ve-page .vs-photo{background-size:cover;background-position:60% center}
+.ve-page .vs-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#061814bb,transparent 42%);pointer-events:none}
+.ve-page .vs-hero-text{min-height:0;padding-bottom:35px}
+.ve-page .vs-hero-text:before{clip-path:none;background:var(--ve-green)}
+.ve-page .vs-hero-text .ve-hero-copy{width:90%;max-width:850px}
+.ve-page .vs-hero-text .ve-hero-copy>p:not(.ve-eyebrow){max-width:720px}
+.ve-page .vs-audience{background:#f0efe8;padding:18px 0;border-bottom:1px solid var(--ve-line)}
+.ve-page .vs-audience-inner{display:grid;grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:center}
+.ve-page .vs-audience-inner>svg{width:30px;height:30px;color:var(--ve-green)}
+.ve-page .vs-audience h2{font-size:16px;font-weight:750;color:var(--ve-green);margin-bottom:3px}
+.ve-page .vs-audience p,.ve-page .vs-audience-proof{font-size:14px;line-height:1.5;color:#354339}
+.ve-page .vs-audience-proof{display:grid;gap:4px}
+.ve-page .vs-audience-proof span{display:flex;align-items:center;gap:8px}
+.ve-page .vs-audience-proof svg{width:18px;height:18px;flex:none;color:var(--ve-green)}
+.ve-page .vs-editorial{background:#f0efe8;border-block:1px solid var(--ve-line)}
+.ve-page .vs-copy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.ve-page .vs-copy-grid article{border-top:1px solid var(--ve-line);padding:16px 0;min-width:0}
+.ve-page .vs-copy-grid h3,.ve-page .vs-supplement h2,.ve-page .vs-brief h2{font-size:clamp(19px,1.8vw,25px);line-height:1.2;letter-spacing:-.025em;color:var(--ve-green);margin-bottom:8px}
+.ve-page .vs-copy-grid p,.ve-page .vs-supplement p,.ve-page .vs-brief p{font-size:15px;line-height:1.55;color:#354339}
+.ve-page .vs-supplement{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:20px}
+.ve-page .vs-supplement:empty{display:none}
+.ve-page .vs-supplement .seo-copy-grid{display:contents}
+.ve-page .vs-supplement article,.ve-page .vs-brief article{padding:18px;border:1px solid var(--ve-line);border-radius:7px;background:#fff;min-width:0}
+.ve-page .vs-supplement article a,.ve-page .vs-brief article>a,.ve-page .vs-related a{display:inline-flex;align-items:center;gap:8px;color:#124936;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:14px;line-height:1.4;margin-top:8px}
+.ve-page .vs-supplement a svg,.ve-page .vs-related a svg{flex:none}
+.ve-page .vs-related .ve-wrap>div{display:flex;flex-wrap:wrap;gap:6px 22px}
+.ve-page .vs-faq{padding-top:16px}
+.ve-page .vs-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:24px}
+.ve-page .vs-brief label{font-size:14px;font-weight:700;display:block;margin-top:12px}
+.ve-page .vs-brief textarea{font:16px/1.5 Arial,Helvetica,sans-serif;resize:vertical;min-width:0;background:#fff;color:#17241a}
+.ve-page .vs-brief-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ve-page .vs-secondary{background:#fff;border-color:#789081;color:var(--ve-green)}
+.ve-page .vs-brief button:disabled{opacity:.6;cursor:not-allowed}
+.ve-page .fee-calculator{max-width:1440px;width:calc(100% - 80px);padding:30px 0 20px}
+.ve-page .fee-layout article{border-radius:7px}
+.ve-page .fee-cta{background:var(--ve-lime);color:#10200c;border-radius:7px;min-height:46px;padding:12px;font-size:14px;font-weight:700}
+.ve-page .fee-intro h1{color:var(--ve-green);font-size:clamp(32px,4vw,54px)}
+.ve-page .fee-kicker{color:var(--ve-green)}
+.ve-page .fee-bar-vorlen{background:var(--ve-green)}
+.ve-page .fee-presets button[aria-pressed=true]{background:var(--ve-green)}
+@media(max-width:850px){.ve-page .vs-audience-inner{grid-template-columns:30px minmax(0,1fr)}.ve-page .vs-audience-inner>:last-child{grid-column:2}.ve-page .fee-calculator{width:calc(100% - 40px)}}
+@media(max-width:560px){.ve-page .vs-copy-grid,.ve-page .vs-supplement,.ve-page .vs-brief{grid-template-columns:1fr;gap:10px}.ve-page .fee-calculator{width:calc(100% - 32px)}.ve-page .vs-hero-text .ve-hero-copy{width:100%}.ve-page .vs-hero .ve-hero-copy{max-width:100%}}

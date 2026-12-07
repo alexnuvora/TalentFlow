@@ -207,6 +207,20 @@ try{
    assert.equal(await page.locator('.vc-form input[value="partner"]').isChecked(),true);
    await page.screenshot({path:'homepage-qa/contact-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'JavaScript errors '+width);
+   if(width===390||width===1440){
+    for(const path of ["/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment","/sectors/hgv-driver-recruitment","/candidates","/guides/choosing-a-recruitment-agency","/guides/employer-recruitment-questions","/services/candidate-sourcing","/services/recruitment-for-smes","/sectors/technology","/sectors/sales-business-development","/sectors/finance-accounting","/sectors/engineering","/partners","/locations/manchester","/locations/greater-manchester","/our-approach"]){
+     await page.goto(base+path,{waitUntil:'domcontentloaded'});
+     await page.locator('.vs-page h1').waitFor();
+     await assertNoOverflow(page,path+' '+width);
+     assert.equal(await page.locator('h1').count(),1,path);
+     assert.equal(await page.locator('.vh-footer-shell').count(),1,path+' footer');
+     if(path==='/tools/recruitment-fee-calculator'){await page.locator('#fee-salary').fill('50000');await page.locator('#fee-compare').fill('20');assert.match(await page.locator('.fee-result-vorlen').textContent(),/7,500/);}
+     if(path==='/tools/recruitment-brief-template'){await page.locator('#brief-title').fill('Test engineer');assert.match(await page.locator('#brief-output').inputValue(),/Test engineer/);}
+     const faq=page.locator('.vs-faq details').first();await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
+     await page.screenshot({path:'homepage-qa/public-'+path.replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled'});
+    }
+    assert.deepEqual(errors,[],'public route JavaScript errors '+width);
+   }
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}
  }

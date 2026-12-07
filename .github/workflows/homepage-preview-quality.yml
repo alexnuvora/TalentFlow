@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'src/pages/Landing.tsx'
+      - 'src/pages/vorlen-public-refresh.css'
       - 'src/pages/Contact.tsx'
       - 'src/pages/vorlen-contact-reference.css'
       - 'src/pages/SeoLanding.tsx'
