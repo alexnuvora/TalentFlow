@@ -5,6 +5,11 @@ on:
     paths:
       - 'src/pages/Landing.tsx'
       - 'src/main.tsx'
+      - 'src/base.css'
+      - 'src/components/WorkspaceGates.tsx'
+      - 'src/components/LegacyRouteStyles.tsx'
+      - 'src/lib/homepageJobs.ts'
+      - 'src/lib/siteAnalytics.ts'
       - 'src/components/Layout.tsx'
       - 'src/components/PartnerNotifications.tsx'
       - 'public/images/home-optimized/**'

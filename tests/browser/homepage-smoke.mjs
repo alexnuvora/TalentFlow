@@ -12,12 +12,13 @@ async function assertNoOverflow(page,label){
 }
 async function setup(width,height){
  const context=await browser.newContext({viewport:{width,height},isMobile:width<=430,hasTouch:width<=430,deviceScaleFactor:1});
- const page=await context.newPage(),errors=[];
+ const page=await context.newPage(),errors=[],homepageRequests=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://vorlen-test.invalid/**',async route=>{
   const url=new URL(route.request().url());
   const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
   if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+  if(url.pathname==='/rest/v1/jobs')homepageRequests.push({query:url.searchParams,headers:route.request().headers(),method:route.request().method()});
   return route.fulfill({status:200,headers,json:url.pathname.includes('/rest/v1/jobs')?fixture:[]});
  });
  await page.route('https://www.bestratedcompany.co.uk/badge/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="64"><rect width="200" height="64" fill="white"/></svg>'}));
@@ -26,6 +27,15 @@ async function setup(width,height){
  const reject=page.getByRole('button',{name:'Reject optional',exact:true});
  if(await reject.count())await reject.click();
  await page.getByRole('heading',{name:'Electrical Engineer',exact:true}).waitFor();
+ assert.ok(homepageRequests.length>0,'homepage loaded published vacancy summaries');
+ for(const request of homepageRequests){
+  assert.equal(request.method,'GET');
+  assert.equal(request.query.get('status'),'eq.published');
+  assert.equal(request.query.get('order'),'created_at.desc');
+  assert.equal(request.query.get('select'),'id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,pay_text:commission_text,pay_interval');
+  assert.equal(request.headers.authorization,'Bearer local-browser-fixture-not-a-real-key');
+  assert.equal(request.headers['x-vorlen-public'],'careers');
+ }
  return {context,page,errors};
 }
 try{
@@ -33,6 +43,7 @@ try{
   const {context,page,errors}=await setup(width,height);
   try{
    await assertNoOverflow(page,'home '+width);
+   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>/\/src\/lib\/supabase\.ts|\/assets\/supabase-[^/]+\.js|\/src\/components\/LegacyRouteStyles\.tsx/.test(e.name))),false,'signed-out homepage must not load workspace SDK or legacy styles');
    const columns=await page.locator('.vh-sectors').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
    assert.equal(columns,width<=480?2:width<=850?3:6,'sector grid '+width);
    if(width>1000)assert.equal(await page.locator('.vh-process-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),4);
@@ -58,6 +69,8 @@ try{
    for(const link of await page.locator('a.vh-job-card').all()){assert.equal(await link.getAttribute('aria-label'),null);assert.ok((await link.innerText()).trim().length>0)}
    for(const link of await page.locator('.vh-footer-links a').all()){const rect=await link.boundingBox();assert.ok(rect&&rect.height>=24&&rect.width>=24,'footer link target must be at least 24px')}
    assert.equal(await page.locator('img.vh-hero-photo').getAttribute('fetchpriority'),'high');
+   await page.locator('img.vh-hero-photo').evaluate(img=>img.decode());
+   assert.ok(await page.locator('img.vh-hero-photo').evaluate((img,mobile)=>mobile?img.currentSrc.includes('/home-optimized/hero-'):img.currentSrc.endsWith('/vorlen-hero-colleague.webp'),width<=850));
    for(const img of await page.locator('img[src*="home-optimized"]').all()){await img.scrollIntoViewIfNeeded();await img.evaluate((el)=>el.decode());assert.ok(await img.evaluate(el=>el.naturalWidth>0&&el.currentSrc.includes('home-optimized')),'responsive image loaded')}
    if(width<=600){const group=page.locator('.vh-resource-group').first();const trigger=group.getByRole('button');assert.equal(await trigger.getAttribute('aria-expanded'),'false');await trigger.click();assert.equal(await trigger.getAttribute('aria-expanded'),'true');await trigger.click();}
    const faq=page.locator('.vh-home-faq details').first();

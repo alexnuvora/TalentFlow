@@ -42,5 +42,9 @@ try{
  await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('sb-')&&k.endsWith('-auth-token'))localStorage.removeItem(k)});
  await page.goto(base+'/login');
  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
- console.log('PASS session restore after leaving site, reload and safe return URL; signed-out login');
+ await page.goto(base+'/dashboard/jobs');
+ await page.waitForURL(url=>url.pathname==='/login'&&url.searchParams.get('redirect')==='/dashboard/jobs');
+ await page.waitForFunction(()=>document.querySelector('meta[name="robots"]')?.content.includes('noindex'));
+ assert.equal(passwords,1);
+ console.log('PASS session restore after leaving site, reload and safe return URL; signed-out login and protected-route noindex');
 }catch(error){console.error('Session test failed at',page.url(),(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));throw error}finally{await context.close();await browser.close()}

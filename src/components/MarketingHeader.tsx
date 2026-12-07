@@ -1,4 +1,4 @@
-import {supabase} from '../lib/supabase';
+
 import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {ArrowRight,ChevronDown} from 'lucide-react';
@@ -9,7 +9,24 @@ const specialisms=[['/sectors/engineering','Engineering'],['/sectors/childrens-r
 export default function MarketingHeader(){
  const location=useLocation();
  const [signedIn,setSignedIn]=useState(false);
- useEffect(()=>{const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setSignedIn(Boolean(session)));return()=>subscription.unsubscribe()},[]);
+ useEffect(()=>{
+  let active=true,loading=false,unsubscribe:(()=>void)|undefined;
+  // A storage hint only decides whether to load the SDK. It never grants access.
+  const restore=()=>{
+   if(!active||loading||unsubscribe)return;
+   let hint=true;
+   try{const project=new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0];hint=Boolean(localStorage.getItem('sb-'+project+'-auth-token'))}catch{}
+   if(!hint)return;
+   loading=true;
+   void import('../lib/supabase').then(({supabase})=>{
+    if(!active)return;
+    const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(active)setSignedIn(Boolean(session))});
+    unsubscribe=()=>subscription.unsubscribe();
+   }).catch(()=>{if(active)setSignedIn(false)}).finally(()=>{loading=false});
+  };
+  restore();window.addEventListener('storage',restore);window.addEventListener('pageshow',restore);
+  return()=>{active=false;unsubscribe?.();window.removeEventListener('storage',restore);window.removeEventListener('pageshow',restore)};
+ },[]);
  const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname));
  const overlay=['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname);
  const [blend,setBlend]=useState(()=>overlay&&window.scrollY<=8);

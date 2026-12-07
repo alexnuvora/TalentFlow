@@ -8,8 +8,9 @@ export default async function handler(req,res){
  if(!['GET','POST'].includes(req.method))return json(res,405,{error:'Method not allowed'});
  if(!url||!service||!anon)return json(res,503,{error:'Analytics unavailable'});
  const headers={apikey:service,authorization:'Bearer '+service,'content-type':'application/json'};
+ const deadline=AbortSignal.timeout(7000);
  async function rest(path,body){
-  const r=await fetch(url+'/rest/v1/'+path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)});
+  const r=await fetch(url+'/rest/v1/'+path,{method:body===undefined?'GET':'POST',headers,signal:deadline,body:body===undefined?undefined:JSON.stringify(body)});
   if(!r.ok)throw new Error('Database unavailable');
   const t=await r.text();return t?JSON.parse(t):null;
  }
@@ -29,7 +30,7 @@ export default async function handler(req,res){
   }
   const token=String(req.headers.authorization||'').match(/^Bearer ([^\s]+)$/i)?.[1];
   if(!token)return json(res,401,{error:'Sign in required'});
-  const u=await fetch(url+'/auth/v1/user',{headers:{apikey:anon,authorization:'Bearer '+token}});
+  const u=await fetch(url+'/auth/v1/user',{headers:{apikey:anon,authorization:'Bearer '+token},signal:deadline});
   if(!u.ok)return json(res,401,{error:'Sign in required'});
   const user=await u.json();
   if(!user.id)return json(res,401,{error:'Sign in required'});

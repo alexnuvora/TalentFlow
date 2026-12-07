@@ -11,7 +11,7 @@ test('public client uses isolated storage and workspace sessions remain persiste
  const s=read('src/lib/supabase.ts');assert.match(s,/persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'vorlen-public-anonymous'/);assert.match(s,/persistSession:true, autoRefreshToken:true, detectSessionInUrl:true/);
 });
 test('login resumes stored sessions before requesting credentials',()=>{
- const login=read('src/pages/Login.tsx'),app=read('src/App.tsx'),header=read('src/components/MarketingHeader.tsx');
+ const login=read('src/pages/Login.tsx'),app=read('src/components/WorkspaceGates.tsx'),header=read('src/components/MarketingHeader.tsx');
  assert.match(login,/await supabase.auth.getSession\(\)/);assert.match(login,/destination\(data.session.user.id\)/);assert.match(login,/Retry session/);
  assert.match(app,/if\(error\)return <div className="auth"/);assert.match(header,/signedIn\?'My workspace':'Sign in'/);
 });
