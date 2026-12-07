@@ -273,6 +273,34 @@ try{
     await page.locator('.job-application-form').getByRole('button',{name:'Continue'}).click();
     await page.locator('.job-application-form [role="alert"]').waitFor();
     await page.screenshot({path:'homepage-qa/public-job-'+width+'.png',fullPage:true,animations:'disabled'});
+    if(width===390){
+     let applicationRequests=0;
+     await page.route('https://vorlen-test.invalid/functions/v1/submit-application',async route=>{
+      const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      applicationRequests++;const payload=route.request().postData()||'';
+      assert.ok(payload.includes('qa-candidate@example.test'));assert.ok(payload.includes('qa-cv.pdf'));assert.ok(payload.includes('bfaa55f4-e1c0-4f5a-a603-6837a94f66cb'));
+      return route.fulfill({status:200,headers,json:applicationRequests===1?{ok:true}:{ok:true,application_id:'fixture-application',mode:'apply'}});
+     });
+     const application=page.locator('.job-application-form');
+     await application.getByLabel('First name',{exact:true}).fill('QA');
+     await application.getByLabel('Last name',{exact:true}).fill('Candidate');
+     await application.getByLabel('Email',{exact:true}).fill('qa-candidate@example.test');
+     await application.getByLabel(/Postal address/).fill('Synthetic address for fixture only');
+     await application.getByLabel(/Age record/).selectOption('22_or_over');
+     await application.getByRole('button',{name:'Continue'}).click();
+     await application.locator('input[type=file]').setInputFiles({name:'qa-cv.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic browser fixture')});
+     await application.getByRole('button',{name:'Continue'}).click();
+     await application.getByRole('button',{name:'Continue'}).click();
+     await application.getByRole('checkbox').nth(0).check();
+     await application.getByRole('checkbox').nth(1).check();
+     await application.getByRole('button',{name:'Submit application'}).click();
+     await application.getByRole('alert').waitFor();
+     assert.equal(applicationRequests,1);
+     await application.getByRole('button',{name:'Submit application'}).click();
+     await page.getByRole('heading',{name:'Application received'}).waitFor();
+     assert.equal(applicationRequests,2);
+    }
     await page.route('https://vorlen-test.invalid/rest/v1/campaigns*',route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},json:{id:'test-campaign',name:'Test campaign',slug:'test-campaign',status:'active',headline:'Find your next engineering role',subheadline:'Test vacancy campaign',cta_text:'View opportunity',job_id:null}}));
     await page.goto(base+'/campaign/test-campaign?utm_source=facebook',{waitUntil:'domcontentloaded'});
     await page.locator('.vs-campaign h1').waitFor();
