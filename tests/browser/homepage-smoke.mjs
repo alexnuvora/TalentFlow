@@ -42,9 +42,18 @@ try{
    assert.equal(await page.locator('.vh-header-shell .vorlen-wordmark').textContent(),'VORLEN');
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark');
    const heroHeader=await page.locator('.vh-header-shell .vh-header').evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundImage,filter:s.backdropFilter}});assert.match(heroHeader.background,/linear-gradient/);assert.equal(heroHeader.filter,'none');
-   await page.locator('.vh-specialisms').evaluate(el=>el.scrollIntoView({block:'start'}));
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
+   const scrollUnderHeader=async selector=>{await page.locator(selector).first().evaluate(el=>{const y=window.scrollY+el.getBoundingClientRect().top+Math.min(12,el.getBoundingClientRect().height/4);window.scrollTo({top:y,behavior:'instant'})})};
+   if(width<=850){await scrollUnderHeader('.vh-hire-card');await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark'&&document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='false');assert.equal(await page.locator('.vh-header-shell .vh-header').evaluate(el=>getComputedStyle(el).backgroundImage),'none');}
+   await scrollUnderHeader('.vh-specialisms');
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
-   await page.evaluate(()=>window.scrollTo(0,0));
+   await scrollUnderHeader('.vh-sector');
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
+   await scrollUnderHeader('.vh-footer');
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark'&&document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='false');
+   assert.equal(await page.locator('.vh-header-shell .vh-header').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+   assert.ok(Math.abs(await page.locator('.vh-header-shell .vh-header').evaluate(el=>el.getBoundingClientRect().top))<=1);
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    assert.equal(await page.locator('a.vh-job-card').count(),2);
    if(width<=600){const group=page.locator('.vh-resource-group').first();const trigger=group.getByRole('button');assert.equal(await trigger.getAttribute('aria-expanded'),'false');await trigger.click();assert.equal(await trigger.getAttribute('aria-expanded'),'true');await trigger.click();}
    const faq=page.locator('.vh-home-faq details').first();

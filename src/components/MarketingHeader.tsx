@@ -9,6 +9,7 @@ export default function MarketingHeader(){
  const location=useLocation();
  const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>location.pathname==='/'||location.pathname==='/about');
  const overlay=location.pathname==='/'||location.pathname==='/about';
+ const [blend,setBlend]=useState(()=>overlay&&window.scrollY<=8);
  const host=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null);
  const closeDropdowns=()=>host.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(el=>{el.open=false});
  useEffect(()=>{setOpen(false);closeDropdowns();if(location.hash==='#specialisms')requestAnimationFrame(()=>document.getElementById('specialisms')?.scrollIntoView())},[location.pathname,location.search,location.hash]);
@@ -21,15 +22,21 @@ export default function MarketingHeader(){
    const y=Math.min(window.innerHeight-1,Math.max(1,bar.getBoundingClientRect().height/2));
    const x=Math.min(window.innerWidth-1,Math.max(1,window.innerWidth*.12));
    const underneath=document.elementsFromPoint(x,y).find(el=>!host.current?.contains(el)&&el!==document.body&&el!==document.documentElement);
-   let isDark=false;
-   if(underneath){
-    const marked=underneath.closest('[data-nav-theme],.vh-hero,.vh-cta,.vh-footer,.about-hero,.vp-final,.seo-final-cta');
-    if(marked)isDark=marked.getAttribute('data-nav-theme')!=='light';
-    else for(let el:Element|null=underneath;el&&el!==document.documentElement;el=el.parentElement){
+   // Use the section surface, not individual cards, icons or buttons beneath the header.
+   const surface=underneath?.closest('section,footer,main');
+   const hero=document.querySelector<HTMLElement>('.vh-hero,.about-hero,.vp-hero');
+   const heroRect=hero?.getBoundingClientRect();
+   const atHeroTop=Boolean(overlay&&heroRect&&heroRect.top>=-8&&heroRect.bottom>bar.getBoundingClientRect().height);
+   let isDark=atHeroTop;
+   if(surface&&!atHeroTop){
+    if(surface.matches('[data-nav-theme="dark"],.vh-hero,.vh-cta,.vh-footer,.about-hero,.vp-hero,.vp-final,.seo-final-cta'))isDark=true;
+    else if(surface.matches('[data-nav-theme="light"],.vh-stats,.vh-specialisms,.vh-why,.vh-jobs,.vh-difference,.vh-employer-information,.vh-home-faq'))isDark=false;
+    else for(let el:Element|null=surface;el&&el!==document.documentElement;el=el.parentElement){
       const bg=getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);
       if(bg&&bg.length>=3&&(bg.length===3||bg[3]>.85)){isDark=(.2126*bg[0]+.7152*bg[1]+.0722*bg[2])<105;break}
     }
    }
+   setBlend(atHeroTop);
    setDark(isDark);
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};
@@ -39,7 +46,7 @@ export default function MarketingHeader(){
   return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
  },[location.pathname,location.search]);
  const navLink=(to:string,label:string)=><Link className={location.pathname===to?'vh-active':undefined} aria-current={location.pathname===to?'page':undefined} to={to}>{label}</Link>;
- return <div className={'vorlen-home vh-header-shell'+(overlay?' vh-header-overlay':'')+(dark&&!open?' vh-header-dark':'')} ref={host} data-nav-tone={dark&&!open?'dark':'light'}><header className="vh-header"><div className="vh-wrap"><VorlenBrand/><nav id="home-navigation" className={'vh-nav'+(open?' vh-open':'')} aria-label="Primary navigation" onClick={e=>{if((e.target as HTMLElement).closest('a')){setOpen(false);closeDropdowns()}}}>
+ return <div className={'vorlen-home vh-header-shell'+(overlay?' vh-header-overlay':'')+(dark&&!open?' vh-header-dark':'')+(dark&&blend&&!open?' vh-header-blended':'')} ref={host} data-nav-tone={dark&&!open?'dark':'light'} data-nav-blended={dark&&blend&&!open?'true':'false'}><header className="vh-header"><div className="vh-wrap"><VorlenBrand/><nav id="home-navigation" className={'vh-nav'+(open?' vh-open':'')} aria-label="Primary navigation" onClick={e=>{if((e.target as HTMLElement).closest('a')){setOpen(false);closeDropdowns()}}}>
  {navLink('/','Home')}
  <details><summary>Employers <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/employers">For employers</Link><Link to="/services/permanent-recruitment">Permanent recruitment</Link><Link to="/services/candidate-sourcing">Candidate sourcing</Link><Link to="/services/recruitment-for-smes">Recruitment for SMEs</Link><Link to="/tools/recruitment-fee-calculator">Fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/partners">Partner network</Link></div></details>
  <details><summary>Candidates <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/candidates">Candidate guide</Link><Link to="/careers">Find jobs</Link><Link to="/candidate-terms">Candidate terms</Link></div></details>

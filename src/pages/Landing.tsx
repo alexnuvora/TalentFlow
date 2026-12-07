@@ -10,7 +10,7 @@ import MarketingFooter from '../components/MarketingFooter';
 import './vorlen-home-reference.css';
 
 const sectors=[
-  {title:'Engineering',image:'/images/vorlen-page-11.webp',Icon:Settings,to:'/sectors/engineering'},
+  {title:'Engineering',image:'engineering',Icon:Settings,to:'/sectors/engineering'},
   {title:'Healthcare',image:'healthcare',Icon:Plus,to:'/sectors/childrens-residential-care-recruitment'},
   {title:'Logistics',image:'logistics',Icon:Truck,to:'/sectors/hgv-driver-recruitment'},
   {title:'Sales',image:'/images/vorlen-page-09.webp',Icon:ChartNoAxesCombined,to:'/sectors/sales-business-development'},

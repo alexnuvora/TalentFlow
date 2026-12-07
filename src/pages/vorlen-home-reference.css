@@ -318,3 +318,20 @@
  .vorlen-home.vh-header-shell .vorlen-brand .vorlen-mark{width:29px;height:29px}
  .vorlen-home.vh-header-shell .vh-header .vh-btn{padding:0 9px;font-size:11px}
 }
+
+/* The transparent treatment is reserved for the unobstructed top of a hero.
+   After scrolling, a solid adaptive surface separates navigation from page content. */
+.vorlen-home.vh-header-shell.vh-header-dark .vh-header{
+  background:#073b2a;
+  color:#fff;
+  box-shadow:0 2px 12px rgba(0,25,16,.12);
+  backdrop-filter:none;
+}
+.vorlen-home.vh-header-shell.vh-header-dark.vh-header-blended .vh-header{
+  background:linear-gradient(180deg,rgba(6,24,20,.64),rgba(6,24,20,.32) 52%,rgba(6,24,20,0));
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.vorlen-home.vh-header-shell .vh-header{scroll-margin-top:0}
+.vorlen-home main section[id],.vorlen-home main [id="opportunities"]{scroll-margin-top:96px}
+@media(max-width:850px){.vorlen-home main section[id],.vorlen-home main [id="opportunities"]{scroll-margin-top:84px}}
