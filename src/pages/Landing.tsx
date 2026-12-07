@@ -3,21 +3,14 @@ import {Link,useNavigate} from 'react-router-dom';
 import {ArrowRight,Check,ChevronDown,Users,BriefcaseBusiness,Search,Handshake,MapPin,Settings,Plus,Truck,ChartNoAxesCombined,Monitor,Factory,Zap,Coins,Layers,ShieldCheck,Upload,Bell,Menu,X,Mail,Linkedin,Facebook,Banknote} from 'lucide-react';
 import {getPublicJobs} from '../lib/api';
 import {publicJobSlug} from '../lib/publicJobSlug.mjs';
-import {orgSchema,setSeo} from '../lib/seo';
+import {setSeo} from '../lib/seo';
+import {homeMeta,homeFaqs,homeEmployerDetails,homeResourceLinks,homeSchema} from '../lib/homeSeo.mjs';
 import {VorlenMark} from '../components/VorlenBrand';
 import DirectoryVerificationBadge from '../components/DirectoryVerificationBadge';
 import GooglePreferredSource from '../components/GooglePreferredSource';
 import {CookieSettingsLink} from '../components/WebsitePrivacy';
 import './vorlen-home-reference.css';
 
-const faqs=[
-  ['What does Vorlen do?','We help UK businesses recruit permanent staff. Tell us about the vacancy and we will discuss the search, review suitable candidates and help arrange interviews.'],
-  ['How does Vorlen assess candidates?','A recruiter looks at each person’s relevant experience and suitability for the role before recommending them to an employer.'],
-  ['Where does Vorlen recruit?','Vorlen supports permanent recruitment for employers across the United Kingdom.'],
-  ['Can candidates apply directly?','Yes. Candidates can browse published opportunities through Vorlen Careers and apply securely online.'],
-  ['Does Vorlen work with recruitment partners?','Yes. Vorlen operates a selective partner network subject to formal terms, onboarding and approval.'],
-  ['What happens after I enquire?','We will read through the details, get in touch to understand what you need and explain how we could help.']
-];
 const sectors=[
   {title:'Engineering',image:'engineering',Icon:Settings,to:'/sectors/engineering'},
   {title:'Healthcare',image:'healthcare',Icon:Plus,to:'/sectors/childrens-residential-care-recruitment'},
@@ -64,23 +57,14 @@ export default function Landing(){
   const navigate=useNavigate();
   const [jobs,setJobs]=useState<PublicJob[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
   useEffect(()=>{let active=true;getPublicJobs().then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}});return()=>{active=false}},[]);
-  useEffect(()=>setSeo({
-    title:'Vorlen | UK Permanent Recruitment Agency',
-    description:'Vorlen helps UK businesses recruit permanent staff. We find suitable candidates, review their experience and help employers through the hiring process.',
-    path:'/',
-    jsonLd:[
-      orgSchema(),
-      {'@context':'https://schema.org','@type':'Service','@id':'https://www.vorlen.co.uk/#permanent-recruitment',name:'Permanent recruitment services',provider:{'@id':'https://www.vorlen.co.uk/#organization'},areaServed:{'@type':'Country',name:'United Kingdom'},serviceType:'Permanent recruitment',description:'Employer-led permanent recruitment covering vacancy briefing, candidate sourcing, assessment, introduction, interview coordination and placement support.'},
-      {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
-    ]
-  }),[]);
+  useEffect(()=>setSeo({title:homeMeta.title,description:homeMeta.description,path:'/',jsonLd:homeSchema()}),[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter((t):t is string=>Boolean(t)))].sort();
   const featured=jobs.filter(j=>j.application_mode!=='register_interest').slice(0,3);
   return <div className="vorlen-home">
     <a className="vh-skip" href="#main">Skip to content</a><Header/>
     <main id="main">
       <section className="vh-hero" aria-labelledby="home-title"><div className="vh-hero-photo" aria-hidden="true"/><div className="vh-wrap">
-        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Recruitment Specialists</div><h1 id="home-title">Find Your Next <span>Opportunity</span></h1><p>Browse the latest jobs, take the next step in your career and get expert support from a recruitment partner who puts people first.</p></div>
+        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Find Your Next <span>Opportunity</span></h1><p>Browse the latest jobs, take the next step in your career and get expert support from a recruitment partner who puts people first.</p></div>
         <form className="vh-search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
           <div className="vh-search-fields">
             <label className="vh-field"><Search {...iconProps}/><span className="vh-sr-only">Job title, keyword or skill</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Job title, keyword or skill"/></label>
@@ -90,13 +74,19 @@ export default function Landing(){
           </div>
           <div className="vh-search-lower"><strong>Popular searches:</strong>{popular.map(q=><Link key={q} className="vh-chip" to={searchUrl(q,place,type)}>{q}</Link>)}<div className="vh-quick-actions"><Link to="/careers"><Upload {...iconProps}/> Apply with CV</Link><Link to="/candidates"><Bell {...iconProps}/> Candidate guide</Link></div></div>
         </form>
-        <aside className="vh-hire-card" aria-label="For employers"><Users {...iconProps}/><h2>Looking to hire?</h2><p>Get the right talent. We help businesses across the UK attract, shortlist and hire high-quality candidates.</p><Link className="vh-btn vh-btn-green" to="/contact?reason=employer">Recruit with Vorlen <ArrowRight {...iconProps}/></Link></aside>
+        <aside className="vh-hire-card" aria-label="For employers"><Users {...iconProps}/><h2>Looking to hire?</h2><p>Get the right talent. We help UK employers find, assess and hire suitable permanent staff.</p><Link className="vh-btn vh-btn-green" to="/contact?reason=employer">Recruit with Vorlen <ArrowRight {...iconProps}/></Link></aside>
       </div></section>
       <section className="vh-stats" aria-label="Vorlen recruitment principles"><div className="vh-wrap">{principles.map(({Icon,title,copy})=><div className="vh-stat" key={title}><Icon {...iconProps}/><div><strong>{title}</strong><span>{copy}</span></div></div>)}</div></section>
       <section className="vh-specialisms" id="specialisms"><div className="vh-wrap"><div className="vh-section-head"><div><div className="vh-eyebrow">Our Specialisms</div><h2>Talent Across Key Sectors</h2></div><Link className="vh-text-link" to="/employers">View all specialisms <ArrowRight {...iconProps}/></Link></div><div className="vh-sectors">{sectors.map(({title,image,Icon,to})=><Link key={title} className="vh-sector" to={to}><img src={'/images/home-reference/'+image+'.webp'} alt="" loading="lazy" decoding="async"/><span><Icon {...iconProps}/><b>{title}</b><ArrowRight className="vh-icon vh-end" aria-hidden="true"/></span></Link>)}</div></div></section>
       <section className="vh-why"><div className="vh-wrap"><div className="vh-why-intro"><div className="vh-eyebrow">Why Vorlen</div><h2>A Recruitment Partner<br/>You Can Rely On</h2><p>A focused, personal recruitment service built around the needs of employers and candidates.</p></div>{benefits.map(({Icon,title,copy})=><div className="vh-feature" key={title}><Icon {...iconProps}/><h3>{title}</h3><p>{copy}</p></div>)}</div></section>
       <section className="vh-jobs" id="jobs"><div className="vh-wrap"><div className="vh-section-head"><div><div className="vh-eyebrow">Featured Jobs</div><h2>Latest Opportunities</h2></div><Link className="vh-text-link" to="/careers">View all jobs <ArrowRight {...iconProps}/></Link></div><div className="vh-job-grid" aria-live="polite">{loading?<p className="vh-empty">Loading current vacancies…</p>:error?<p className="vh-empty">Vacancies could not be loaded. <Link className="vh-text-link" to="/careers">Try the careers page</Link></p>:featured.length?featured.map(j=><article key={j.id} className="vh-job-card"><h3><Link to={'/careers/'+encodeURIComponent(publicJobSlug(j))}>{j.title}</Link></h3><p className="vh-location"><MapPin {...iconProps}/>{j.location||'Location not specified'}</p><div className="vh-job-meta"><span><Banknote {...iconProps}/>{pay(j)}</span><span><BriefcaseBusiness {...iconProps}/>{j.employment_type?.replaceAll('_',' ')||'See role details'}</span></div><Link className="vh-job-open" to={'/careers/'+encodeURIComponent(publicJobSlug(j))} aria-label={'View '+j.title}><ArrowRight {...iconProps}/></Link></article>):<p className="vh-empty">No current vacancies to feature. <Link className="vh-text-link" to="/careers">Browse all opportunities</Link></p>}</div></div></section>
       <section className="vh-difference" id="about"><img className="vh-team-photo" src="/images/home-reference/team.webp" alt="Illustrative photograph of recruitment professionals" loading="lazy" decoding="async"/><div className="vh-difference-copy"><div className="vh-eyebrow">The Vorlen Difference</div><h2>A Recruitment Partner That Delivers</h2><p>We combine a people-first approach with a focused hiring process to support candidates and businesses across the UK.</p></div><ul>{['Access to published job opportunities','Focused sector knowledge','A personal, supportive recruitment experience','Long-term career and hiring partnerships'].map(item=><li key={item}><span><Check {...iconProps}/></span>{item}</li>)}</ul></section>
+      <section className="vh-employer-information" aria-labelledby="home-employer-title"><div className="vh-wrap">
+        <div className="vh-section-head"><div><div className="vh-eyebrow">How Vorlen works</div><h2 id="home-employer-title">Permanent recruitment for UK employers</h2></div><Link className="vh-text-link" to="/our-approach">Our recruitment approach <ArrowRight {...iconProps}/></Link></div>
+        <div className="vh-employer-copy">{homeEmployerDetails.map(copy=><p key={copy}>{copy}</p>)}</div>
+        <div className="vh-recruitment-resources"><h3>Recruitment services, sectors and employer guides</h3><nav aria-label="Explore Vorlen recruitment services and resources">{homeResourceLinks.map(([to,label])=><Link key={to} to={to}>{label}<ArrowRight {...iconProps}/></Link>)}</nav></div>
+        <section className="vh-home-faq" aria-labelledby="home-faq-title"><h2 id="home-faq-title">Frequently asked recruitment questions</h2><div>{homeFaqs.map(([q,a])=><details key={q}><summary>{q}<ChevronDown {...iconProps}/></summary><p>{a}</p></details>)}</div></section>
+      </div></section>
       <section className="vh-cta"><div className="vh-wrap"><div className="vh-cta-copy"><h2>Ready to Hire or Find Your Next Role?</h2><p>Whether you’re looking to grow your team or take the next step in your career, Vorlen is here to help.</p></div><div className="vh-cta-actions"><Link className="vh-btn vh-btn-lime" to="/contact?reason=employer">Hire Talent <ArrowRight {...iconProps}/></Link><Link className="vh-btn vh-btn-outline" to="/careers">Find Jobs <ArrowRight {...iconProps}/></Link></div></div></section>
     </main>
     <footer className="vh-footer"><div className="vh-wrap">
@@ -104,6 +94,6 @@ export default function Landing(){
       <div className="vh-footer-contact"><h3>Get in Touch</h3><a href="mailto:contact@vorlen.co.uk"><Mail {...iconProps}/> contact@vorlen.co.uk</a><p><MapPin {...iconProps}/> Manchester, United Kingdom</p><Link to="/contact">Contact Vorlen</Link></div>
       <div className="vh-footer-links"><h3>Quick Links</h3><div><Link to="/">Home</Link><Link to="/employers">Employers</Link><Link to="/candidates">Candidates</Link><a href="#specialisms">Specialisms</a></div><div><Link to="/careers">Jobs</Link><Link to="/about">About Us</Link><Link to="/contact">Contact</Link><Link to="/partners">Partners</Link></div></div>
       <div className="vh-footer-social"><h3>Follow Us</h3><div className="vh-socials"><a href="https://www.linkedin.com/company/vorlen/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={15}/></a><a href="https://www.facebook.com/share/19pqmJPH3v/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={15}/></a></div></div>
-    </div><div className="vh-wrap vh-legal" style={{display:'block'}}><p>© {new Date().getFullYear()} Vorlen Ltd · Company No. 17387520 · Registered in England and Wales · Registered office: Piccadilly Business Centre, Unit C Aldow Enterprise Park, Blackett Street, Manchester, M12 6AE · ICO Ref: ZC275029</p><div className="vh-legal-links"><Link to="/privacy">Privacy policy</Link><Link to="/candidate-terms">Candidate terms</Link><Link to="/accessibility">Accessibility</Link><Link to="/privacy#cookies">Cookie policy</Link><CookieSettingsLink/><a href="https://find-and-update.company-information.service.gov.uk/company/17387520" target="_blank" rel="noopener noreferrer">Companies House</a><Link to="/tools/recruitment-fee-calculator">Recruitment fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/sectors/hgv-driver-recruitment">HGV driver recruitment</Link><Link to="/sectors/telesales-recruitment">Telesales recruitment</Link><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport recruitment</Link></div><div className="vh-footer-extras"><DirectoryVerificationBadge/><GooglePreferredSource/></div><details><summary>Recruitment FAQs</summary>{faqs.map(([q,a])=><div key={q}><strong>{q}</strong><p>{a}</p></div>)}</details></div></footer>
+    </div><div className="vh-wrap vh-legal" style={{display:'block'}}><p>© {new Date().getFullYear()} Vorlen Ltd · Company No. 17387520 · Registered in England and Wales · Registered office: Piccadilly Business Centre, Unit C Aldow Enterprise Park, Blackett Street, Manchester, M12 6AE · ICO Ref: ZC275029</p><div className="vh-legal-links"><Link to="/privacy">Privacy policy</Link><Link to="/candidate-terms">Candidate terms</Link><Link to="/accessibility">Accessibility</Link><Link to="/privacy#cookies">Cookie policy</Link><CookieSettingsLink/><a href="https://find-and-update.company-information.service.gov.uk/company/17387520" target="_blank" rel="noopener noreferrer">Companies House</a><Link to="/tools/recruitment-fee-calculator">Recruitment fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/sectors/hgv-driver-recruitment">HGV driver recruitment</Link><Link to="/sectors/telesales-recruitment">Telesales recruitment</Link><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport recruitment</Link></div><div className="vh-footer-extras"><DirectoryVerificationBadge/><GooglePreferredSource/></div></div></footer>
   </div>
 }

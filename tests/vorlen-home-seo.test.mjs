@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {homeMeta,homeFaqs,homeResourceLinks,homeEmployerDetails,homeSchema} from '../src/lib/homeSeo.mjs';
+import {homeMeta as staticMeta,crawlLinks,crawlDetails} from '../scripts/seo-content.mjs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('redesigned homepage retains all crawlable recruitment links, answers and metadata',()=>{assert.deepEqual(homeMeta,staticMeta);assert.deepEqual(homeEmployerDetails,crawlDetails['/']);assert.deepEqual(homeResourceLinks,crawlLinks);const page=read('src/pages/Landing.tsx');for(const symbol of ['homeMeta.title','homeMeta.description','homeSchema()','homeFaqs.map','homeEmployerDetails.map','homeResourceLinks.map','<CookieSettingsLink/>','<DirectoryVerificationBadge/>','<GooglePreferredSource/>'])assert.ok(page.includes(symbol),symbol);const build=read('scripts/seo-build.mjs');assert.ok(build.includes('jsonLd:homeSchema(base)'));assert.ok(build.includes('bodyDetails:homeEmployerDetails'));assert.ok(build.includes("crawlFaqs['/']=homeFaqs.map"));});
+test('homepage entity schema preserves legal identity, verification and answer content',()=>{const schema=homeSchema(),org=schema[0];assert.ok(org['@type'].includes('EmploymentAgency'));assert.equal(org.identifier.value,'17387520');assert.equal(org.address.postalCode,'M12 6AE');assert.equal(org.legalName,'VORLEN LTD');assert.ok(org.sameAs.some(url=>url.includes('company/17387520')));assert.equal(schema[3].mainEntity.length,homeFaqs.length);assert.equal(schema[2].serviceType,'Permanent recruitment');});
