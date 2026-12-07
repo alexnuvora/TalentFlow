@@ -9,9 +9,11 @@ export default function EmployerEnquiryForm(){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[reference,setReference]=useState('');
  const inFlight=useRef(false);
  const preview=import.meta.env.PROD&&!['vorlen.co.uk','www.vorlen.co.uk'].includes(window.location.hostname);
+ const previewTest=preview&&window.location.origin==='https://talentflow-git-feat-vorlen-reference-homepage-talent-flow3.vercel.app'&&Date.now()<Date.parse('2026-12-10T00:00:00Z');
+ const previewBlocked=preview&&!previewTest;
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
-  if(inFlight.current||preview||reference)return;
+  if(inFlight.current||previewBlocked||reference)return;
   const fields=new FormData(event.currentTarget);
   const value=(key:string)=>String(fields.get(key)||'').trim();
   const name=value('name'),email=value('email'),message=value('message');
@@ -21,8 +23,8 @@ export default function EmployerEnquiryForm(){
    const {data,error:failure}=await supabase.functions.invoke('public-enquiry',{body:{name,email,company:value('company'),role_title:value('role_title'),reason:'employer',message,website:value('website'),...getPublicAttribution(window.location.pathname,window.location.search,document.referrer,window.location.origin)}});
    if(failure||!data?.ok||!data.reference)throw new Error('Unable to send your enquiry. Please try again or email contact@vorlen.co.uk.');
    setReference(String(data.reference));
-   trackSiteEvent('employer_enquiry');
-   window.dispatchEvent(new CustomEvent('vorlen:employer-enquiry-success',{detail:{reference:data.reference,source:'employers-form'}}));
+   if(!preview){trackSiteEvent('employer_enquiry');
+   window.dispatchEvent(new CustomEvent('vorlen:employer-enquiry-success',{detail:{reference:data.reference,source:'employers-form'}}));}
   }catch(e){setError(e instanceof Error?e.message:'Unable to send your enquiry. Please try again.')}
   finally{inFlight.current=false;setBusy(false)}
  }
@@ -38,9 +40,10 @@ export default function EmployerEnquiryForm(){
     <label className="ve-form-full">Tell us about the vacancy *<textarea name="message" required minLength={15} maxLength={5000} rows={3} placeholder="Location, salary and the experience you need"/></label>
    </div>
    <div className="ve-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-   {preview&&<p role="note" className="ve-form-hint">Preview only — no enquiries are sent from this test website.</p>}
+   {previewTest&&<p role="note" className="ve-form-hint">Live test mode — enquiries are saved in the CRM and marked TEST. Use test details only.</p>}
+   {previewBlocked&&<p role="note" className="ve-form-hint">Preview only — no enquiries are sent from this test website.</p>}
    {error&&<p className="ve-form-error" role="alert">{error}</p>}
-   <button className="ve-button ve-button-primary" type="submit" disabled={busy||preview}>{busy?'Sending enquiry…':'Send vacancy enquiry'} <ArrowRight className="ve-arrow" aria-hidden="true"/></button>
+   <button className="ve-button ve-button-primary" type="submit" disabled={busy||previewBlocked}>{busy?'Sending enquiry…':'Send vacancy enquiry'} <ArrowRight className="ve-arrow" aria-hidden="true"/></button>
    <p className="ve-form-note" id="ve-enquiry-note">We use your details to respond to your enquiry. See our <Link to="/privacy">privacy notice</Link>.</p>
   </form>}
  </div></section>
