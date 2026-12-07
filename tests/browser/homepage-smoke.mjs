@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {homeResourceLinks} from '../../src/lib/homeSeo.mjs';
+const base='http://127.0.0.1:4173';
+const fixture=[{id:'bfaa55f4-e1c0-4f5a-a603-6837a94f66cb',slug:'electrical-engineer-manchester',title:'Electrical Engineer',location:'Manchester',employment_type:'permanent',description:'Electrical engineering and design',salary_min:40000,salary_max:50000,pay_interval:'year',application_mode:'apply',commission_text:null,pay_text:null,minimum_remuneration_text:null},{id:'00fa55f4-e1c0-4f5a-a603-6837a94f66cc',slug:'sales-specialist-leeds',title:'Sales Specialist',location:'Leeds',employment_type:'permanent',description:'B2B sales',application_mode:'apply'}];
+await mkdir('homepage-qa',{recursive:true});
+const browser=await chromium.launch({headless:true});
+async function assertNoOverflow(page,label){
+ const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+ assert.ok(sizes.content<=sizes.viewport+2,label+' horizontal overflow '+JSON.stringify(sizes));
+}
+async function setup(width,height){
+ const context=await browser.newContext({viewport:{width,height},isMobile:width<=430,hasTouch:width<=430,deviceScaleFactor:1});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://vorlen-test.invalid/**',async route=>{
+  const url=new URL(route.request().url());
+  const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
+  if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+  return route.fulfill({status:200,headers,json:url.pathname.includes('/rest/v1/jobs')?fixture:[]});
+ });
+ await page.route('https://www.bestratedcompany.co.uk/badge/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="64"><rect width="200" height="64" fill="white"/></svg>'}));
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ await page.locator('.vh-hero h1').waitFor();
+ const reject=page.getByRole('button',{name:'Reject optional',exact:true});
+ if(await reject.count())await reject.click();
+ await page.getByRole('heading',{name:'Electrical Engineer',exact:true}).waitFor();
+ return {context,page,errors};
+}
+try{
+ for(const [width,height] of [[320,740],[390,844],[768,1024],[1024,768],[1440,900]]){
+  const {context,page,errors}=await setup(width,height);
+  try{
+   await assertNoOverflow(page,'home '+width);
+   const columns=await page.locator('.vh-sectors').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+   assert.equal(columns,width<=480?2:width<=850?3:6,'sector grid '+width);
+   if(width>1000)assert.equal(await page.locator('.vh-process-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),4);
+   assert.equal(await page.locator('footer .vh-resource-group a').count(),homeResourceLinks.length);
+   assert.equal(await page.locator('main .vh-recruitment-resources').count(),0);
+   assert.equal(await page.locator('h1').count(),1);
+   const faq=page.locator('.vh-home-faq details').first();
+   await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
+   if(width<=850){const toggle=page.getByRole('button',{name:'Open menu'});await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
+   await page.screenshot({path:'homepage-qa/home-'+width+'.png',fullPage:true,animations:'disabled'});
+   await page.getByLabel('Job title, keyword or skill').fill('Electrical');
+   await page.getByLabel('Town, city or location').fill('Manchester');
+   await page.getByRole('button',{name:'Search Jobs'}).click();
+   await page.waitForURL(/\/careers\?/);await page.locator('.ce-list .ce-job').first().waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Electrical');
+   assert.equal(new URL(page.url()).searchParams.get('location'),'Manchester');
+   await page.getByRole('heading',{name:'Electrical Engineer',exact:true}).waitFor();
+   assert.equal(await page.getByRole('heading',{name:'Sales Specialist',exact:true}).count(),0);
+   await assertNoOverflow(page,'careers '+width);
+   assert.equal(await page.locator('.vh-header-shell').count(),1);
+   assert.equal(await page.locator('.vh-footer-shell').count(),1);
+   assert.deepEqual(errors,[],'JavaScript errors '+width);
+   console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
+  }finally{await context.close()}
+ }
+}finally{await browser.close()}

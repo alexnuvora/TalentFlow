@@ -1,0 +1,46 @@
+name: Homepage preview quality
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/Landing.tsx'
+      - 'src/pages/CareersHome.tsx'
+      - 'src/pages/vorlen-home-reference.css'
+      - 'src/components/MarketingHeader.tsx'
+      - 'src/components/MarketingFooter.tsx'
+      - 'src/lib/homeSeo.*'
+      - 'tests/browser/homepage-smoke.mjs'
+      - '.github/workflows/homepage-preview-quality.yml'
+permissions:
+  contents: read
+concurrency:
+  group: homepage-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: https://vorlen-test.invalid
+      VITE_SUPABASE_ANON_KEY: local-browser-fixture-not-a-real-key
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Run isolated responsive and interaction tests
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/vorlen-vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173 >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173 >/dev/null
+          node tests/browser/homepage-smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-responsive-screenshots
+          path: homepage-qa/
+          if-no-files-found: ignore
