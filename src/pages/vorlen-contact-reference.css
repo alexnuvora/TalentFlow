@@ -1,5 +1,5 @@
 /* Contact uses the approved public design system; no legacy contact layout rules. */
-.vc-page .vc-hero{position:relative;overflow:hidden;background:var(--ve-green);color:#fff;padding:32px 0 34px;isolation:isolate}
+.vc-page .vc-hero{position:relative;overflow:hidden;background:var(--ve-green);color:#fff;padding:104px 0 34px;isolation:isolate}
 .vc-page .vc-hero:after{content:"";position:absolute;right:0;bottom:0;width:clamp(44px,11vw,160px);height:100%;background:var(--ve-lime);clip-path:polygon(100% 0,100% 100%,0 100%);z-index:-1}
 .vc-page .vc-hero .ve-eyebrow{color:var(--ve-lime)}
 .vc-page .vc-hero h1{font-size:clamp(32px,3.7vw,57px);font-weight:750;line-height:1.05;letter-spacing:-.045em;color:#fff;max-width:850px;margin:0 0 12px}
@@ -7,7 +7,7 @@
 .vc-page .vc-hero p:not(.ve-eyebrow){font-size:clamp(15px,1.35vw,19px);line-height:1.5;max-width:min(760px,86%);color:#fff}
 .vc-page .vc-main{padding:30px 0 40px;background:var(--ve-paper)}
 .vc-page .vc-grid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,5vw,76px);align-items:start}
-.vc-page .vc-info,.vc-page .vc-card{min-width:0}
+.vc-page .vc-info,.vc-page .vc-card{min-width:0}.vc-page .vc-info{grid-column:1;grid-row:1}.vc-page .vc-card{grid-column:2;grid-row:1}
 .vc-page .vc-info h2,.vc-page .vc-card h2{font-size:clamp(24px,2.65vw,37px);font-weight:750;line-height:1.12;letter-spacing:-.04em;color:var(--ve-green);margin:0 0 10px}
 .vc-page .vc-info>p:not(.ve-eyebrow),.vc-page .vc-info-row p,.vc-page .vc-success p{font-size:15px;line-height:1.55;color:#354339}
 .vc-page .vc-info-row{display:flex;gap:13px;align-items:start;border-top:1px solid var(--ve-line);padding:17px 0}
@@ -40,6 +40,6 @@
 .vc-page .vc-form button:disabled{opacity:.65;cursor:not-allowed}
 .vc-page .vc-success>svg{width:32px;height:32px;color:var(--ve-green);margin-bottom:12px}
 .vc-page .vc-success .ve-text-link{margin-top:14px}
-@media(max-width:850px){.vc-page .vc-grid{grid-template-columns:minmax(0,1fr);gap:22px}.vc-page .vc-card{grid-row:1}.vc-page .vc-main{padding:22px 0 28px}.vc-page .vc-info{padding:4px 0}.vc-page .vc-hero{padding:25px 0 27px}}
+@media(max-width:850px){.vc-page .vc-grid{grid-template-columns:minmax(0,1fr);gap:22px}.vc-page .vc-card{grid-column:1;grid-row:1}.vc-page .vc-info{grid-column:1;grid-row:2}.vc-page .vc-main{padding:22px 0 28px}.vc-page .vc-info{padding:4px 0}.vc-page .vc-hero{padding:94px 0 27px}}
 @media(max-width:560px){.vc-page .vc-hero h1{max-width:92%;font-size:34px}.vc-page .vc-hero p:not(.ve-eyebrow){max-width:91%;font-size:15px}.vc-page .vc-reasons{grid-template-columns:1fr}.vc-page .vc-reason{grid-template-columns:auto auto minmax(0,1fr);align-items:center;min-height:48px;padding:10px;gap:10px}.vc-page .vc-reason svg{grid-column:2;grid-row:1}.vc-page .vc-reason span{grid-column:3}.vc-page .vc-fields{grid-template-columns:1fr;gap:10px}.vc-page .vc-form button{width:100%}.vc-page .vc-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.vc-page .ve-button{transition:none}}

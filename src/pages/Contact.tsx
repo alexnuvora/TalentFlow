@@ -38,11 +38,6 @@ export default function Contact(){
         <p>Hiring for a permanent role, asking about an application or exploring the Vorlen partner network? Tell us what you need and we'll route your enquiry to the right person.</p>
       </div></section>
       <section className="vc-main" data-nav-theme="light" aria-label="Contact details and enquiry form"><div className="ve-wrap vc-grid">
-        <aside className="vc-info"><p className="ve-eyebrow">Get in touch</p><h2>Speak to Vorlen.</h2><p>Choose the enquiry type that best matches what you need. A short outline is enough to start.</p>
-          <div className="vc-info-row"><Mail aria-hidden="true"/><div><h3>Prefer email?</h3><a className="ve-text-link" href="mailto:contact@vorlen.co.uk">contact@vorlen.co.uk</a></div></div>
-          <div className="vc-info-row"><MapPin aria-hidden="true"/><div><h3>Manchester based. UK-wide.</h3><p>Permanent recruitment for employers across the UK.</p></div></div>
-          <div className="vc-related"><Link className="ve-text-link" to="/employers">Recruitment for employers <ArrowRight className="ve-arrow" aria-hidden="true"/></Link><Link className="ve-text-link" to="/careers">Browse current vacancies <ArrowRight className="ve-arrow" aria-hidden="true"/></Link><Link className="ve-text-link" to="/partners">Recruitment partnerships <ArrowRight className="ve-arrow" aria-hidden="true"/></Link></div>
-        </aside>
         <div className="vc-card">
           {sent?<div className="vc-success" role="status" aria-live="polite"><CheckCircle2 aria-hidden="true"/><h2>Thanks for getting in touch.</h2><p>We have received your message. Keep reference {reference.slice(0,8)} for follow-up. For urgent matters email <a href="mailto:contact@vorlen.co.uk">contact@vorlen.co.uk</a>.</p><Link className="ve-text-link" to="/">Back to Vorlen <ArrowRight className="ve-arrow" aria-hidden="true"/></Link></div>:<form className="vc-form" onSubmit={submit}>
             <h2>Send us an enquiry.</h2><p className="vc-hint" id="contact-required-hint">Fields marked * are required. Please give us at least 15 characters so we can understand your enquiry.</p>
@@ -53,6 +48,11 @@ export default function Contact(){
             <p className="vc-note">By contacting Vorlen you are providing information so we can respond to your enquiry. See our <Link to="/privacy">privacy notice</Link>.</p>
           </form>}
         </div>
+        <aside className="vc-info"><p className="ve-eyebrow">Get in touch</p><h2>Speak to Vorlen.</h2><p>Choose the enquiry type that best matches what you need. A short outline is enough to start.</p>
+          <div className="vc-info-row"><Mail aria-hidden="true"/><div><h3>Prefer email?</h3><a className="ve-text-link" href="mailto:contact@vorlen.co.uk">contact@vorlen.co.uk</a></div></div>
+          <div className="vc-info-row"><MapPin aria-hidden="true"/><div><h3>Manchester based. UK-wide.</h3><p>Permanent recruitment for employers across the UK.</p></div></div>
+          <div className="vc-related"><Link className="ve-text-link" to="/employers">Recruitment for employers <ArrowRight className="ve-arrow" aria-hidden="true"/></Link><Link className="ve-text-link" to="/careers">Browse current vacancies <ArrowRight className="ve-arrow" aria-hidden="true"/></Link><Link className="ve-text-link" to="/partners">Recruitment partnerships <ArrowRight className="ve-arrow" aria-hidden="true"/></Link></div>
+        </aside>
       </div></section>
     </main><MarketingFooter/>
   </div>

@@ -158,6 +158,7 @@ try{
    await page.goto(base+'/contact?reason=candidate',{waitUntil:'domcontentloaded'});
    await page.locator('.vc-hero h1').waitFor();
    await assertNoOverflow(page,'contact '+width);
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.vh-footer-shell').count(),1);
    const contactForm=page.locator('.vc-form');
