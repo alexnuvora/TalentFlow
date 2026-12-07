@@ -33,7 +33,9 @@ export const crawlLinks=[
 export const guideSlug='/guides/choosing-a-recruitment-agency';
 
 import {employerFaqs} from '../src/lib/employerSeo.mjs';
+import {permanentFaqs} from '../src/lib/permanentRecruitmentSeo.mjs';
 export const crawlFaqs={
+  '/services/permanent-recruitment':permanentFaqs.map(([q,a])=>({q,a})),
   '/employers':employerFaqs.map(([q,a])=>({q,a})),
   '/guides/employer-recruitment-questions':[
     {q:'How much does a recruitment agency charge in the UK?',a:'Fees depend on the vacancy and the commercial model. Ask for the fee, VAT treatment, payment trigger and any replacement or rebate terms in writing before the search begins.'},

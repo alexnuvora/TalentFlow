@@ -114,6 +114,27 @@ try{
     await page.locator('.ve-enquiry-confirm').waitFor();
     assert.equal(requests,2);assert.equal(payload.reason,'employer');assert.equal(payload.role_title,'Design Engineer');assert.equal(payload.source_page,'/employers');assert.equal(payload.website,'');
    }
+   await page.goto(base+'/services/permanent-recruitment',{waitUntil:'domcontentloaded'});
+   await page.locator('.vr-hero h1').waitFor();
+   await assertNoOverflow(page,'permanent recruitment '+width);
+   assert.equal(await page.locator('h1').count(),1);
+   assert.match(await page.locator('h1').textContent(),/Permanent recruitment for UK employers/);
+   assert.equal(await page.locator('.vr-process .ve-step').count(),4);
+   assert.equal(await page.locator('.vr-benefit').count(),4);
+   assert.equal(await page.locator('.vr-resources .ve-resource').count(),2);
+   assert.equal(await page.locator('.vr-faq details').count(),5);
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
+   await page.locator('.vr-hero a[href="#recruitment-process"]').click();
+   assert.equal(new URL(page.url()).hash,'#recruitment-process');
+   await page.locator('.vr-faq details').first().locator('summary').click();
+   assert.equal(await page.locator('.vr-faq details').first().getAttribute('open'),'');
+   await page.locator('.vr-guidance summary').click();
+   assert.equal(await page.locator('.vr-guidance a[href="/services/candidate-sourcing"]').count(),1);
+   await assertNoOverflow(page,'permanent expanded '+width);
+   await page.locator('.vr-guidance summary').click();
+   await page.locator('.vr-faq details').first().locator('summary').click();
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await page.screenshot({path:'homepage-qa/permanent-recruitment-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'JavaScript errors '+width);
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}

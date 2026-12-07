@@ -1,0 +1,42 @@
+/* Permanent recruitment: light editorial hero from approved reference; shared employer components below. */
+.vorlen-home.vr-page .ve-wrap{width:calc(100% - 96px);max-width:1440px}
+.vr-page .vr-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ve-paper);min-height:clamp(330px,29vw,470px);display:flex;align-items:center}
+.vr-page .vr-hero-inner{padding:28px 0 32px}
+.vr-page .vr-hero-copy{width:47%;max-width:680px;position:relative;z-index:2;min-width:0}
+.vr-page .vr-hero .ve-eyebrow{color:#39433b;letter-spacing:.12em;margin-bottom:9px}
+.vr-page .vr-hero .ve-eyebrow:after{display:none}
+.vr-page .vr-hero h1{font-size:clamp(32px,3.65vw,56px);font-weight:750;letter-spacing:-.045em;line-height:1.04;color:#102b25;margin:0 0 12px}
+.vr-page .vr-hero h1 em{display:block;font:italic 400 1.01em/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.045em;color:#164d38}
+.vr-page .vr-hero-copy>p:not(.ve-eyebrow){font-size:clamp(15px,1.35vw,19px);line-height:1.45;color:#354339;max-width:570px;margin-bottom:17px}
+.vr-page .vr-hero-photo{position:absolute;inset:0 0 0 42%;z-index:-1;clip-path:polygon(13% 0,100% 0,100% 100%,0 100%);background:#e2e5dc}
+.vr-page .vr-hero-photo img{width:100%;height:100%;object-fit:cover;object-position:55% 45%;display:block}
+.vr-page .vr-hero-photo:after{content:"";position:absolute;right:0;bottom:0;width:12%;height:86%;background:var(--ve-lime);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.vr-page .vr-actions{display:flex;flex-wrap:wrap;gap:12px}
+.vr-page .vr-actions .ve-button,.vr-page .vr-cta .ve-button{border-radius:999px;min-height:44px;padding:10px 20px}
+.vr-page .vr-primary{background:var(--ve-green);color:#fff}
+.vr-page .vr-primary:hover{background:#14533a}
+.vr-page .vr-secondary{border-color:#718378;color:var(--ve-green);background:transparent}
+.vr-page .vr-secondary:hover{background:#e9ede2}
+.vr-page .ve-section{padding:22px 0}
+.vr-page .ve-section-head h2{font-size:clamp(25px,2.65vw,39px)}
+.vr-page .vr-benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.vr-page .vr-benefit{display:grid;grid-template-columns:54px minmax(0,1fr);gap:15px;align-items:start;border:1px solid var(--ve-line);border-radius:7px;padding:15px 16px;min-width:0}
+.vr-page .vr-benefit .ve-resource-icon{width:54px;height:54px}
+.vr-page .vr-benefit .ve-resource-icon svg{width:31px;height:31px}
+.vr-page .vr-benefit h3{font-size:clamp(16px,1.5vw,22px);font-weight:750;letter-spacing:-.025em;line-height:1.2;margin:0 0 5px;color:#111613;overflow-wrap:anywhere}
+.vr-page .vr-benefit p{font-size:14px;line-height:1.45;color:#26302a}
+.vr-page .vr-benefit .ve-text-link{margin-top:8px;font-size:13px}
+.vr-page .vr-faq-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.vr-page .vr-faq summary{padding:9px 0;min-height:44px}
+.vr-page .vr-faq details[open]>summary svg,.vr-page .vr-guidance[open]>summary svg{transform:rotate(45deg)}
+.vr-page .vr-final{padding:4px 0 20px}
+.vr-page .vr-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--ve-green);color:#fff;border-radius:8px;padding:22px 30px;position:relative;isolation:isolate;overflow:hidden}
+.vr-page .vr-cta:before{content:"";position:absolute;inset:0 0 0 52%;background:linear-gradient(90deg,#073b2a66,#073b2acc),url('/images/home-reference/cta.webp') center/cover;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);z-index:-1}
+.vr-page .vr-cta h2{font-size:clamp(25px,2.7vw,40px);line-height:1.1;letter-spacing:-.035em;font-weight:750;color:#fff;margin-bottom:6px}
+.vr-page .vr-cta p{color:#fff;font-size:15px;line-height:1.45}
+.vr-page .vr-cta .ve-button{flex:none;color:#10200c;background:var(--ve-lime)}
+.vr-page .vr-cta .ve-button:hover{background:#d4f86d}
+@media(max-width:1100px){.vorlen-home.vr-page .ve-wrap{width:calc(100% - 64px)}}
+@media(max-width:850px){.vorlen-home.vr-page .ve-wrap{width:calc(100% - 40px)}.vr-page .vr-hero-copy{width:56%}.vr-page .vr-hero-photo{left:49%}.vr-page .vr-hero h1{font-size:clamp(30px,4.5vw,42px)}.vr-page .vr-faq-grid{grid-template-columns:1fr;gap:0}.vr-page .vr-benefit{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.vr-page .vr-benefit .ve-resource-icon{width:44px;height:44px}.vr-page .vr-benefit .ve-resource-icon svg{width:26px;height:26px}}
+@media(max-width:600px){.vorlen-home.vr-page .ve-wrap{width:calc(100% - 32px)}.vr-page .vr-hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}.vr-page .vr-hero-inner{padding:23px 0 20px}.vr-page .vr-hero-copy{width:100%}.vr-page .vr-hero h1{font-size:clamp(32px,8vw,40px);max-width:490px}.vr-page .vr-hero-photo{position:relative;inset:auto;clip-path:none;height:clamp(170px,52vw,275px);width:100%;z-index:0}.vr-page .vr-hero-photo img{object-position:center 44%}.vr-page .vr-hero-photo:after{width:10%;height:60%}.vr-page .vr-actions{gap:8px}.vr-page .vr-actions .ve-button{padding:10px 14px;gap:8px;justify-content:center}.vr-page .vr-benefit-grid{grid-template-columns:1fr;gap:9px}.vr-page .ve-section{padding:22px 0}.vr-page .vr-cta{display:flex;flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.vr-page .vr-cta:before{left:28%;opacity:.55}.vr-page .vr-cta .ve-button{max-width:100%}.vr-page .vr-final{padding-bottom:16px}}
+@media(max-width:360px){.vr-page .vr-actions .ve-button{width:100%}}
