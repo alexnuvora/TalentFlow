@@ -24,10 +24,24 @@ try{
   const heroSrc=await hero.evaluate(img=>img.currentSrc);
   assert.equal(heroSrc.startsWith('data:image/webp;base64,'),width<=850,'mobile selects embedded photo; desktop selects external responsive photo');
   assert.equal(await staticPage.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/home-optimized/hero-')||r.name.endsWith('/images/vorlen-hero-colleague.webp'))),width>850,'no duplicate mobile image request');
+  async function assertPreferredSource(target){
+   const button=target.getByRole('link',{name:'Add Vorlen to preferred sources',exact:true});
+   assert.equal(await button.getAttribute('href'),'https://www.google.com/preferences/source?q=www.vorlen.co.uk');
+   const style=await button.evaluate(el=>{const c=getComputedStyle(el);return {display:c.display,radius:parseFloat(c.borderTopLeftRadius),padding:parseFloat(c.paddingLeft),gap:parseFloat(c.columnGap),border:parseFloat(c.borderTopWidth),weight:Number(c.fontWeight),align:c.alignItems,background:c.backgroundColor,height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}});
+   // Flex items are blockified by the parent flex container: inline-flex computes to flex.
+   assert.ok(['flex','inline-flex'].includes(style.display),'preferred source flex layout: '+style.display);
+   assert.ok(style.radius>=20&&style.padding>=9&&style.gap>=8&&style.border>=1&&style.weight>=600,'preferred source pill styles: '+JSON.stringify(style));
+   assert.equal(style.align,'center','icon and label vertically aligned');
+   assert.equal(style.background,'rgb(255, 255, 255)','white preferred source button');
+   assert.ok(style.height>=44&&style.width<=width,'preferred source fits viewport with accessible target');
+  }
+  await assertPreferredSource(staticPage);
   await staticPage.close();
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
   assert.equal(await page.locator('img.vh-hero-photo').evaluate(img=>img.currentSrc.startsWith('data:image/webp;base64,')),width<=850,'hydration retains selected hero');
+  await assertPreferredSource(page);
+  console.log('PASS preferred sources button styles before and after hydration '+width);
   await page.getByRole('button',{name:'Reject optional',exact:true}).click();
   await page.getByLabel('Job title, keyword or skill').fill('Engineer');
   await page.getByRole('button',{name:'Search Jobs'}).click();
