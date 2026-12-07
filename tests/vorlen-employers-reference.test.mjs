@@ -14,3 +14,5 @@ test('employer reference layout retains crawl content, original FAQs, links and 
  assert.match(read('src/pages/SeoLanding.tsx'),/pathname==='\/employers'\?employerSchema\(\)/);
  assert.match(read('scripts/seo-build.mjs'),/jsonLd:employerSchema\(base\)/);
 });
+
+test('employer conversion form uses the existing public enquiry workflow and keeps preview submissions disabled',()=>{const form=read('src/components/EmployerEnquiryForm.tsx');const page=read('src/pages/EmployersReference.tsx');assert.ok(page.includes('Permanent recruitment for UK employers'));assert.ok(page.includes('<EmployerEnquiryForm/>'));for(const symbol of ["'public-enquiry'","reason:'employer'","getPublicAttribution(","trackSiteEvent('employer_enquiry')","vorlen:employer-enquiry-success","data.reference","disabled={busy||preview}","/privacy"])assert.ok(form.includes(symbol),symbol);assert.match(read('src/pages/vorlen-employers-reference.css'),/vorlen-page-05\.webp/);});

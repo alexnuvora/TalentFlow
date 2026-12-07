@@ -6,6 +6,7 @@ on:
       - 'src/pages/Landing.tsx'
       - 'src/pages/SeoLanding.tsx'
       - 'src/pages/EmployersReference.tsx'
+      - 'src/components/EmployerEnquiryForm.tsx'
       - 'src/pages/vorlen-employers-reference.css'
       - 'src/lib/employerSeo.*'
       - 'scripts/seo-build.mjs'

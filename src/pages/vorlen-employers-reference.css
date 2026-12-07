@@ -3,7 +3,7 @@
 .ve-page .ve-wrap{width:calc(100% - 80px);max-width:1440px;margin-inline:auto;min-width:0}
 .ve-page main section{scroll-margin-top:96px}
 .ve-page .ve-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ve-green);color:#fff;min-height:clamp(350px,33vw,510px);display:flex;align-items:center;padding:104px 0 32px}
-.ve-page .ve-hero-image{position:absolute;inset:0 0 0 31%;z-index:-3;background:url('/images/vorlen-hero-colleague.webp') 54% 42%/cover no-repeat}
+.ve-page .ve-hero-image{position:absolute;inset:0 0 0 31%;z-index:-3;background:url('/images/vorlen-page-05.webp') 54% 42%/cover no-repeat}
 .ve-page .ve-hero:before{content:"";position:absolute;inset:0;z-index:-2;background:#073b2a;clip-path:polygon(0 0,48% 0,38% 100%,0 100%)}
 .ve-page .ve-hero:after{content:"";position:absolute;right:0;bottom:0;width:9%;height:47%;background:var(--ve-lime);clip-path:polygon(100% 0,100% 100%,0 100%);z-index:-1}
 .ve-page .ve-hero-copy{width:47%;max-width:620px}
@@ -47,3 +47,31 @@
 @media(max-width:560px){.ve-page .ve-wrap{width:calc(100% - 32px)}.ve-page .ve-hero-copy{width:100%}.ve-page .ve-hero-image{inset:0 0 0 32%;opacity:.62}.ve-page .ve-hero:before{background:linear-gradient(90deg,#073b2a 4%,rgba(7,59,42,.95) 42%,rgba(7,59,42,.4) 100%)}.ve-page .ve-hero:after{width:9%;height:30%}.ve-page .ve-hero h1{max-width:370px;font-size:35px}.ve-page .ve-actions{display:grid;grid-template-columns:1fr;max-width:330px}.ve-page .ve-button{min-height:44px;justify-content:space-between;font-size:14px}.ve-page .ve-trust-item h2{font-size:14px}.ve-page .ve-trust-item p{font-size:12px}.ve-page .ve-trust-item>svg{width:25px;height:25px}.ve-page .ve-section-head{align-items:flex-start;flex-direction:column;gap:7px;margin-bottom:13px}.ve-page .ve-section-head h2,.ve-page .ve-difference h2{font-size:28px}.ve-page .ve-process-grid{gap:9px}.ve-page .ve-step{padding:12px}.ve-page .ve-step h3{font-size:16px}.ve-page .ve-step p{font-size:13px;line-height:1.45}.ve-page .ve-step-top svg{width:25px;height:25px}.ve-page .ve-difference{grid-template-columns:1fr}.ve-page .ve-difference-photo{grid-row:auto;height:188px;min-height:0;clip-path:none}.ve-page .ve-difference-copy{padding:20px 16px 12px}.ve-page .ve-difference ul{padding:0 16px 22px}.ve-page .ve-difference li{font-size:14px}.ve-page .ve-resource-grid{grid-template-columns:1fr}.ve-page .ve-resource{grid-template-columns:48px minmax(0,1fr) 36px;gap:12px;min-height:96px}.ve-page .ve-resource-icon{width:48px;height:48px}.ve-page .ve-resource h3{font-size:16px}.ve-page .ve-faq-list summary{min-height:48px;padding:10px 0}.ve-page .ve-cta h2,.ve-page .ve-cta p{max-width:100%}.ve-page .ve-cta .ve-button{width:max-content;max-width:100%}}
 @media(max-width:350px){.ve-page .ve-process-grid{grid-template-columns:1fr}.ve-page .ve-trust-item{gap:5px}.ve-page .ve-hero h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.ve-page .ve-button,.ve-page .ve-resource{transition:none}}
+
+/* Compact employer enquiry: native inputs and the same public service workflow. */
+.ve-page .ve-hero-image{background-position:63% 44%}
+.ve-page .ve-hero-copy{width:44%}
+.ve-page .ve-hero:before{clip-path:polygon(0 0,51% 0,45% 100%,0 100%)}
+.ve-page .ve-enquiry{background:#eeefe6;padding:32px 0;border-top:1px solid var(--ve-line)}
+.ve-page .ve-enquiry-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:start}
+.ve-page .ve-enquiry-intro h2{font-size:clamp(26px,3vw,41px);font-weight:750;letter-spacing:-.045em;line-height:1.1;color:var(--ve-green);margin:6px 0 12px}
+.ve-page .ve-enquiry-intro>p:not(.ve-eyebrow){font-size:15px;line-height:1.55;max-width:440px;color:#354339}
+.ve-page .ve-enquiry-direct{margin:16px 0 8px}
+.ve-page .ve-enquiry-direct a,.ve-page .ve-form-note a{color:#124936;text-decoration:underline;text-underline-offset:3px}
+.ve-page .ve-enquiry-form,.ve-page .ve-enquiry-confirm{border:1px solid #d8ded2;background:var(--ve-paper);padding:20px;border-radius:6px;min-width:0}
+.ve-page .ve-form-hint,.ve-page .ve-form-note{font-size:12px;line-height:1.45;color:#405047}
+.ve-page .ve-form-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.ve-page .ve-form-fields label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;line-height:1.4;color:var(--ve-green);min-width:0}
+.ve-page .ve-form-fields input,.ve-page .ve-form-fields textarea{width:100%;min-width:0;min-height:44px;padding:10px 12px;font:inherit;font-weight:400;font-size:16px;line-height:1.4;color:#17241a;background:#fff;border:1px solid #bfc9bd;border-radius:4px}
+.ve-page .ve-form-fields textarea{resize:vertical}
+.ve-page .ve-form-fields input:focus,.ve-page .ve-form-fields textarea:focus{outline:2px solid #579526;outline-offset:1px}
+.ve-page .ve-form-full{grid-column:1/-1}
+.ve-page .ve-form-note{margin-top:10px}
+.ve-page .ve-form-error{color:#9e2525;font-size:14px;margin:8px 0}
+.ve-page .ve-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.ve-page .ve-enquiry-form button:disabled{opacity:.65;cursor:not-allowed}
+.ve-page .ve-enquiry-confirm svg{width:28px;height:28px;color:var(--ve-green);margin-bottom:8px}
+.ve-page .ve-enquiry-confirm h3{font-size:21px;margin-bottom:8px}
+.ve-page .ve-enquiry-confirm p{font-size:15px;line-height:1.5}
+@media(max-width:850px){.ve-page .ve-hero-copy{width:65%}.ve-page .ve-hero:before{clip-path:none}.ve-page .ve-enquiry-grid{grid-template-columns:1fr;gap:18px}.ve-page .ve-enquiry{padding:24px 0}}
+@media(max-width:560px){.ve-page .ve-hero-copy{width:100%}.ve-page .ve-hero-image{background-position:70% center}.ve-page .ve-enquiry-form{padding:14px}.ve-page .ve-form-fields{grid-template-columns:1fr;gap:10px}.ve-page .ve-enquiry-form button{width:100%}.ve-page .ve-enquiry-intro h2{font-size:28px}}

@@ -85,6 +85,32 @@ try{
    assert.equal(await page.locator('.ve-faq-list details').first().getAttribute('open'),'');
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    await page.screenshot({path:'homepage-qa/employers-'+width+'.png',fullPage:true,animations:'disabled'});
+   assert.equal(await page.locator('.ve-hero .ve-eyebrow').textContent(),'Permanent recruitment for UK employers');
+   assert.match(await page.locator('.ve-hero-image').evaluate(el=>getComputedStyle(el).backgroundImage),/vorlen-page-05\.webp/);
+   assert.equal(await page.locator('.vh-header-shell .vh-btn').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('.ve-hero .ve-button-primary').evaluate(el=>getComputedStyle(el).backgroundColor));
+   assert.equal(await page.locator('.ve-enquiry-form').count(),1);
+   if(width===390){
+    let payload,requests=0;
+    await page.route('https://vorlen-test.invalid/functions/v1/public-enquiry',async route=>{
+     const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
+     if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+     payload=route.request().postDataJSON();requests++;
+     return route.fulfill({status:200,headers,json:requests===1?{ok:false,error:'Test failure'}:{ok:true,reference:'test-reference-123'}});
+    });
+    await page.locator('.ve-hero a[href="#vacancy-enquiry"]').click();
+    const form=page.locator('.ve-enquiry-form');
+    await form.getByLabel('Your name *',{exact:true}).fill('Test Employer');
+    await form.getByLabel('Work email *',{exact:true}).fill('employer@example.test');
+    await form.getByLabel('Company (optional)',{exact:true}).fill('Example Ltd');
+    await form.getByLabel('Vacancy / job title (optional)',{exact:true}).fill('Design Engineer');
+    await form.getByLabel('Tell us about the vacancy *',{exact:true}).fill('Permanent electrical design engineer in Manchester.');
+    await form.getByRole('button',{name:'Send vacancy enquiry'}).click();
+    await form.getByRole('alert').waitFor();
+    assert.equal(await form.locator('input[name="name"]').inputValue(),'Test Employer');
+    await form.getByRole('button',{name:'Send vacancy enquiry'}).click();
+    await page.locator('.ve-enquiry-confirm').waitFor();
+    assert.equal(requests,2);assert.equal(payload.reason,'employer');assert.equal(payload.role_title,'Design Engineer');assert.equal(payload.source_page,'/employers');assert.equal(payload.website,'');
+   }
    assert.deepEqual(errors,[],'JavaScript errors '+width);
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}

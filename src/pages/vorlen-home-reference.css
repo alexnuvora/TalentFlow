@@ -346,3 +346,7 @@
 .vorlen-home .vh-menu-toggle[aria-expanded="true"] .vh-menu-line-middle{transform:scaleX(0);opacity:0}
 .vorlen-home .vh-menu-toggle[aria-expanded="true"] .vh-menu-line-bottom{transform:translateY(-6px) rotate(-45deg)}
 @media(prefers-reduced-motion:reduce){.vorlen-home .vh-menu-icon path{transition:none}}
+
+/* One primary lime colour across navigation and public calls to action. */
+.vorlen-home.vh-header-shell .vh-header .vh-btn{background:var(--lime);border-color:var(--lime)}
+.vorlen-home.vh-header-shell .vh-header .vh-btn:hover{background:#d4f86d;border-color:#d4f86d}
