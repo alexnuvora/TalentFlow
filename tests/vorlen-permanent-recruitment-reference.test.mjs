@@ -21,3 +21,5 @@ test('permanent recruitment keeps original crawl guidance and synchronizes FAQ a
  assert.match(read('src/pages/SeoLanding.tsx'),/pathname==='\/services\/permanent-recruitment'\?permanentSchema\(\)/);
  assert.match(read('scripts/seo-build.mjs'),/jsonLd:permanentSchema\(base\)/);
 });
+
+test('permanent recruitment reuses approved brand components and distinct illustrative imagery',()=>{const page=read('src/pages/PermanentRecruitmentReference.tsx');for(const marker of ['className="ve-hero vr-hero" data-nav-theme="dark"','<span>from brief to placement.</span>','className="ve-button ve-button-primary"','className="ve-button ve-button-outline"','[Layers,Laptop,PoundSterling,CalendarDays]','/images/vorlen-page-07.webp','className="ve-cta vr-final" data-nav-theme="dark"'])assert.ok(page.includes(marker),marker);assert.ok(read('src/components/MarketingHeader.tsx').includes("location.pathname==='/services/permanent-recruitment'"));assert.ok(!page.includes('<em>'));});

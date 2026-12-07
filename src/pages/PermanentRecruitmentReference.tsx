@@ -1,5 +1,5 @@
 import {Link} from 'react-router-dom';
-import {ArrowRight,BriefcaseBusiness,Calculator,CalendarDays,Database,FileText,Laptop,Layers,Plus,Search,ShieldCheck,Users} from 'lucide-react';
+import {ArrowRight,BriefcaseBusiness,Calculator,CalendarDays,PoundSterling,FileText,Laptop,Layers,Plus,Search,ShieldCheck,Users} from 'lucide-react';
 import MarketingHeader from '../components/MarketingHeader';
 import MarketingFooter from '../components/MarketingFooter';
 import {permanentFaqs,permanentGuidance} from '../lib/permanentRecruitmentSeo.mjs';
@@ -8,7 +8,7 @@ import './vorlen-permanent-reference.css';
 
 type PermanentContent={intro:string;audience:string;points:[string,string][];sections:{title:string;copy:string}[];ctaTo:string;ctaLabel:string;ctaTitle:string;ctaCopy:string};
 const processIcons=[BriefcaseBusiness,Search,Users,ShieldCheck];
-const benefitIcons=[Layers,Laptop,Database,CalendarDays];
+const benefitIcons=[Layers,Laptop,PoundSterling,CalendarDays];
 const arrow=<ArrowRight className="ve-arrow" aria-hidden="true"/>;
 const resources=[
  {Icon:Calculator,title:'Calculate your recruitment fee',copy:'Estimate a permanent placement fee and compare percentages before instructing an agency.',to:'/tools/recruitment-fee-calculator'},
@@ -19,14 +19,14 @@ export default function PermanentRecruitmentReference({page,related}:{page:Perma
  return <div className="vorlen-home ve-page vr-page">
   <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
   <main id="main">
-   <section className="vr-hero" data-nav-theme="light" aria-labelledby="vr-title">
-    <div className="ve-wrap vr-hero-inner"><div className="vr-hero-copy">
+   <section className="ve-hero vr-hero" data-nav-theme="dark" aria-labelledby="vr-title">
+    <div className="ve-wrap vr-hero-inner"><div className="ve-hero-copy vr-hero-copy">
      <p className="ve-eyebrow">Permanent recruitment</p>
-     <h1 id="vr-title">Permanent recruitment for UK employers, <em>from brief to placement.</em></h1>
+     <h1 id="vr-title">Permanent recruitment for UK employers, <span>from brief to placement.</span></h1>
      <p>{page.intro}</p>
-     <div className="vr-actions"><Link className="ve-button vr-primary" to={page.ctaTo}>Talk to Vorlen {arrow}</Link><a className="ve-button vr-secondary" href="#recruitment-process">How it works {arrow}</a></div>
+     <div className="ve-actions vr-actions"><Link className="ve-button ve-button-primary" to={page.ctaTo}>Talk to Vorlen {arrow}</Link><a className="ve-button ve-button-outline" href="#recruitment-process">How it works {arrow}</a></div>
     </div></div>
-    <div className="vr-hero-photo"><img src="/images/vorlen-page-03.webp" alt="Illustrative recruitment discussion between professionals in an office" width={1672} height={941} loading="eager" decoding="async" fetchPriority="high"/></div>
+    <div className="ve-hero-image vr-hero-photo"><img src="/images/vorlen-page-07.webp" alt="Illustrative recruitment discussion between professionals in an office" width={1450} height={840} loading="eager" decoding="async" fetchPriority="high"/></div>
    </section>
    <section id="recruitment-process" className="ve-section vr-process" data-nav-theme="light" aria-labelledby="vr-process-title"><div className="ve-wrap">
     <div className="ve-section-head"><div><p className="ve-eyebrow">Our permanent recruitment process</p><h2 id="vr-process-title">From vacancy to placement.</h2></div><Link className="ve-text-link" to="/our-approach">See the process in detail {arrow}</Link></div>
@@ -45,7 +45,7 @@ export default function PermanentRecruitmentReference({page,related}:{page:Perma
     <div className="ve-section-head"><div><p className="ve-eyebrow">Common questions</p><h2 id="vr-faq-title">Questions we often hear.</h2></div></div>
     <div className="ve-faq-list">{permanentFaqs.map(([q,a])=><details key={q}><summary>{q}<Plus aria-hidden="true"/></summary><p>{a}</p></details>)}</div>
    </div></section>
-   <section className="vr-final" data-nav-theme="light" aria-labelledby="vr-cta-title"><div className="ve-wrap vr-cta" data-nav-theme="dark"><div><h2 id="vr-cta-title">{page.ctaTitle}</h2><p>{page.ctaCopy}</p></div><Link className="ve-button ve-button-primary" to={page.ctaTo}>{page.ctaLabel} {arrow}</Link></div></section>
+   <section className="ve-cta vr-final" data-nav-theme="dark" aria-labelledby="vr-cta-title"><div className="ve-wrap vr-cta"><div><h2 id="vr-cta-title">{page.ctaTitle==='Have a permanent vacancy?'?<>Have a <span>permanent vacancy?</span></>:page.ctaTitle}</h2><p>{page.ctaCopy}</p></div><Link className="ve-button ve-button-primary" to={page.ctaTo}>{page.ctaLabel} {arrow}</Link></div></section>
   </main><MarketingFooter/>
  </div>
 }
