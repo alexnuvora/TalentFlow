@@ -1,13 +1,20 @@
+import './vorlen-employers-reference.css';
+import './vorlen-public-refresh.css';
 import RecruitmentFeeCalculator from '../components/RecruitmentFeeCalculator';
 import {CookieSettingsLink} from '../components/WebsitePrivacy';
 import MarketingHeader from '../components/MarketingHeader';
+import MarketingFooter from '../components/MarketingFooter';
 import {useEffect,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
-import {ArrowRight,BriefcaseBusiness,CheckCircle2,MapPin,Network,Search,ShieldCheck,Users} from 'lucide-react';
+import {ArrowRight,BriefcaseBusiness,CheckCircle2,MapPin,Network,Search,ShieldCheck,Users,ChevronDown} from 'lucide-react';
 import VorlenBrand from '../components/VorlenBrand';
 import DirectoryVerificationBadge from '../components/DirectoryVerificationBadge';
 import GooglePreferredSource from '../components/GooglePreferredSource';
 import {setSeo} from '../lib/seo';
+import EmployersReference from './EmployersReference';
+import PermanentRecruitmentReference from './PermanentRecruitmentReference';
+import {permanentFaqs,permanentSchema,permanentTitle} from '../lib/permanentRecruitmentSeo.mjs';
+import {employerSchema} from '../lib/employerSeo.mjs';
 
 type PageConfig={
   eyebrow:string; title:string; accent:string; intro:string; audience:string;
@@ -49,7 +56,7 @@ const pages:Record<string,PageConfig>={
     audience:'For employers who need the right person, not a pile of CVs.',
     points:[['Brief','The role, the salary, the working pattern, the must-haves — agreed in writing before the search starts, fee included.'],['Search','Direct sourcing plus relevant applications. We go looking, including at people who aren\'t actively applying.'],['Assess','A recruiter reads the evidence against your brief before anyone is introduced.'],['Progress','Introductions, client feedback, interviews and offers, kept in one place.']],
     sections:[{title:'The vacancy stays central',copy:'Every activity traces back to the role being hired: the brief, the review, the feedback. Nothing drifts into a separate inbox thread nobody can find later.'},{title:'Technology supports the work',copy:'The platform organises the process and preserves evidence. A recruiter makes the judgement calls — who to introduce, what to probe, when to push back.'}],
-    faq:[['What is permanent recruitment?','Work-finding focused on hiring candidates into ongoing employee roles — not supplying temporary workers.'],['What stages does Vorlen cover?','Brief, sourcing, assessment, introductions, interview coordination and placement support.'],['Does Vorlen work across the UK?','Yes, from our Manchester base.']],
+    faq:permanentFaqs,
     ctaTitle:'Have a permanent vacancy?',ctaCopy:'Start with the brief. We\'ll work backwards from the hire.',ctaLabel:'Talk to Vorlen',ctaTo:'/contact',serviceType:'Permanent recruitment',area:'United Kingdom'
   },
   '/guides/choosing-a-recruitment-agency':{
@@ -218,47 +225,45 @@ function RecruitmentBriefBuilder(){
   const style={display:'block',width:'100%',padding:'10px',margin:'6px 0 16px',border:'1px solid #9ca3af',borderRadius:6};
   async function copy(){try{await navigator.clipboard.writeText(draft);setNotice('Brief copied.')}catch{setNotice('Copy is unavailable. Select the preview text or download the brief.');}}
   function download(){const url=URL.createObjectURL(new Blob([draft],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='recruitment-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Brief download started.');}
-  return <section className="seo-copy-grid" aria-label="Recruitment brief builder"><article><h2>Your vacancy details</h2><p>Fill in what you know. Leave anything undecided blank.</p>{briefFields.map(([key,label])=><div key={key}><label htmlFor={'brief-'+key}>{label}</label><textarea id={'brief-'+key} rows={key==='duties'||key==='essential'?3:2} maxLength={2000} value={values[key]||''} onChange={e=>{setValues(v=>({...v,[key]:e.target.value}));setNotice('');}} style={style}/></div>)}<p>Entries stay in this page while you use the tool. Do not enter personal or confidential information.</p></article><article><h2>Your editable brief</h2><label htmlFor="brief-output">Preview (select text to copy manually)</label><textarea id="brief-output" readOnly rows={20} value={draft} style={style}/><div className="vorlen-hero-actions"><button type="button" className="vorlen-button" disabled={!hasEntry} onClick={copy}>Copy brief</button><button type="button" className="vorlen-button secondary" disabled={!hasEntry} onClick={download}>Download text</button></div><p role="status">{notice}</p><Link to="/contact?reason=employer">Discuss your vacancy with Vorlen <ArrowRight size={16}/></Link></article></section>
+  return <section className="vs-brief ve-wrap" aria-label="Recruitment brief builder"><article><h2>Your vacancy details</h2><p>Fill in what you know. Leave anything undecided blank.</p>{briefFields.map(([key,label])=><div key={key}><label htmlFor={'brief-'+key}>{label}</label><textarea id={'brief-'+key} rows={key==='duties'||key==='essential'?3:2} maxLength={2000} value={values[key]||''} onChange={e=>{setValues(v=>({...v,[key]:e.target.value}));setNotice('');}} style={style}/></div>)}<p>Entries stay in this page while you use the tool. Do not enter personal or confidential information.</p></article><article><h2>Your editable brief</h2><label htmlFor="brief-output">Preview (select text to copy manually)</label><textarea id="brief-output" readOnly rows={20} value={draft} style={style}/><div className="vs-brief-actions"><button type="button" className="ve-button ve-button-primary" disabled={!hasEntry} onClick={copy}>Copy brief</button><button type="button" className="ve-button vs-secondary" disabled={!hasEntry} onClick={download}>Download text</button></div><p role="status">{notice}</p><Link to="/contact?reason=employer">Discuss your vacancy with Vorlen <ArrowRight size={16}/></Link></article></section>
 }
 
 export default function SeoLanding(){
   const {pathname}=useLocation();
   const page=pages[pathname]||pages['/employers'];
   const Icon=iconFor(pathname);
-  const pageTitles:Record<string,string>={"/sectors/transport-logistics-recruitment-cheshire":"Transport & Logistics Recruitment Cheshire | Vorlen","/guides/how-to-hire-hgv-drivers":"How to Hire HGV Drivers: UK Employer Guide | Vorlen","/tools/recruitment-brief-template":"Free Recruitment Brief Template for Employers | Vorlen","/sectors/telesales-recruitment":"Permanent Telesales Recruitment Agency | Vorlen","/sectors/childrens-residential-care-recruitment":"Children's Residential Care Recruitment Agency | Vorlen","/tools/recruitment-fee-calculator":"Recruitment Agency Fee Calculator UK | Vorlen","/sectors/electrical-design-engineer-recruitment":"Electrical Design Engineer Recruitment Agency | Vorlen","/sectors/hgv-driver-recruitment":"Permanent HGV Driver Recruitment Agency | Vorlen",'/our-approach':'How Vorlen Assesses Candidates | Recruitment Methodology','/employers':'UK Permanent Recruitment for Employers | Vorlen','/candidates':'Find Jobs and Apply for Permanent Roles | Vorlen','/partners':'UK Recruitment Partner Network | Vorlen','/services/permanent-recruitment':'Permanent Recruitment Agency UK | Vorlen','/guides/employer-recruitment-questions':'Recruitment Agency Fees & Hiring FAQs UK | Vorlen','/guides/choosing-a-recruitment-agency':'UK Recruitment Agency Guide: Fees & Shortlists | Vorlen','/services/candidate-sourcing':'Candidate Sourcing Services UK | Vorlen','/services/recruitment-for-smes':'Recruitment for SMEs UK | Vorlen','/sectors/technology':'Technology Recruitment UK | Vorlen','/sectors/sales-business-development':'Sales Recruitment Agency Manchester & UK | Vorlen','/sectors/finance-accounting':'Finance and Accounting Recruitment UK | Vorlen','/sectors/engineering':'Engineering Recruitment Agency Manchester & UK | Vorlen','/locations/manchester':'Manchester Recruitment Agency | Vorlen','/locations/greater-manchester':'Greater Manchester Permanent Recruitment | Vorlen'};
+  const pageTitles:Record<string,string>={"/sectors/transport-logistics-recruitment-cheshire":"Transport & Logistics Recruitment Cheshire | Vorlen","/guides/how-to-hire-hgv-drivers":"How to Hire HGV Drivers: UK Employer Guide | Vorlen","/tools/recruitment-brief-template":"Free Recruitment Brief Template for Employers | Vorlen","/sectors/telesales-recruitment":"Permanent Telesales Recruitment Agency | Vorlen","/sectors/childrens-residential-care-recruitment":"Children's Residential Care Recruitment Agency | Vorlen","/tools/recruitment-fee-calculator":"Recruitment Agency Fee Calculator UK | Vorlen","/sectors/electrical-design-engineer-recruitment":"Electrical Design Engineer Recruitment Agency | Vorlen","/sectors/hgv-driver-recruitment":"Permanent HGV Driver Recruitment Agency | Vorlen",'/our-approach':'How Vorlen Assesses Candidates | Recruitment Methodology','/employers':'UK Permanent Recruitment for Employers | Vorlen','/candidates':'Find Jobs and Apply for Permanent Roles | Vorlen','/partners':'UK Recruitment Partner Network | Vorlen','/services/permanent-recruitment':permanentTitle,'/guides/employer-recruitment-questions':'Recruitment Agency Fees & Hiring FAQs UK | Vorlen','/guides/choosing-a-recruitment-agency':'UK Recruitment Agency Guide: Fees & Shortlists | Vorlen','/services/candidate-sourcing':'Candidate Sourcing Services UK | Vorlen','/services/recruitment-for-smes':'Recruitment for SMEs UK | Vorlen','/sectors/technology':'Technology Recruitment UK | Vorlen','/sectors/sales-business-development':'Sales Recruitment Agency Manchester & UK | Vorlen','/sectors/finance-accounting':'Finance and Accounting Recruitment UK | Vorlen','/sectors/engineering':'Engineering Recruitment Agency Manchester & UK | Vorlen','/locations/manchester':'Manchester Recruitment Agency | Vorlen','/locations/greater-manchester':'Greater Manchester Permanent Recruitment | Vorlen'};
   const title=pageTitles[pathname]||`${page.eyebrow.replaceAll('_',' ').replace(/\b\w/g,m=>m.toUpperCase())} | Vorlen`;
   useEffect(()=>{
     const service={'@context':'https://schema.org','@type':'Service',name:page.serviceType||page.eyebrow,serviceType:page.serviceType||page.eyebrow,provider:{'@id':'https://www.vorlen.co.uk/#organization'},areaServed:{'@type':'AdministrativeArea',name:page.area||'United Kingdom'},url:`https://www.vorlen.co.uk${pathname}`,description:page.intro};
     const faq={'@context':'https://schema.org','@type':'FAQPage',mainEntity:page.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))};
     const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Vorlen',item:'https://www.vorlen.co.uk/'},{'@type':'ListItem',position:2,name:page.eyebrow,item:`https://www.vorlen.co.uk${pathname}`}]};
     const primary=(pathname.startsWith("/tools/")||pathname==="/guides/how-to-hire-hgv-drivers") ? {'@context':'https://schema.org','@type':'WebPage',name:title,description:page.intro,url:`https://www.vorlen.co.uk${pathname}`} : service;
-    setSeo({title,description:searchSnippet(page.intro),path:pathname,jsonLd:[primary,faq,crumbs]});
+    setSeo({title,description:searchSnippet(page.intro),path:pathname,jsonLd:pathname==='/employers'?employerSchema():pathname==='/services/permanent-recruitment'?permanentSchema():[primary,faq,crumbs]});
   },[pathname,page,title]);
 
-  return <div className="vorlen-site vorlen-seo-page">
-    <a className="skip-link" href="#main">Skip to content</a>
-    <MarketingHeader/>
+  if(pathname==='/employers')return <EmployersReference page={page} related={relatedByPath['/employers']}/>;
+  if(pathname==='/services/permanent-recruitment')return <PermanentRecruitmentReference page={page} related={relatedByPath[pathname]||[['/services/permanent-recruitment','How we recruit'],['/guides/choosing-a-recruitment-agency','Choosing an agency'],['/services/candidate-sourcing','Candidate sourcing'],['/services/recruitment-for-smes','Recruitment for SMEs'],['/employers','For employers'],['/candidates','For candidates'],['/careers','Careers'],['/contact','Contact']]}/>;
+  const isTool=pathname.startsWith('/tools/'),isGuide=pathname.startsWith('/guides/'),isFee=pathname==='/tools/recruitment-fee-calculator';
+  const photo=({'/sectors/transport-logistics-recruitment-cheshire':'/images/home-reference/logistics.webp','/sectors/hgv-driver-recruitment':'/images/home-reference/logistics.webp','/sectors/telesales-recruitment':'/images/home-reference/sales.webp','/sectors/childrens-residential-care-recruitment':'/images/home-reference/healthcare.webp','/sectors/electrical-design-engineer-recruitment':'/images/home-reference/engineering.webp'} as Record<string,string>)[pathname]||imageFor(pathname);
+  const primaryTo=pathname==='/partners'&&page.ctaTo==='/contact'?'/contact?reason=partner':page.ctaTo;
+  const pointIcons=[BriefcaseBusiness,Search,Users,ShieldCheck];
+  return <div className="vorlen-home ve-page vs-page">
+    <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
-      {pathname!=="/tools/recruitment-fee-calculator"&&<section className="seo-hero">
-        <div>
-          <p className="vorlen-eyebrow">{page.eyebrow}</p>
-          <h1>{page.title} <em>{page.accent}</em></h1>
-          <p>{page.intro}</p>
-          <div className="vorlen-hero-actions"><Link className="vorlen-button" to={page.ctaTo}>{page.ctaLabel} <ArrowRight size={16}/></Link><Link className="vorlen-button secondary" to="/careers">View opportunities</Link></div>
-        </div>
-        <aside className="seo-visual-aside"><div className="seo-page-photo"><img src={imageFor(pathname)} alt={pathname==='/candidates'?'Professionals discussing career opportunities':'Professionals collaborating in a modern office'} loading="eager" decoding="async"/></div><div className="seo-audience-card"><Icon size={24}/><span>WHO THIS IS FOR</span><p>{page.audience}</p><div><CheckCircle2 size={16}/> People review candidates</div><div><ShieldCheck size={16}/> Care with candidate information</div></div></aside>
+      {!isFee&&<section className={'ve-hero vs-hero'+(isTool||isGuide?' vs-hero-text':'')} data-nav-theme="dark">
+        <div className="ve-wrap"><div className="ve-hero-copy"><p className="ve-eyebrow">{page.eyebrow}</p><h1>{page.title} <span>{page.accent}</span></h1><p>{page.intro}</p>
+        <div className="ve-actions"><Link className="ve-button ve-button-primary" to={primaryTo}>{page.ctaLabel} <ArrowRight className="ve-arrow" aria-hidden="true"/></Link><Link className="ve-button ve-button-outline" to="/careers">View opportunities <ArrowRight className="ve-arrow" aria-hidden="true"/></Link></div></div></div>
+        {!isTool&&!isGuide&&<div className="ve-hero-image vs-photo" style={{backgroundImage:'url('+photo+')'}} aria-hidden="true"/>}
       </section>}
-
-      {pathname==="/tools/recruitment-fee-calculator"&&<RecruitmentFeeCalculator/>}
+      {isFee&&<RecruitmentFeeCalculator/>}
+      {!isFee&&<section className="vs-audience" data-nav-theme="light"><div className="ve-wrap vs-audience-inner"><Icon aria-hidden="true"/><div><h2>Who this is for</h2><p>{page.audience}</p></div><div className="vs-audience-proof"><span><CheckCircle2 aria-hidden="true"/> People review candidates</span><span><ShieldCheck aria-hidden="true"/> Care with candidate information</span></div></div></section>}
       {pathname==="/tools/recruitment-brief-template"&&<RecruitmentBriefBuilder/>}
-      <section className="seo-points">
-        {page.points.map(([heading,copy],i)=><article key={heading}><span>0{i+1}</span><h2>{heading}</h2><p>{copy}</p></article>)}
-      </section>
-
-      <section className="seo-copy-grid">
-        {page.sections.map((section,i)=><article key={section.title}><p className="vorlen-eyebrow">{i===0?'HOW VORLEN WORKS':'WHY IT MATTERS'}</p><h2>{section.title}</h2><p>{section.copy}</p></article>)}
-      </section>
-
+      <section className="ve-section" data-nav-theme="light"><div className="ve-wrap"><div className="ve-section-head"><div><p className="ve-eyebrow">{isTool?'Using the tool':isGuide?'Employer guidance':pathname==='/candidates'?'Your application':pathname==='/partners'?'Working together':'What to expect'}</p><h2>{isGuide?'Key considerations':isTool?'Plan your next hire':pathname==='/candidates'?'From opportunity to application':pathname==='/partners'?'How the partnership works':'A focused approach'}</h2></div></div>
+        <div className="ve-process-grid vs-points">{page.points.map(([heading,copy],i)=>{const StepIcon=pointIcons[i%pointIcons.length];return <article className="ve-step" key={heading}><div className="ve-step-top"><span>{String(i+1).padStart(2,'0')}</span><StepIcon aria-hidden="true"/></div><h3>{heading}</h3><p>{copy}</p></article>})}</div>
+      </div></section>
+      <section className="ve-section vs-editorial" data-nav-theme="light"><div className="ve-wrap"><div className="ve-section-head"><div><p className="ve-eyebrow">{page.eyebrow}</p><h2>{isGuide?'Practical guidance':isTool?'Understand the details':'What matters in practice'}</h2></div></div><div className="vs-copy-grid">{page.sections.map((section)=><article key={section.title}><h3>{section.title}</h3><p>{section.copy}</p></article>)}</div></div></section>
+      <div className="vs-supplement ve-wrap">
       {(pathname==='/employers'||pathname.startsWith('/services/'))&&<section className="seo-copy-grid" aria-label="Recruitment fees and next steps"><article><p className="vorlen-eyebrow">TRANSPARENT COMMERCIAL TERMS</p><h2>Understand the fee before a search starts.</h2><p>Our standard permanent placement fee is 15% of the agreed first-year salary, subject to written terms. We agree the fee, payment trigger and applicable terms before sourcing begins.</p></article><article><p className="vorlen-eyebrow">WHAT HAPPENS NEXT</p><h2>Start with a short vacancy brief.</h2><p>Tell us the job title, salary range, location, working pattern and essential experience. We will discuss the search approach, review relevant candidates and explain the evidence behind each introduction.</p><Link to="/contact?reason=employer">Discuss your vacancy <ArrowRight size={16}/></Link></article></section>}
       {(pathname.startsWith('/sectors/')||pathname.startsWith('/locations/'))&&<section className="seo-copy-grid" aria-label="Useful employer hiring guidance"><article><p className="vorlen-eyebrow">PLAN YOUR SEARCH</p><h2>What makes a useful hiring brief?</h2><p>Include the salary range, exact workplace or travel requirements, working pattern, essential qualifications and the experience needed in the first six months. For specialist roles, describe the tools, systems or environment candidates will work in.</p></article><article><p className="vorlen-eyebrow">RELEVANT NEXT STEPS</p><h2>Agree the shortlist criteria first.</h2><p>We discuss which requirements are essential and which can be learned on the job. Every introduction should explain relevant experience and what to explore at interview.</p><Link to="/guides/employer-recruitment-questions">Read the employer hiring FAQs <ArrowRight size={16}/></Link></article></section>}
       {pathname!=="/tools/recruitment-fee-calculator"&&(pathname==="/employers"||pathname.startsWith("/services/")||pathname.startsWith("/guides/")||pathname.startsWith("/sectors/"))&&<section className="seo-copy-grid"><article><h2>Calculate your recruitment fee</h2><p>Estimate a permanent placement fee and compare percentages before instructing an agency.</p><Link to="/tools/recruitment-fee-calculator">Free recruitment fee calculator <ArrowRight size={16}/></Link></article>{pathname==="/sectors/engineering"&&<article><h2>Hiring an electrical design engineer?</h2><p>Plan your technical brief around the design discipline, software and experience.</p><Link to="/sectors/electrical-design-engineer-recruitment">Electrical design engineer recruitment <ArrowRight size={16}/></Link></article>}</section>}
@@ -268,26 +273,21 @@ export default function SeoLanding(){
       {pathname==="/sectors/hgv-driver-recruitment"&&<section className="seo-copy-grid"><article><h2>Plan your next driver hire</h2><Link to="/guides/how-to-hire-hgv-drivers">Read the HGV hiring guide <ArrowRight size={16}/></Link></article></section>}
       {(pathname==="/employers"||pathname==="/services/permanent-recruitment"||pathname==="/guides/employer-recruitment-questions")&&<section className="seo-copy-grid"><article><h2>Prepare your vacancy brief</h2><Link to="/tools/recruitment-brief-template">Free recruitment brief template <ArrowRight size={16}/></Link></article></section>}
       {pathname==="/sectors/hgv-driver-recruitment"&&<section className="seo-copy-grid"><article><h2>Hiring transport office or fleet staff as well?</h2><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport and logistics recruitment in Cheshire <ArrowRight size={16}/></Link></article></section>}
-      <section className="seo-related">
-        <p className="vorlen-eyebrow">EXPLORE VORLEN</p>
+      </div>
+      <section className="ve-section vs-related" data-nav-theme="light"><div className="ve-wrap">
+        <p className="ve-eyebrow">Explore Vorlen</p>
         <div>
           {(relatedByPath[pathname]||[['/services/permanent-recruitment','How we recruit'],['/guides/choosing-a-recruitment-agency','Choosing an agency'],['/services/candidate-sourcing','Candidate sourcing'],['/services/recruitment-for-smes','Recruitment for SMEs'],['/employers','For employers'],['/candidates','For candidates'],['/careers','Careers'],['/contact','Contact']]).map(([to,label])=><Link key={to} to={to}>{label} <ArrowRight size={14}/></Link>)}
         </div>
-      </section>
+      </div></section>
 
-      <section className="vorlen-section vorlen-faq seo-faq-page">
-        <div className="vorlen-section-head compact"><p className="vorlen-eyebrow">COMMON QUESTIONS</p><h2>Questions we often hear.</h2></div>
-        <div className="vorlen-faq-list">{page.faq.map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div>
-      </section>
+      <section className="ve-section ve-faq vs-faq" data-nav-theme="light"><div className="ve-wrap">
+        <div className="ve-section-head"><div><p className="ve-eyebrow">Common questions</p><h2>Questions we often hear.</h2></div></div>
+        <div className="ve-faq-list">{page.faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown aria-hidden="true"/></summary><p>{a}</p></details>)}</div>
+      </div></section>
 
-      <section className="seo-final-cta"><div><p className="vorlen-eyebrow light">GET IN TOUCH</p><h2>{page.ctaTitle}</h2><p>{page.ctaCopy}</p></div><Link className="vorlen-button light" to={page.ctaTo}>{page.ctaLabel} <ArrowRight size={16}/></Link></section>
+      <section className="ve-cta" data-nav-theme="dark"><div className="ve-wrap"><h2>{page.ctaTitle}</h2><p>{page.ctaCopy}</p><Link className="ve-button ve-button-primary" to={primaryTo}>{page.ctaLabel} <ArrowRight className="ve-arrow" aria-hidden="true"/></Link></div></section>
     </main>
-    <footer className="vorlen-footer">
-      <div className="vorlen-footer-brand"><VorlenBrand/><p>Good recruitment starts with a conversation.</p><p><a href="https://www.linkedin.com/company/vorlen/" target="_blank" rel="noopener noreferrer">Vorlen on LinkedIn</a> · <a href="https://find-and-update.company-information.service.gov.uk/company/17387520" target="_blank" rel="noopener noreferrer">Companies House record</a></p><DirectoryVerificationBadge/><div className="google-preferred-source"><GooglePreferredSource/></div></div>
-      <div><strong>Employers</strong><Link to="/employers">Employer recruitment</Link><Link to="/services/permanent-recruitment">How we recruit</Link><Link to="/our-approach">Assessment methodology</Link><Link to="/services/candidate-sourcing">Candidate sourcing</Link><Link to="/services/recruitment-for-smes">Recruitment for SMEs</Link><Link to="/sectors/hgv-driver-recruitment">HGV driver recruitment</Link><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport and logistics recruitment</Link><Link to="/sectors/telesales-recruitment">Telesales recruitment</Link><Link to="/sectors/childrens-residential-care-recruitment">Children's residential care recruitment</Link><Link to="/tools/recruitment-fee-calculator">Recruitment fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief template</Link><Link to="/guides/choosing-a-recruitment-agency">Choosing an agency</Link></div>
-      <div><strong>Candidates & partners</strong><Link to="/candidates">For candidates</Link><Link to="/careers">Open opportunities</Link><Link to="/partners">Partner network</Link></div>
-      <div><strong>Locations</strong><Link to="/locations/manchester">Manchester</Link><Link to="/locations/greater-manchester">Greater Manchester</Link><Link to="/contact">Contact Vorlen</Link><Link to="/privacy#cookies">Cookie policy</Link><CookieSettingsLink/></div>
-      <div className="vorlen-footer-bottom"><span>© {new Date().getFullYear()} Vorlen</span><span>Vorlen Ltd · Company No. 17387520 · Registered in England and Wales · Registered office: Piccadilly Business Centre, Unit C Aldow Enterprise Park, Blackett Street, Manchester, M12 6AE</span></div>
-    </footer>
+    <MarketingFooter/>
   </div>
 }

@@ -3,6 +3,10 @@ import path from 'node:path';
 import {deflateSync} from 'node:zlib';
 import {loadEnv} from 'vite';
 import {crawlLinks,crawlDetails,crawlFaqs,guideSlug,guideIntro,guideQuestions,guideChecklist,homeMeta} from './seo-content.mjs';
+import {homeSchema,homeFaqs,homeEmployerDetails} from '../src/lib/homeSeo.mjs';
+import {employerSchema} from '../src/lib/employerSeo.mjs';
+import {permanentSchema,permanentTitle,permanentDescription} from '../src/lib/permanentRecruitmentSeo.mjs';
+crawlFaqs['/']=homeFaqs.map(([q,a])=>({q,a}));
 import {publicJobSlug} from '../src/lib/publicJobSlug.mjs';
 
 const env={...loadEnv('production',process.cwd(),''),...process.env};
@@ -157,7 +161,7 @@ const service=(name,route,description,area='United Kingdom')=>({
   areaServed:{'@type':'AdministrativeArea',name:area},url:`${base}${route}`,description
 });
 
-const homePage={title:homeMeta.title,description:homeMeta.description,jsonLd:[{'@context':'https://schema.org','@type':['Organization','EmploymentAgency'],'@id':`${base}/#organization`,name:'Vorlen',legalName:homeMeta.legalName,url:`${base}/`,logo:`${base}/vorlen-logo.svg`,email:'contact@vorlen.co.uk',areaServed:{'@type':'Country',name:'United Kingdom'},identifier:{'@type':'PropertyValue',propertyID:'UK Company Number',value:'17387520'},address:{'@type':'PostalAddress',streetAddress:'Piccadilly Business Centre, Unit C Aldow Enterprise Park, Blackett Street',addressLocality:'Manchester',postalCode:'M12 6AE',addressCountry:'GB'},sameAs:['https://www.linkedin.com/company/vorlen/','https://find-and-update.company-information.service.gov.uk/company/17387520'],description:homeMeta.orgDescription},{'@context':'https://schema.org','@type':'WebSite','@id':`${base}/#website`,name:'Vorlen',url:`${base}/`,publisher:{'@id':`${base}/#organization`}}]};
+const homePage={title:homeMeta.title,description:homeMeta.description,jsonLd:homeSchema(base)};
 
 const guideJsonLd={'@context':'https://schema.org','@graph':[{'@type':'Article','@id':`${base}${guideSlug}#article`,headline:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask',description:'A practical guide to choosing a UK recruitment agency, comparing fees, candidate assessment, shortlists and replacement terms.',mainEntityOfPage:`${base}${guideSlug}`,publisher:organization,author:{'@id':`${base}/#organization`}},{'@type':'FAQPage',mainEntity:guideQuestions.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
 
@@ -176,9 +180,9 @@ const staticPages=[
   {route:guideSlug,title:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask | Vorlen',description:'A practical guide to choosing a UK recruitment agency: what fees should look like, what to ask about shortlists, screening and replacement terms, and the answers that separate good agencies from the rest.',lastmod:RELEASE_LASTMOD,jsonLd:guideJsonLd},
   {route:'/guides/employer-recruitment-questions',title:'Recruitment Agency Fees and Hiring FAQs UK | Vorlen',description:'Plain-English answers for UK employers about recruitment agency fees, hiring timelines, vacancy briefs and choosing a permanent recruitment partner.',lastmod:RELEASE_LASTMOD,jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'UK employer recruitment questions',url:`${base}/guides/employer-recruitment-questions`,about:organization}},
   {route:'/contact',title:'Contact Vorlen | UK Permanent Recruitment',description:'Talk to Vorlen about a permanent vacancy, candidate query or recruitment partnership.',lastmod:RELEASE_LASTMOD,jsonLd:{'@context':'https://schema.org','@type':'ContactPage',name:'Contact Vorlen',url:`${base}/contact`,about:organization}},
-  {route:'/employers',title:'Recruitment Agency for Employers UK | Vorlen',description:'UK recruitment agency for permanent hiring: we take your brief, source the market, screen every candidate ourselves and introduce the people worth your time.',lastmod:RELEASE_LASTMOD,jsonLd:service('Permanent recruitment for employers','/employers','Permanent recruitment for UK employers: brief-led sourcing, human-reviewed introductions and interview coordination through to offer.')},
+  {route:'/employers',title:'Recruitment Agency for Employers UK | Vorlen',description:'UK recruitment agency for permanent hiring: we take your brief, source the market, screen every candidate ourselves and introduce the people worth your time.',lastmod:RELEASE_LASTMOD,jsonLd:employerSchema(base)},
   {route:'/candidates',title:'For Candidates | Vorlen Recruitment',description:'Browse permanent opportunities, read what the job actually involves, and apply online. Your application goes to a recruiter, not a queue.',lastmod:RELEASE_LASTMOD,jsonLd:service('Candidate recruitment services','/candidates','Recruitment services for people exploring permanent opportunities in the United Kingdom.')},
-  {route:'/services/permanent-recruitment',title:'UK Permanent Recruitment Agency | Vorlen',description:'Permanent recruitment, brief to placement: sourcing, screening, introductions with reasoning, and interview coordination through to offer.',lastmod:RELEASE_LASTMOD,jsonLd:service('Permanent recruitment','/services/permanent-recruitment','Permanent recruitment covering vacancy briefing, sourcing, assessment, introductions, interviews and placement support.')},
+  {route:'/services/permanent-recruitment',title:permanentTitle,description:permanentDescription,lastmod:RELEASE_LASTMOD,jsonLd:permanentSchema(base)},
   {route:'/services/candidate-sourcing',title:'Candidate Sourcing Services UK | Vorlen',description:'Proactive candidate sourcing for defined permanent vacancies. We go out and find people, including the ones not actively applying anywhere, then screen before you see them.',lastmod:RELEASE_LASTMOD,jsonLd:service('Candidate sourcing','/services/candidate-sourcing','Proactive candidate sourcing for defined permanent vacancies, with human screening before client introduction.')},
   {route:'/services/recruitment-for-smes',title:'SME Recruitment Agency UK | Vorlen',description:'External recruitment capacity for UK SMEs: one good hire at a time, written fee terms, human-reviewed introductions, no fixed overhead.',lastmod:RELEASE_LASTMOD,jsonLd:service('Recruitment for small and medium-sized businesses','/services/recruitment-for-smes','Permanent recruitment support for small and medium-sized UK employers.')},
   {route:'/sectors/technology',title:'Technology Recruitment Agency UK & Manchester | Vorlen',description:'Permanent technology recruitment for UK and Manchester employers: software, data, cloud, infrastructure, product and technology leadership roles.',lastmod:RELEASE_LASTMOD,jsonLd:service('Technology recruitment','/sectors/technology','Permanent technology recruitment for employers hiring software, data, cloud, infrastructure, product and technology leadership talent.')},
@@ -194,7 +198,7 @@ const staticPages=[
 ];
 
 const homeImage=await writeSocialCard('/',homePage.title);
-const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage});
+const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails});
 await fs.writeFile(path.join(dist,'index.html'),homeHtml);
 
 for(const page of staticPages){

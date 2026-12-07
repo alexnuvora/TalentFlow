@@ -69,7 +69,7 @@ export function validAnalyticsEvent(body) {
  const {event,page,source}=body;
  if (!['page_view','employer_enquiry','candidate_application','interest_registered'].includes(event) ||
    !SOURCE_VALUES.includes(source) || !analyticsPath(page) || analyticsPath(page)!==page) return false;
- if(event==='employer_enquiry') return page==='/contact';
+ if(event==='employer_enquiry') return page==='/contact'||page==='/employers';
  if(event==='candidate_application'||event==='interest_registered') return page==='/careers/opportunity';
  return true;
 }

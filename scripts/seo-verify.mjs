@@ -77,6 +77,14 @@ for (const url of urls) {
 }
 assert.ok(urls.includes(base + '/our-approach'), 'Missing methodology page in sitemap');
 const homeHtml = await read('index.html');
+const homeJson=JSON.parse(homeHtml.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+assert.ok(homeJson.some(node=>node['@type']==='FAQPage'&&node.mainEntity.length>=8),'Homepage must retain crawlable FAQ schema');
+assert.ok(homeJson.some(node=>node['@type']==='Service'&&node.serviceType==='Permanent recruitment'),'Homepage must retain recruitment Service schema');
+const homeOrg=homeJson.find(node=>Array.isArray(node['@type'])&&node['@type'].includes('EmploymentAgency'));
+assert.equal(homeOrg.address.postalCode,'M12 6AE');
+assert.ok(homeOrg.sameAs.some(url=>url.includes('company/17387520')));
+assert.match(homeHtml,/How much does permanent recruitment cost\?/);
+assert.match(homeHtml,/15% of the agreed first-year salary/);
 for (const [route,label] of [
   ['/guides/employer-recruitment-questions','Recruitment fees and employer FAQs'],
   ['/sectors/engineering','Engineering recruitment'],

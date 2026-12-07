@@ -22,7 +22,9 @@ export default async function handler(req,res){
    // Global safety limit, not a per-visitor identity. The public endpoint is not proof of a genuine visit.
    const allowed=await rest('rpc/check_application_rate_limit',{p_key:'site-analytics:global',p_limit:600,p_window_seconds:60});
    if(allowed!==true)return json(res,429,{error:'Rate limit'});
-   await rest('rpc/record_site_analytics',{p_page:body.page,p_source:body.source,p_event:body.event});
+   // Keep the existing aggregate conversion bucket while accepting the actual employer form page.
+   const storagePage=body.event==='employer_enquiry'?'/contact':body.page;
+   await rest('rpc/record_site_analytics',{p_page:storagePage,p_source:body.source,p_event:body.event});
    return json(res,200,{ok:true});
   }
   const token=String(req.headers.authorization||'').match(/^Bearer ([^\s]+)$/i)?.[1];

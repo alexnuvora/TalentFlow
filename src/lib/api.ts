@@ -1,3 +1,4 @@
+import {enquirySubmissionAllowed} from './publicEnquiry.mjs';
 import { supabase, publicSupabase } from './supabase';
 import { publicJobSlug } from './publicJobSlug.mjs';
 import {disablePushNotifications} from './pushNotifications';
@@ -18,6 +19,6 @@ export async function getPublicJob(slug:string){
   const job=(data||[]).find((item:any)=>item.slug===normalized||publicJobSlug(item)===normalized)||null;
   return {data:job,error:null};
 }
-export async function submitApplication(form:FormData){try{const url=`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/submit-application`;const res=await fetch(url,{method:'POST',headers:{apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:form});const data=await res.json().catch(()=>({}));return res.ok?{data,error:null}:{data:null,error:new Error(data?.error||'Application could not be submitted.')}}catch(e){return{data:null,error:e instanceof Error?e:new Error('Application could not be submitted.')}}}
+export async function submitApplication(form:FormData){if(!enquirySubmissionAllowed(window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV))return{data:null,error:new Error('Applications are disabled on preview websites.')};try{const url=`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/submit-application`;const res=await fetch(url,{method:'POST',headers:{apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:form});const data=await res.json().catch(()=>({}));return res.ok?{data,error:null}:{data:null,error:new Error(data?.error||'Application could not be submitted.')}}catch(e){return{data:null,error:e instanceof Error?e:new Error('Application could not be submitted.')}}}
 
 export async function getCeoDashboard(){const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error('Authentication required');const url=import.meta.env.VITE_SUPABASE_URL+'/functions/v1/ceo-dashboard';const res=await fetch(url,{method:'POST',headers:{apikey:import.meta.env.VITE_SUPABASE_ANON_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}'});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data?.error||'CEO dashboard could not be loaded');return data}

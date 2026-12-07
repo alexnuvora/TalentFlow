@@ -32,7 +32,11 @@ export const crawlLinks=[
 
 export const guideSlug='/guides/choosing-a-recruitment-agency';
 
+import {employerFaqs} from '../src/lib/employerSeo.mjs';
+import {permanentFaqs} from '../src/lib/permanentRecruitmentSeo.mjs';
 export const crawlFaqs={
+  '/services/permanent-recruitment':permanentFaqs.map(([q,a])=>({q,a})),
+  '/employers':employerFaqs.map(([q,a])=>({q,a})),
   '/guides/employer-recruitment-questions':[
     {q:'How much does a recruitment agency charge in the UK?',a:'Fees depend on the vacancy and the commercial model. Ask for the fee, VAT treatment, payment trigger and any replacement or rebate terms in writing before the search begins.'},
     {q:'When should I pay a recruitment agency?',a:'The payment trigger is set out in the agreed terms. Check whether the fee becomes due on acceptance, the candidate start date or another defined event, and make sure the wording is clear before work begins.'},
@@ -246,7 +250,7 @@ Object.assign(crawlDetails, {
     "The process starts with a conversation about the role, workplace, salary, working pattern, essential experience and the outcomes expected from the new hire. We help separate requirements that are genuinely necessary from preferences that can unnecessarily narrow the search.",
     "Once the brief and terms are agreed, the recruiter researches the market, reviews relevant applications and speaks with suitable candidates. An introduction should explain the person's relevant experience, the evidence reviewed and any questions the employer should explore at interview.",
     "Vorlen supports permanent recruitment across the UK, with a Manchester base and searches shaped around the actual workplace and commute. We can discuss engineering, technology, finance, sales, administration and other permanent vacancies where the requirements can be clearly defined.",
-    "Employers retain the final hiring decision. Candidate information is handled through the recruitment process and shared with clients only where there is an appropriate basis and candidate authority. We do not publish invented placement figures, client endorsements or testimonials.",
+    "Employers retain the final hiring decision. Candidate information is handled through the recruitment process and shared with clients only where there is an appropriate basis and candidate authority.",
     "If you are considering an external recruiter, start with one vacancy. Tell us the job title, location, salary range and the experience that matters most. We will discuss whether Vorlen can help and confirm any fee and terms in writing before work starts."
   ],
   '/guides/employer-recruitment-questions': [

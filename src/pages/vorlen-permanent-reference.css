@@ -1,0 +1,22 @@
+/* Permanent recruitment shares the employer hero, type scale, gutters, buttons and CTA. */
+.vr-page .vr-hero .vr-hero-photo{background:none;overflow:hidden}
+.vr-page .vr-hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:56% 46%}
+.vr-page .vr-hero-photo:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,24,20,.77) 0%,rgba(6,24,20,.35) 20%,transparent 48%)}
+.vr-page .vr-hero-copy{max-width:620px}
+.vr-page .vr-hero h1{overflow-wrap:normal}
+.vr-page .vr-benefits{background:#f0efe8;border-block:1px solid var(--ve-line)}
+.vr-page .vr-benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.vr-page .vr-benefit{display:grid;grid-template-columns:54px minmax(0,1fr);gap:15px;align-items:start;border:1px solid var(--ve-line);border-radius:7px;padding:15px 16px;min-width:0;background:var(--ve-paper)}
+.vr-page .vr-benefit .ve-resource-icon{width:54px;height:54px}
+.vr-page .vr-benefit .ve-resource-icon svg{width:31px;height:31px}
+.vr-page .vr-benefit h3{font-size:clamp(16px,1.55vw,21px);font-weight:750;letter-spacing:-.025em;line-height:1.2;margin:0 0 5px;color:#111613;overflow-wrap:anywhere}
+.vr-page .vr-benefit p{font-size:14px;line-height:1.45;color:#26302a}
+.vr-page .vr-benefit .ve-text-link{margin-top:8px}
+.vr-page .vr-faq{padding-top:22px}
+.vr-page .vr-faq-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.vr-page .vr-faq summary{padding:9px 0;min-height:44px}
+.vr-page .vr-faq details[open]>summary svg,.vr-page .vr-guidance[open]>summary svg{transform:rotate(45deg)}
+.vr-page .vr-final{border-radius:0;margin:0}
+.vr-page .vr-cta .ve-button{max-width:100%}
+@media(max-width:850px){.vr-page .vr-hero-photo img{object-position:62% center}.vr-page .vr-faq-grid{grid-template-columns:1fr;gap:0}.vr-page .vr-benefit{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.vr-page .vr-benefit .ve-resource-icon{width:44px;height:44px}.vr-page .vr-benefit .ve-resource-icon svg{width:26px;height:26px}}
+@media(max-width:560px){.vr-page .vr-hero-photo img{object-position:70% center}.vr-page .vr-hero .vr-hero-photo:after{background:linear-gradient(180deg,rgba(6,24,20,.6),transparent 55%)}.vr-page .vr-benefit-grid{grid-template-columns:1fr;gap:9px}.vr-page .vr-faq{padding-top:16px}}

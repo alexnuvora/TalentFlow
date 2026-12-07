@@ -1,0 +1,75 @@
+name: Homepage preview quality
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/Landing.tsx'
+      - 'src/pages/Careers.tsx'
+      - 'src/pages/CandidateTerms.tsx'
+      - 'src/pages/Accessibility.tsx'
+      - 'src/pages/Privacy.tsx'
+      - 'src/pages/VorlenConnectPrivacy.tsx'
+      - 'src/pages/CampaignLanding.tsx'
+      - 'src/pages/NotFound.tsx'
+      - 'src/pages/AuthShell.tsx'
+      - 'src/pages/About.tsx'
+      - 'src/pages/CareersHome.tsx'
+      - 'src/pages/vorlen-public-refresh.css'
+      - 'src/pages/vorlen-careers-reference.css'
+      - 'src/lib/publicEnquiry.*'
+      - 'src/lib/siteConsent.*'
+      - 'api/site-analytics.mjs'
+      - 'supabase/functions/public-enquiry/**'
+      - 'src/pages/Contact.tsx'
+      - 'src/pages/vorlen-contact-reference.css'
+      - 'src/pages/SeoLanding.tsx'
+      - 'src/pages/EmployersReference.tsx'
+      - 'src/pages/PermanentRecruitmentReference.tsx'
+      - 'src/pages/vorlen-permanent-reference.css'
+      - 'src/lib/permanentRecruitmentSeo.*'
+      - 'src/components/EmployerEnquiryForm.tsx'
+      - 'src/pages/vorlen-employers-reference.css'
+      - 'src/lib/employerSeo.*'
+      - 'scripts/seo-build.mjs'
+      - 'scripts/seo-content.mjs'
+      - 'src/pages/vorlen-home-reference.css'
+      - 'src/components/MarketingHeader.tsx'
+      - 'src/components/MarketingFooter.tsx'
+      - 'src/components/WebsitePrivacy.tsx'
+      - 'src/lib/homeSeo.*'
+      - 'tests/browser/homepage-smoke.mjs'
+      - '.github/workflows/homepage-preview-quality.yml'
+permissions:
+  contents: read
+concurrency:
+  group: homepage-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: https://vorlen-test.invalid
+      VITE_SUPABASE_ANON_KEY: local-browser-fixture-not-a-real-key
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install --save-dev --save-exact --ignore-scripts @playwright/test@1.55.1
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - name: Run isolated responsive and interaction tests
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/vorlen-vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173 >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173 >/dev/null
+          node tests/browser/homepage-smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: homepage-responsive-screenshots
+          path: homepage-qa/
+          if-no-files-found: ignore

@@ -29,14 +29,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm install --no-save @playwright/test@1.55.0
+      - run: npm install --save-dev --save-exact --ignore-scripts @playwright/test@1.55.1
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - name: Public production smoke
         env:
           VORLEN_E2E_BASE_URL: https://www.vorlen.co.uk
         run: npx playwright test -g "public production surfaces are healthy"
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-e2e-smoke-artifacts
           path: |
@@ -73,7 +74,8 @@ jobs:
           test -n "$VORLEN_E2E_PARTNER_PASSWORD"
           test -n "$VORLEN_SUPABASE_URL"
           test -n "$VORLEN_SUPABASE_SERVICE_ROLE_KEY"
-      - run: npm install --no-save @playwright/test@1.55.0
+      - run: npm install --save-dev --save-exact --ignore-scripts @playwright/test@1.55.1
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - name: Record E2E start time
         run: echo "VORLEN_E2E_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
@@ -83,7 +85,7 @@ jobs:
         if: always()
         run: node scripts/production-e2e-observability.mjs
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-e2e-full-artifacts
           path: |
