@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {ArrowRight,Check,ChevronDown,Users,BriefcaseBusiness,Search,Handshake,MapPin,Settings,Plus,Truck,ChartNoAxesCombined,Monitor,Factory,Zap,Coins,Layers,ShieldCheck,Upload,Bell,Menu,X,Mail,Linkedin,Facebook,Banknote} from 'lucide-react';
-import {getPublicJobs} from '../lib/api';
+import {getHomepageJobs} from '../lib/homepageJobs';
 import {publicJobSlug} from '../lib/publicJobSlug.mjs';
 import {setSeo} from '../lib/seo';
 import {homeMeta,homeFaqs,homeEmployerDetails,homeSchema} from '../lib/homeSeo.mjs';
@@ -46,7 +46,7 @@ function searchUrl(q='',location='',type=''){
 export default function Landing(){
   const navigate=useNavigate();
   const [jobs,setJobs]=useState<PublicJob[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
-  useEffect(()=>{let active=true;getPublicJobs().then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}});return()=>{active=false}},[]);
+  useEffect(()=>{let active=true;const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),8000);getHomepageJobs(controller.signal).then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}});return()=>{active=false;window.clearTimeout(timer);controller.abort()}},[]);
   useEffect(()=>setSeo({title:homeMeta.title,description:homeMeta.description,path:'/',jsonLd:homeSchema()}),[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter((t):t is string=>Boolean(t)))].sort();
   const featured=jobs.filter(j=>j.application_mode!=='register_interest').slice(0,3);

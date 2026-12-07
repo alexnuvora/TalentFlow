@@ -1,0 +1,30 @@
+name: Generate mobile hero assets
+on:
+  push:
+    branches: [fix/mobile-performance]
+    paths: ['.github/workflows/mobile-hero-assets.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 -m venv /tmp/image-env
+          /tmp/image-env/bin/pip install Pillow==12.0.0
+          /tmp/image-env/bin/python - <<'PY'
+          from PIL import Image
+          import io, base64
+          img=Image.open('public/images/vorlen-hero-colleague.webp').convert('RGB')
+          for w in [640,960,1280]:
+              resized=img.resize((w,round(img.height*w/img.width)), Image.Resampling.LANCZOS)
+              output=io.BytesIO()
+              resized.save(output,'WEBP',quality=76,method=6)
+              data=base64.b64encode(output.getvalue()).decode()
+              print(f'ASSET_BEGIN hero-{w}.webp {len(data)}')
+              for i in range(0,len(data),2048):
+                  print('ASSET_DATA '+data[i:i+2048])
+              print('ASSET_END')
+          PY
