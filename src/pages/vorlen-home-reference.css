@@ -231,3 +231,90 @@
  .vorlen-home .vh-home-faq{margin-top:22px;padding-top:18px}
 }
 @media(prefers-reduced-motion:reduce){.vorlen-home.vh-header-shell .vh-header{transition:none}}
+
+/* Restore the production Vorlen brand component and original navigation treatment.
+   The header is an overlay, not an opaque strip across the hero photograph. */
+.vorlen-home.vh-header-shell,.vorlen-home.vh-footer-shell .vorlen-brand{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.vorlen-home.vh-header-shell .vh-header{
+  height:84px;
+  color:#102b25;
+  background:rgba(250,249,245,.98);
+  border:0;
+  box-shadow:0 2px 16px rgba(10,38,30,.1);
+  backdrop-filter:blur(16px);
+}
+.vorlen-home.vh-header-shell.vh-header-dark .vh-header{
+  color:#fff;
+  background:linear-gradient(180deg,rgba(6,24,20,.32),rgba(6,24,20,0));
+  border:0;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.vorlen-home.vh-header-shell .vh-header .vh-wrap{
+  width:min(100%,1280px);
+  padding:0 32px;
+  gap:18px;
+}
+.vorlen-home.vh-header-shell .vh-nav{
+  font-family:inherit;
+  font-size:13px;
+  font-weight:650;
+  gap:clamp(12px,1.65vw,25px);
+}
+.vorlen-home.vh-header-shell .vh-nav>a,
+.vorlen-home.vh-header-shell .vh-nav summary{color:inherit}
+.vorlen-home.vh-header-shell .vh-nav>a.vh-active::after{bottom:13px}
+.vorlen-home.vh-header-shell .vorlen-brand,
+.vorlen-home.vh-footer-shell .vorlen-brand{
+  display:inline-flex;align-items:center;gap:10px;flex:none;
+  text-decoration:none;font-weight:800;letter-spacing:.16em;
+  color:inherit;white-space:nowrap;
+}
+.vorlen-home.vh-header-shell .vorlen-brand .vorlen-mark,
+.vorlen-home.vh-footer-shell .vorlen-brand .vorlen-mark{
+  display:block;width:34px;height:34px;flex:0 0 auto;
+}
+.vorlen-home.vh-header-shell .vorlen-wordmark,
+.vorlen-home.vh-footer-shell .vorlen-wordmark{
+  font-size:14px;line-height:1;letter-spacing:.22em;color:inherit;
+}
+.vorlen-home.vh-header-shell .vorlen-mark-primary,
+.vorlen-home.vh-footer-shell .vorlen-mark-primary{fill:currentColor}
+.vorlen-home.vh-header-shell .vorlen-mark-accent{fill:var(--vorlen-accent,#c9ee63)}
+.vorlen-home.vh-header-shell.vh-header-dark .vorlen-mark-accent,
+.vorlen-home.vh-footer-shell .vorlen-mark-accent{fill:#d0f080}
+.vorlen-home.vh-footer-shell .vorlen-brand{color:#fff}
+.vorlen-home.vh-footer-shell .vh-footer a.vorlen-brand{font-size:14px}
+.vorlen-home.vh-header-shell .vh-header .vh-btn{
+  background:#d0f080;color:#102b25;border:1px solid #d0f080;
+  border-radius:10px;font-size:12px;font-weight:750;
+  min-height:40px;padding:0 16px;white-space:nowrap;flex:none;
+}
+.vorlen-home.vh-header-shell .vh-header .vh-btn:hover{background:#c2e66e}
+.vorlen-home .vh-hero{height:calc(337 * var(--u) + 84px)}
+.vorlen-home .vh-hero-copy{top:calc(23 * var(--u) + 84px)}
+.vorlen-home .vh-hire-card{top:calc(46 * var(--u) + 84px)}
+@media(min-width:1001px){
+ .vorlen-home .vh-hero{height:calc(365 * var(--u) + 84px);min-height:444px}
+}
+@media(min-width:851px) and (max-width:1000px){
+ .vorlen-home.vh-header-shell .vh-header .vh-wrap{padding:0 24px;gap:10px}
+ .vorlen-home.vh-header-shell .vh-nav{gap:12px;font-size:12px}
+ .vorlen-home.vh-header-shell .vh-header .vh-btn{padding:0 10px}
+}
+@media(max-width:850px){
+ .vorlen-home.vh-header-shell .vh-header{height:72px}
+ .vorlen-home.vh-header-shell .vh-header .vh-wrap{padding:0 18px;gap:8px;width:100%}
+ .vorlen-home.vh-header-shell .vh-nav{top:72px;max-height:calc(100dvh - 72px);gap:0;font-size:16px}
+ .vorlen-home.vh-header-shell .vh-header .vh-btn{min-height:44px;padding:0 12px}
+ .vorlen-home.vh-header-shell .vorlen-wordmark,.vorlen-home.vh-footer-shell .vorlen-wordmark{font-size:12px}
+ .vorlen-home .vh-hero{height:auto;padding-top:94px}
+}
+@media(max-width:360px){
+ .vorlen-home.vh-header-shell .vh-header .vh-wrap{padding:0 12px;gap:4px}
+ .vorlen-home.vh-header-shell .vorlen-brand{gap:6px}
+ .vorlen-home.vh-header-shell .vorlen-brand .vorlen-mark{width:29px;height:29px}
+ .vorlen-home.vh-header-shell .vh-header .vh-btn{padding:0 9px;font-size:11px}
+}

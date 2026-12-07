@@ -39,7 +39,9 @@ try{
    assert.equal(await page.locator('footer .vh-resource-group a').count(),homeResourceLinks.length);
    assert.equal(await page.locator('main .vh-recruitment-resources').count(),0);
    assert.equal(await page.locator('h1').count(),1);
+   assert.equal(await page.locator('.vh-header-shell .vorlen-wordmark').textContent(),'VORLEN');
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark');
+   const heroHeader=await page.locator('.vh-header-shell .vh-header').evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundImage,filter:s.backdropFilter}});assert.match(heroHeader.background,/linear-gradient/);assert.equal(heroHeader.filter,'none');
    await page.locator('.vh-specialisms').evaluate(el=>el.scrollIntoView({block:'start'}));
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
    await page.evaluate(()=>window.scrollTo(0,0));
@@ -47,7 +49,7 @@ try{
    if(width<=600){const group=page.locator('.vh-resource-group').first();const trigger=group.getByRole('button');assert.equal(await trigger.getAttribute('aria-expanded'),'false');await trigger.click();assert.equal(await trigger.getAttribute('aria-expanded'),'true');await trigger.click();}
    const faq=page.locator('.vh-home-faq details').first();
    await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
-   if(width<=850){const toggle=page.getByRole('button',{name:'Open menu'});await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
+   if(width<=850){const toggle=page.locator('.vh-menu-toggle');assert.equal(await toggle.getAttribute('aria-label'),'Open menu');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await toggle.getAttribute('aria-label'),'Close menu');await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
    await page.screenshot({path:'homepage-qa/home-'+width+'.png',fullPage:true,animations:'disabled'});
    await page.getByLabel('Job title, keyword or skill').fill('Electrical');
    await page.getByLabel('Town, city or location').fill('Manchester');

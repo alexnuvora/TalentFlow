@@ -1,7 +1,7 @@
 import {Link} from 'react-router-dom';
 import {useEffect,useState} from 'react';
 import {ArrowRight,ChevronDown,Mail,MapPin,Linkedin,Facebook} from 'lucide-react';
-import {VorlenMark} from './VorlenBrand';
+import VorlenBrand from './VorlenBrand';
 import DirectoryVerificationBadge from './DirectoryVerificationBadge';
 import GooglePreferredSource from './GooglePreferredSource';
 import {CookieSettingsLink} from './WebsitePrivacy';
@@ -10,7 +10,7 @@ import '../pages/vorlen-home-reference.css';
 const iconProps={className:'vh-icon','aria-hidden':true as const};
 function ResourceGroup({title,links}:{title:string;links:[string,string][]}){const [mobile,setMobile]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 600px)').matches);const [open,setOpen]=useState(false);useEffect(()=>{const media=window.matchMedia('(max-width: 600px)');const update=()=>setMobile(media.matches);media.addEventListener('change',update);update();return()=>media.removeEventListener('change',update)},[]);return <div className="vh-resource-group"><h3>{mobile?<button type="button" aria-expanded={open} aria-controls={'vh-resource-'+title.replace(/[^a-z]/gi,'').toLowerCase()} onClick={()=>setOpen(v=>!v)}>{title}<ChevronDown {...iconProps}/></button>:title}</h3><div id={'vh-resource-'+title.replace(/[^a-z]/gi,'').toLowerCase()} hidden={mobile&&!open}>{links.map(([to,label])=><Link key={to} to={to}>{label}<ArrowRight {...iconProps}/></Link>)}</div></div>}
 export default function MarketingFooter(){return <div className="vorlen-home vh-footer-shell"><footer className="vh-footer"><div className="vh-wrap">
-      <div className="vh-footer-brand"><Link className="vh-brand" to="/" aria-label="Vorlen home"><span className="vh-brand-mark"><VorlenMark/></span><span><strong>Vorlen</strong> Ltd</span></Link><p>A UK recruitment agency connecting great talent with great businesses across key sectors.</p></div>
+      <div className="vh-footer-brand"><VorlenBrand/><p>A UK recruitment agency connecting great talent with great businesses across key sectors.</p></div>
       <div className="vh-footer-contact"><h3>Get in Touch</h3><a href="mailto:contact@vorlen.co.uk"><Mail {...iconProps}/> contact@vorlen.co.uk</a><p><MapPin {...iconProps}/> Manchester, United Kingdom</p><Link to="/contact">Contact Vorlen</Link></div>
       <div className="vh-footer-links"><h3>Quick Links</h3><div><Link to="/">Home</Link><Link to="/employers">Employers</Link><Link to="/candidates">Candidates</Link><Link to="/#specialisms">Specialisms</Link></div><div><Link to="/careers">Jobs</Link><Link to="/about">About Us</Link><Link to="/contact">Contact</Link><Link to="/partners">Partners</Link></div></div>
       <div className="vh-footer-social"><h3>Follow Us</h3><div className="vh-socials"><a href="https://www.linkedin.com/company/vorlen/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={15}/></a><a href="https://www.facebook.com/share/19pqmJPH3v/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={15}/></a></div></div>
