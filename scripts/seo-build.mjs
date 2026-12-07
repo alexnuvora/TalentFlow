@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {deflateSync} from 'node:zlib';
 import {loadEnv} from 'vite';
+import {prerenderHome} from './prerender-home.mjs';
 import {crawlLinks,crawlDetails,crawlFaqs,guideSlug,guideIntro,guideQuestions,guideChecklist,homeMeta} from './seo-content.mjs';
 import {homeSchema,homeFaqs,homeEmployerDetails} from '../src/lib/homeSeo.mjs';
 import {employerSchema} from '../src/lib/employerSeo.mjs';
@@ -154,6 +155,7 @@ async function writeRoute(route,html){
 }
 
 const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
+await fs.writeFile(path.join(dist,'spa.html'),template.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
 const rows=await jobs();
 const organization={'@id':`${base}/#organization`};
 const service=(name,route,description,area='United Kingdom')=>({
@@ -198,8 +200,10 @@ const staticPages=[
 ];
 
 const homeImage=await writeSocialCard('/',homePage.title);
-const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails}).replace('</head>','<link rel="preload" as="image" media="(max-width: 850px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="640px" fetchpriority="high"><link rel="preload" as="image" media="(min-width: 850.01px)" href="/images/vorlen-hero-colleague.webp" fetchpriority="high"></head>');
-await fs.writeFile(path.join(dist,'index.html'),homeHtml);
+const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails}).replace('</head>','<link rel="preload" as="image" media="(max-width: 850px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="480px" fetchpriority="high"><link rel="preload" as="image" media="(min-width: 850.01px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="100vw" fetchpriority="high"></head>');
+const renderedHome=await prerenderHome(homeHtml);
+if(!renderedHome.includes('data-home-prerender="true"'))throw new Error('Homepage prerender injection failed');
+await fs.writeFile(path.join(dist,'index.html'),renderedHome);
 
 for(const page of staticPages){
   const image=await writeSocialCard(page.route,page.title);

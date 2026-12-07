@@ -29,7 +29,7 @@ export default function MarketingHeader(){
  },[]);
  const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname));
  const overlay=['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname);
- const [blend,setBlend]=useState(()=>overlay&&window.scrollY<=8);
+ const [blend,setBlend]=useState(()=>overlay);
  const host=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null);
  const closeDropdowns=()=>host.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(el=>{el.open=false});
  useEffect(()=>{setOpen(false);closeDropdowns();if(location.hash==='#specialisms')requestAnimationFrame(()=>document.getElementById('specialisms')?.scrollIntoView())},[location.pathname,location.search,location.hash]);
@@ -38,6 +38,8 @@ export default function MarketingHeader(){
   let frame=0;
   const measure=()=>{
    frame=0;
+   // The homepage hero's top state is known; avoid synchronous layout and hit-testing on first paint.
+   if(location.pathname==='/'&&window.scrollY<=8){setBlend(true);setDark(true);return}
    const bar=host.current?.querySelector('header');
    if(!bar)return;
    const barHeight=bar.getBoundingClientRect().height;

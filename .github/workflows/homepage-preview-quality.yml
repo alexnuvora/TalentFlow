@@ -5,6 +5,11 @@ on:
     paths:
       - 'src/pages/Landing.tsx'
       - 'src/main.tsx'
+      - 'src/entry-home-ssr.tsx'
+      - 'scripts/prerender-home.mjs'
+      - 'scripts/seo-verify.mjs'
+      - 'vite.config.ts'
+      - 'tests/browser/prerender-home.mjs'
       - 'src/base.css'
       - 'src/components/WorkspaceGates.tsx'
       - 'src/components/LegacyRouteStyles.tsx'
@@ -82,6 +87,12 @@ jobs:
           curl -fsS http://127.0.0.1:4173 >/dev/null
           node tests/browser/session-persistence.mjs
           node tests/browser/homepage-smoke.mjs
+      - name: Verify built homepage hydration and initial HTML
+        run: |
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4174 --strictPort > /tmp/vorlen-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4174 >/dev/null && break; sleep 1; done
+          node tests/browser/prerender-home.mjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:

@@ -36,8 +36,8 @@
       "destination": "https://mzkaodoruhklzluikagy.supabase.co/functions/v1/provider-oauth/callback"
     },
     {
-      "source": "/((?!api/|assets/|.*\\.[a-zA-Z0-9]+$).*)",
-      "destination": "/index.html"
+      "source": "/((?!api/|assets/|.*\\.[a-zA-Z0-9]+$).+)",
+      "destination": "/spa.html"
     }
   ],
   "redirects": [

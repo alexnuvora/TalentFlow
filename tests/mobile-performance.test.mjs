@@ -12,7 +12,7 @@ test('mobile hero sizes are preloaded with matching responsive sources',()=>{
   assert.ok(statSync(new URL('../'+file,import.meta.url)).size<82722);
   assert.ok(home.includes('hero-'+width+'.webp '+width+'w'));assert.ok(seo.includes('hero-'+width+'.webp '+width+'w'));
  }
- assert.match(home,/sizes="640px"/);assert.match(seo,/imagesizes="640px"/);
+ assert.match(home,/sizes="480px"/);assert.match(seo,/imagesizes="480px"/);
 });
 test('homepage uses only public fields and anonymous request; auth remains in guarded chunk',()=>{
  const app=read('src/App.tsx'),home=read('src/pages/Landing.tsx'),jobs=read('src/lib/homepageJobs.ts');

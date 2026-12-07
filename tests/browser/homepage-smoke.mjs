@@ -70,7 +70,7 @@ try{
    for(const link of await page.locator('.vh-footer-links a').all()){const rect=await link.boundingBox();assert.ok(rect&&rect.height>=24&&rect.width>=24,'footer link target must be at least 24px')}
    assert.equal(await page.locator('img.vh-hero-photo').getAttribute('fetchpriority'),'high');
    await page.locator('img.vh-hero-photo').evaluate(img=>img.decode());
-   assert.ok(await page.locator('img.vh-hero-photo').evaluate((img,mobile)=>mobile?img.currentSrc.includes('/home-optimized/hero-'):img.currentSrc.endsWith('/vorlen-hero-colleague.webp'),width<=850));
+   assert.ok(await page.locator('img.vh-hero-photo').evaluate((img,mobile)=>img.currentSrc.includes('/home-optimized/hero-')||(!mobile&&img.currentSrc.endsWith('/vorlen-hero-colleague.webp')),width<=850));
    for(const img of await page.locator('img[src*="home-optimized"]').all()){await img.scrollIntoViewIfNeeded();await img.evaluate((el)=>el.decode());assert.ok(await img.evaluate(el=>el.naturalWidth>0&&el.currentSrc.includes('home-optimized')),'responsive image loaded')}
    if(width<=600){const group=page.locator('.vh-resource-group').first();const trigger=group.getByRole('button');assert.equal(await trigger.getAttribute('aria-expanded'),'false');await trigger.click();assert.equal(await trigger.getAttribute('aria-expanded'),'true');await trigger.click();}
    const faq=page.locator('.vh-home-faq details').first();

@@ -1,5 +1,5 @@
 import {Link} from 'react-router-dom';
-import {useEffect,useState} from 'react';
+import {useState} from 'react';
 import {ArrowRight,ChevronDown,Mail,MapPin,Linkedin,Facebook} from 'lucide-react';
 import VorlenBrand from './VorlenBrand';
 import DirectoryVerificationBadge from './DirectoryVerificationBadge';
@@ -8,7 +8,7 @@ import {CookieSettingsLink} from './WebsitePrivacy';
 import {homeResourceLinks} from '../lib/homeSeo.mjs';
 import '../pages/vorlen-home-reference.css';
 const iconProps={className:'vh-icon','aria-hidden':true as const};
-function ResourceGroup({title,links}:{title:string;links:[string,string][]}){const [mobile,setMobile]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 600px)').matches);const [open,setOpen]=useState(false);useEffect(()=>{const media=window.matchMedia('(max-width: 600px)');const update=()=>setMobile(media.matches);media.addEventListener('change',update);update();return()=>media.removeEventListener('change',update)},[]);return <div className="vh-resource-group"><h3>{mobile?<button type="button" aria-expanded={open} aria-controls={'vh-resource-'+title.replace(/[^a-z]/gi,'').toLowerCase()} onClick={()=>setOpen(v=>!v)}>{title}<ChevronDown {...iconProps}/></button>:title}</h3><div id={'vh-resource-'+title.replace(/[^a-z]/gi,'').toLowerCase()} hidden={mobile&&!open}>{links.map(([to,label])=><Link key={to} to={to}>{label}<ArrowRight {...iconProps}/></Link>)}</div></div>}
+function ResourceGroup({title,links}:{title:string;links:[string,string][]}){const [open,setOpen]=useState(false);const id='vh-resource-'+title.replace(/[^a-z]/gi,'').toLowerCase();return <div className="vh-resource-group" data-expanded={open?'true':'false'}><h3><span className="vh-resource-desktop-title">{title}</span><button className="vh-resource-toggle" type="button" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{title}<ChevronDown {...iconProps}/></button></h3><div id={id} className="vh-resource-links">{links.map(([to,label])=><Link key={to} to={to}>{label}<ArrowRight {...iconProps}/></Link>)}</div></div>}
 export default function MarketingFooter(){return <div className="vorlen-home vh-footer-shell"><footer className="vh-footer"><div className="vh-wrap">
       <div className="vh-footer-brand"><VorlenBrand/><p>A UK recruitment agency connecting great talent with great businesses across key sectors.</p></div>
       <div className="vh-footer-contact"><h3>Get in Touch</h3><a href="mailto:contact@vorlen.co.uk"><Mail {...iconProps}/> contact@vorlen.co.uk</a><p><MapPin {...iconProps}/> Manchester, United Kingdom</p><Link to="/contact">Contact Vorlen</Link></div>
