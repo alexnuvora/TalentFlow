@@ -1,3 +1,4 @@
+import {enquirySubmissionAllowed,enquiryPreviewNotice,enquiryFailureMessage} from '../lib/publicEnquiry.mjs';
 import {trackSiteEvent} from '../lib/siteAnalytics';
 import {getPublicAttribution} from '../lib/publicAttribution.mjs';
 import MarketingHeader from '../components/MarketingHeader';
@@ -19,15 +20,16 @@ const reasons=[
 export default function Contact(){
   const location=useLocation();
   const inFlight=useRef(false);
+  const previewBlocked=!enquirySubmissionAllowed(window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
   const reasonFromSearch=()=>{const value=new URLSearchParams(location.search).get('reason');return value==='candidate'||value==='partner'?value:'employer'};
   const[name,setName]=useState(''),[email,setEmail]=useState(''),[company,setCompany]=useState(''),[reason,setReason]=useState(reasonFromSearch()),[message,setMessage]=useState(''),[sent,setSent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reference,setReference]=useState(''),[website,setWebsite]=useState(''),[roleTitle,setRoleTitle]=useState('');
   useEffect(()=>setSeo({title:'Contact Vorlen | UK Permanent Recruitment',description:'Talk to Vorlen about a permanent vacancy, candidate query or recruitment partnership.',path:'/contact'}),[]);
   useEffect(()=>{setReason(reasonFromSearch())},[location.search]);
   async function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();if(inFlight.current||sent)return;setError('');
+    e.preventDefault();if(inFlight.current||sent||previewBlocked)return;setError('');
     if(name.trim().length<2||message.trim().length<15){setError('Please enter your name and at least 15 characters about your enquiry.');return}
     inFlight.current=true;setBusy(true);
-    try{const {data,error:e}=await supabase.functions.invoke('public-enquiry',{body:{name,email,company,reason,message,website,role_title:reason==='employer'?roleTitle:'',...getPublicAttribution(window.location.pathname,window.location.search,document.referrer,window.location.origin)}});if(e||!data?.ok)throw new Error(data?.error||e?.message||'Unable to submit enquiry.');setReference(data.reference||'');setSent(true);if(reason==='employer'){trackSiteEvent('employer_enquiry');window.dispatchEvent(new CustomEvent('vorlen:employer-enquiry-success',{detail:{reference:data.reference||'',source:'contact-form'}}));}}catch(e){setError(e instanceof Error?e.message:'Unable to submit enquiry.');}finally{inFlight.current=false;setBusy(false)}
+    try{const {data,error:e}=await supabase.functions.invoke('public-enquiry',{body:{name,email,company,reason,message,website,role_title:reason==='employer'?roleTitle:'',...getPublicAttribution(window.location.pathname,window.location.search,document.referrer,window.location.origin)}});if(e||!data?.ok||typeof data.reference!=='string'||!data.reference.trim())throw new Error(await enquiryFailureMessage(data,e));setReference(data.reference);setSent(true);if(reason==='employer'&&import.meta.env.PROD){trackSiteEvent('employer_enquiry');window.dispatchEvent(new CustomEvent('vorlen:employer-enquiry-success',{detail:{reference:data.reference||'',source:'contact-form'}}));}}catch(e){setError(e instanceof Error?e.message:'Unable to submit enquiry.');}finally{inFlight.current=false;setBusy(false)}
   }
 
   return <div className="vorlen-home ve-page vc-page">
@@ -44,7 +46,7 @@ export default function Contact(){
             <fieldset><legend>What can we help with?</legend><div className="vc-reasons">{reasons.map(({value,label,icon:Icon})=><label className={reason===value?'vc-reason active':'vc-reason'} key={value}><input type="radio" name="reason" value={value} checked={reason===value} onChange={()=>setReason(value)}/><Icon aria-hidden="true"/><span>{label}</span></label>)}</div></fieldset>
             <div className="vc-fields"><label>Name *<input name="name" required minLength={2} maxLength={150} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label><label>Email *<input name="email" required type="email" maxLength={250} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label className={reason==='employer'?'':'vc-full'}>Company (optional)<input name="company" maxLength={200} autoComplete="organization" value={company} onChange={e=>setCompany(e.target.value)}/></label>{reason==='employer'&&<label>Vacancy or role (optional)<input name="role_title" maxLength={180} value={roleTitle} onChange={e=>setRoleTitle(e.target.value)} placeholder="e.g. Electrical Design Engineer"/></label>}<label className="vc-full">Tell us what you need *<textarea name="message" required minLength={15} maxLength={5000} rows={4} value={message} onChange={e=>setMessage(e.target.value)} aria-describedby="contact-required-hint" placeholder="A short outline is enough to start."/></label></div>
             <label className="ve-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label>
-            {error&&<p role="alert" aria-live="assertive" className="ve-form-error">{error}</p>}<button className="ve-button ve-button-primary" type="submit" disabled={busy}>{busy?'Sending enquiry…':'Send enquiry'} <ArrowRight className="ve-arrow" aria-hidden="true"/></button>
+            {previewBlocked&&<p role="note" className="vc-hint">{enquiryPreviewNotice}</p>}{error&&<p role="alert" aria-live="assertive" className="ve-form-error">{error}</p>}<button className="ve-button ve-button-primary" type="submit" disabled={busy||previewBlocked}>{busy?'Sending enquiry…':previewBlocked?'Enquiries unavailable':'Send enquiry'} <ArrowRight className="ve-arrow" aria-hidden="true"/></button>
             <p className="vc-note">By contacting Vorlen you are providing information so we can respond to your enquiry. See our <Link to="/privacy">privacy notice</Link>.</p>
           </form>}
         </div>
