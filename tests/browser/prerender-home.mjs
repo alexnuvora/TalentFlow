@@ -23,7 +23,7 @@ try{
   const hero=staticPage.locator('img.vh-hero-photo');await hero.evaluate(img=>img.decode());
   const heroSrc=await hero.evaluate(img=>img.currentSrc);
   assert.equal(heroSrc.startsWith('data:image/webp;base64,'),width<=850,'mobile selects embedded photo; desktop selects external responsive photo');
-  assert.equal(await staticPage.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/home-optimized/hero-'))),width>850,'no duplicate mobile image request');
+  assert.equal(await staticPage.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/home-optimized/hero-')||r.name.endsWith('/images/vorlen-hero-colleague.webp'))),width>850,'no duplicate mobile image request');
   await staticPage.close();
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
