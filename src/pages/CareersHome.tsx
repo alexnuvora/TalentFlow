@@ -21,7 +21,8 @@ export default function CareersHome(){
   async function loadJobs(){setLoading(true);setError(false);const r=await publicSupabase.from('jobs').select('id,slug,title,location,employment_type,description,commission_text,minimum_remuneration_text,salary_min,salary_max,pay_interval,application_mode').eq('status','published').order('created_at',{ascending:false});setJobs(r.data||[]);setError(!!r.error);setLoading(false)}
   useEffect(()=>{setSeo({title:'Recruitment opportunities | Vorlen Careers',description:'Explore current vacancies and clearly labelled candidate-pool opportunities managed through Vorlen.',path:'/careers'});void loadJobs()},[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();
-  const filtered=jobs.filter(j=>(j.title+' '+(j.description||'')).toLowerCase().includes(query.toLowerCase())&&String(j.location||'').toLowerCase().includes(place.toLowerCase())&&(!type||j.employment_type===type));
+  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean).map(term=>term.length>3&&term.endsWith('s')?term.slice(0,-1):term);
+  const filtered=jobs.filter(j=>terms.every(term=>(j.title+' '+(j.description||'')).toLowerCase().includes(term))&&String(j.location||'').toLowerCase().includes(place.trim().toLowerCase())&&(!type||j.employment_type===type));
   const pay=(j:Opportunity)=>j.minimum_remuneration_text||((j.salary_min||j.salary_max)?([j.salary_min!=null?'£'+Number(j.salary_min).toLocaleString('en-GB'):null,j.salary_max!=null?'£'+Number(j.salary_max).toLocaleString('en-GB'):null].filter(Boolean).join(' – ')+(j.pay_interval?' / '+j.pay_interval:'')):j.commission_text||'Pay details in the role brief');
   const excerpt=(s:string|null)=>{const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length>185?clean.slice(0,182)+'…':clean};
 
