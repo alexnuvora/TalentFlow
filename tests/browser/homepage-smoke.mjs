@@ -78,7 +78,7 @@ try{
    await page.getByRole('heading',{name:'No matching opportunities.'}).waitFor();
    await page.getByRole('button',{name:'Clear filters'}).click();
    assert.equal(await page.locator('.ce-list .ce-job').count(),2);
-   assert.equal(await page.locator('.ce-job-link').first().getAttribute('href'),'/careers/electrical-engineer-manchester');
+   assert.equal(await page.locator('.ce-job-link').first().getAttribute('href'),'/careers/electrical-engineer-manchester-bfaa55f4');
    await page.screenshot({path:'homepage-qa/careers-'+width+'.png',fullPage:true,animations:'disabled'});
    await assertNoOverflow(page,'careers '+width);
    assert.equal(await page.locator('.vh-header-shell').count(),1);

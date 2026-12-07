@@ -27,8 +27,8 @@ export default function CareersHome(){
   const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean).map(term=>term.length>3&&term.endsWith('s')?term.slice(0,-1):term);
   const filtered=jobs.filter(j=>terms.every(term=>(j.title+' '+(j.description||'')).toLowerCase().includes(term))&&String(j.location||'').toLowerCase().includes(place.trim().toLowerCase())&&(!type||j.employment_type===type));
-  const ordered=[...filtered].sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'en-GB'):sort==='salary'?(b.salary_max??b.salary_min??-1)-(a.salary_max??a.salary_min??-1):sort==='recent'?0:terms.reduce((score,term)=>score+Number(b.title.toLowerCase().includes(term))-Number(a.title.toLowerCase().includes(term)),0));
-  const pay=(j:Opportunity)=>j.minimum_remuneration_text||((j.salary_min||j.salary_max)?([j.salary_min!=null?'£'+Number(j.salary_min).toLocaleString('en-GB'):null,j.salary_max!=null&&j.salary_max!==j.salary_min?'£'+Number(j.salary_max).toLocaleString('en-GB'):null].filter(Boolean).join(' – ')+(j.pay_interval?' / '+j.pay_interval:'')):j.commission_text||'Not specified');
+  const ordered=[...filtered].sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'en-GB'):sort==='recent'?0:terms.reduce((score,term)=>score+Number(b.title.toLowerCase().includes(term))-Number(a.title.toLowerCase().includes(term)),0));
+  const pay=(j:Opportunity)=>j.minimum_remuneration_text||((j.salary_min||j.salary_max)?([j.salary_min!=null?'£'+Number(j.salary_min).toLocaleString('en-GB'):null,j.salary_max!=null&&j.salary_max!==j.salary_min?'£'+Number(j.salary_max).toLocaleString('en-GB'):null].filter(Boolean).join(' – ')+(j.pay_interval?' per '+j.pay_interval:'')):j.commission_text||'Not specified');
   const locations=[...new Set(jobs.map(j=>j.location).filter((value):value is string=>Boolean(value)))].sort();
   const excerpt=(s:string|null)=>{const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length>185?clean.slice(0,182)+'…':clean};
 
@@ -46,7 +46,7 @@ export default function CareersHome(){
         </form>
         <div className="ce-opportunities-head">
           <div className="ce-heading-group"><h2 id="ce-heading" tabIndex={-1}>Opportunities</h2><p className="ce-count" role="status">{loading?'Loading…':error?'Unavailable':String(filtered.length)+' matching '+(filtered.length===1?'role':'roles')}</p></div>
-          <label className="ce-sort"><span>Sort:</span><select aria-label="Sort opportunities" value={sort} onChange={e=>setSort(e.target.value)}><option value="relevant">Most relevant</option><option value="recent">Newest first</option><option value="salary">Highest salary</option><option value="title">Job title A–Z</option></select><ChevronDown size={15} aria-hidden="true"/></label>
+          <label className="ce-sort"><span>Sort:</span><select aria-label="Sort opportunities" value={sort} onChange={e=>setSort(e.target.value)}><option value="relevant">Most relevant</option><option value="recent">Newest first</option><option value="title">Job title A–Z</option></select><ChevronDown size={15} aria-hidden="true"/></label>
         </div>
         <div className="ce-list" aria-live="polite">
           {loading&&<div role="status" aria-label="Loading opportunities">{[1,2,3].map(n=><article key={n} className="ce-job" style={{opacity:.5}}><span className="ce-job-index">—</span><div className="ce-job-main"><h3>Loading vacancy…</h3><p>Retrieving the latest published opportunities</p></div></article>)}</div>}
@@ -66,7 +66,7 @@ export default function CareersHome(){
 
       <section className="ve-cta" data-nav-theme="dark">
         <div className="ve-wrap"><div className="ce-cta-copy"><p className="ve-eyebrow">Not ready to apply?</p><h2>Want to know more about applying through Vorlen?</h2></div>
-        <Link className="ve-button ve-button-primary" to="/candidates">Candidate guide <ArrowRight size={15}/></Link></div>
+        <Link className="ve-button ve-button-primary" to="/candidates">Candidate guide <ArrowRight size={15} aria-hidden="true"/></Link></div>
       </section>
     </main>
     <CareersFooter/>
