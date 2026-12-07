@@ -12,7 +12,8 @@ export function CookieSettingsLink(){
 export default function WebsitePrivacy(){
  const location=useLocation();
  const publicPage=isPublicPrivacyPage(location.pathname);
- const [choice,setChoice]=useState(()=>publicPage?readConsent():null);
+ // Match static markup during hydration; consent is read in the existing effect before any optional tracking.
+ const [choice,setChoice]=useState<ReturnType<typeof readConsent>>(null);
  const [open,setOpen]=useState(false),[custom,setCustom]=useState(false),[analytics,setAnalytics]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null);
  const returnFocus=useRef<HTMLElement|null>(null);

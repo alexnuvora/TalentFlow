@@ -35,7 +35,7 @@ for (const route of publicRoutes) {
   assert.ok(urls.includes(canonical), 'Missing sitemap URL: '+canonical);
   const html = await read(route === '/' ? 'index.html' : route.slice(1) + '/index.html');
   assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"'), 'Missing canonical: ' + route);
-  assert.match(html, /<h1[^>]*>[^<]+<\/h1>/, 'Missing crawlable H1: ' + route);
+  assert.match(html, /<h1\b[^>]*>[\s\S]+?<\/h1>/, 'Missing crawlable H1: ' + route);
   assert.equal((html.match(/property="og:url"/g) || []).length, 1, 'Expected exactly one Open Graph URL: ' + route);
   assert.ok(html.includes('property="og:url" content="' + canonical + '"'), 'Incorrect Open Graph URL: ' + route);
   const metaDescriptionTag=html.match(/<meta name="description" content="([^"]*)"/);
@@ -59,7 +59,7 @@ for (const route of publicRoutes) {
   }
   assert.equal((html.match(/name="twitter:title"/g) || []).length, 1, 'Expected exactly one Twitter title: ' + route);
   assert.ok(html.includes('<title>' + (route === '/' ? 'Vorlen | UK Permanent Recruitment Agency for Employers' : html.match(/<title>(.*?)<\/title>/)?.[1]) + '</title>'), 'Missing route title: ' + route);
-  assert.match(html, /<main>/, 'Missing crawlable main: ' + route);
+  assert.match(html, /<main\b[^>]*>/, 'Missing crawlable main: ' + route);
   assert.ok(html.includes('application/ld+json'), 'Missing structured data: '+route);
   assert.ok(!/<meta name="robots" content="noindex/i.test(html), 'Public route noindexed: ' + route);
 }
@@ -77,6 +77,13 @@ for (const url of urls) {
 }
 assert.ok(urls.includes(base + '/our-approach'), 'Missing methodology page in sitemap');
 const homeHtml = await read('index.html');
+assert.match(homeHtml,/data-home-prerender="true"/);
+assert.match(homeHtml,/id="home-title"/);
+assert.match(homeHtml,/class="vh-hero-photo"/);
+const decodedHome=homeHtml.replace(/&#x27;|&#39;|&apos;/g,"'").replace(/&amp;/g,'&');
+const homeAnchors=[...decodedHome.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(m=>[m[1],m[2].replace(/<[^>]+>/g,'').trim()]);
+const hasHomeLink=(route,label)=>homeAnchors.some(([href,text])=>href===route&&text===label);
+
 const homeJson=JSON.parse(homeHtml.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert.ok(homeJson.some(node=>node['@type']==='FAQPage'&&node.mainEntity.length>=8),'Homepage must retain crawlable FAQ schema');
 assert.ok(homeJson.some(node=>node['@type']==='Service'&&node.serviceType==='Permanent recruitment'),'Homepage must retain recruitment Service schema');
@@ -94,12 +101,12 @@ for (const [route,label] of [
   ['/locations/manchester','Recruitment in Manchester'],
   ['/locations/greater-manchester','Recruitment across Greater Manchester']
 ]) {
-  assert.ok(homeHtml.includes('href="'+route+'">'+label+'</a>'), 'Homepage must link directly to '+route);
+  assert.ok(hasHomeLink(route,label), 'Homepage must link directly to '+route);
 }
 const feeHtml=await read('tools/recruitment-fee-calculator/index.html');
 assert.match(feeHtml,/£40,000 salary at 15% gives a £6,000 placement fee/);
 assert.match(feeHtml,/£2,000 before any applicable VAT/);
-assert.ok(homeHtml.includes('href="/tools/recruitment-fee-calculator">Recruitment fee calculator</a>'));
+assert.ok(hasHomeLink("/tools/recruitment-fee-calculator","Recruitment fee calculator"));
 const electricalHtml=await read('sectors/electrical-design-engineer-recruitment/index.html');
 assert.match(electricalHtml,/EPLAN/);
 assert.match(electricalHtml,/technical interviews/);
@@ -110,25 +117,25 @@ const residentialHtml=await read('sectors/childrens-residential-care-recruitment
 assert.match(residentialHtml,/Schedule 2/);
 assert.ok(residentialHtml.includes('https://www.gov.uk/guidance/childrens-homes-recruiting-staff'));
 assert.match(residentialHtml,/registered provider remains responsible/);
-assert.ok(homeHtml.includes('href="/sectors/telesales-recruitment">Telesales recruitment</a>'));
-assert.ok(homeHtml.includes('href="/sectors/childrens-residential-care-recruitment">Children&#39;s residential care recruitment</a>'));
+assert.ok(hasHomeLink("/sectors/telesales-recruitment","Telesales recruitment"));
+assert.ok(hasHomeLink("/sectors/childrens-residential-care-recruitment","Children's residential care recruitment"));
 const hgvGuideHtml=await read('guides/how-to-hire-hgv-drivers/index.html');
 assert.match(hgvGuideHtml,/operator remains responsible/i);
 assert.ok(hgvGuideHtml.includes('https://www.gov.uk/being-a-goods-vehicle-operator/employing-or-using-drivers'));
 const briefHtml=await read('tools/recruitment-brief-template/index.html');
 assert.match(briefHtml,/essential skills/i);
 assert.match(briefHtml,/does not submit your entries/i);
-assert.ok(homeHtml.includes('href="/guides/how-to-hire-hgv-drivers">How to hire HGV drivers</a>'));
-assert.ok(homeHtml.includes('href="/tools/recruitment-brief-template">Recruitment brief template</a>'));
+assert.ok(hasHomeLink("/guides/how-to-hire-hgv-drivers","How to hire HGV drivers"));
+assert.ok(hasHomeLink("/tools/recruitment-brief-template","Recruitment brief template"));
 const transportHtml=await read('sectors/transport-logistics-recruitment-cheshire/index.html');
 assert.match(transportHtml,/fleet coordinator/i);
 assert.match(transportHtml,/Warrington, Widnes/i);
-assert.ok(homeHtml.includes('href="/sectors/transport-logistics-recruitment-cheshire">Transport and logistics recruitment in Cheshire</a>'));
+assert.ok(hasHomeLink("/sectors/transport-logistics-recruitment-cheshire","Transport and logistics recruitment in Cheshire"));
 const driverHtml=await read('sectors/hgv-driver-recruitment/index.html');
 assert.match(driverHtml,/Class 1 and Class 2/);
 assert.match(driverHtml,/15%/);
 assert.match(driverHtml,/temporary shift cover/);
-assert.ok(homeHtml.includes('href="/sectors/hgv-driver-recruitment">HGV driver recruitment</a>'),'Homepage must link to permanent HGV recruitment');
+assert.ok(hasHomeLink("/sectors/hgv-driver-recruitment","HGV driver recruitment"),'Homepage must link to permanent HGV recruitment');
 const serviceHtml = await read('services/permanent-recruitment/index.html');
 const articleHtml = await read('guides/choosing-a-recruitment-agency/index.html');
 const employerGuideHtml=await read('guides/employer-recruitment-questions/index.html');

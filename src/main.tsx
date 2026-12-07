@@ -1,8 +1,16 @@
 import React from 'react';
-import {createRoot} from 'react-dom/client';
+import {createRoot,hydrateRoot} from 'react-dom/client';
 import './base.css';
-import App from './App';import {ToastProvider} from './components/Ui';
+import App from './App';
+import {ToastProvider} from './components/Ui';
 import {ErrorBoundary} from './components/ErrorBoundary';
-
-createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><ToastProvider><App/></ToastProvider></ErrorBoundary></React.StrictMode>);
-
+const root=document.getElementById('root')!;
+function tree(Landing?:React.ComponentType){return <React.StrictMode><ErrorBoundary><ToastProvider><App landing={Landing}/></ToastProvider></ErrorBoundary></React.StrictMode>}
+async function start(){
+ if(root.dataset.homePrerender==='true'&&window.location.pathname==='/'){
+  try{const {default:Landing}=await import('./pages/Landing');hydrateRoot(root,tree(Landing));return}
+  catch(error){console.error('Homepage hydration setup failed',error)}
+ }
+ createRoot(root).render(tree());
+}
+void start();

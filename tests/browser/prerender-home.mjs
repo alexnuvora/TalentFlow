@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base='http://127.0.0.1:4174';
+const html=await (await fetch(base)).text();
+assert.match(html,/data-home-prerender="true"/);
+assert.match(html,/id="home-title"/);
+const browser=await chromium.launch({headless:true});
+try{
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});
+  const page=await context.newPage(),errors=[],requests=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error'&&/hydrat|minified React error #4[12]/i.test(m.text()))errors.push(m.text())});
+  page.on('request',request=>requests.push(request.url()));
+  await context.route('https://vorlen-test.invalid/**',r=>r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},json:[]}));
+  await context.route('https://www.bestratedcompany.co.uk/badge/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="64"/>'}));
+  // Inspect actual HTML before any JavaScript; the visible content is not a crawler-only shell.
+  const staticPage=await context.newPage();
+  await staticPage.route('**/*.js',r=>r.abort());
+  await staticPage.goto(base,{waitUntil:'domcontentloaded'});
+  await staticPage.locator('.vh-hero h1').waitFor({state:'visible'});
+  assert.equal(await staticPage.locator('h1').count(),1);
+  await staticPage.close();
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Reject optional',exact:true}).click();
+  await page.getByLabel('Job title, keyword or skill').fill('Engineer');
+  await page.getByRole('button',{name:'Search Jobs'}).click();
+  await page.waitForURL('**/careers?**');
+  assert.deepEqual(errors,[]);
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
+  assert.equal(await page.getByRole('button',{name:'Reject optional',exact:true}).count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS production prerender, hydration, responsive layout, search and stored consent '+width);
+  await context.close();
+ }
+}finally{await browser.close()}

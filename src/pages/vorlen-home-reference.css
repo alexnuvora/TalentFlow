@@ -356,3 +356,7 @@
 @media(max-width:850px){.vorlen-home img.vh-hero-photo{left:auto;right:0;width:auto;max-width:none;height:320px;object-fit:contain;object-position:right top;opacity:.42}}
 /* WCAG 2.5.8: retain the existing footer grid but enlarge its link hit areas. */
 .vorlen-home .vh-footer-links a{display:flex;align-items:center;min-height:24px;min-width:24px}
+
+/* Responsive footer controls without viewport-dependent hydration markup. */
+.vorlen-home .vh-footer .vh-resource-group h3 .vh-resource-toggle{display:none}
+@media(max-width:600px){.vorlen-home .vh-footer .vh-resource-group h3 .vh-resource-desktop-title{display:none}.vorlen-home .vh-footer .vh-resource-group h3 .vh-resource-toggle{display:flex}.vorlen-home .vh-footer .vh-resource-group[data-expanded=false] .vh-resource-links{display:none}}
