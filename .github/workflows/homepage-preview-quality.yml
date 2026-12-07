@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - 'src/pages/Landing.tsx'
+      - 'src/pages/SeoLanding.tsx'
+      - 'src/pages/EmployersReference.tsx'
+      - 'src/pages/vorlen-employers-reference.css'
+      - 'src/lib/employerSeo.*'
+      - 'scripts/seo-build.mjs'
+      - 'scripts/seo-content.mjs'
       - 'src/pages/CareersHome.tsx'
       - 'src/pages/vorlen-home-reference.css'
       - 'src/components/MarketingHeader.tsx'

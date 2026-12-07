@@ -32,7 +32,9 @@ export const crawlLinks=[
 
 export const guideSlug='/guides/choosing-a-recruitment-agency';
 
+import {employerFaqs} from '../src/lib/employerSeo.mjs';
 export const crawlFaqs={
+  '/employers':employerFaqs.map(([q,a])=>({q,a})),
   '/guides/employer-recruitment-questions':[
     {q:'How much does a recruitment agency charge in the UK?',a:'Fees depend on the vacancy and the commercial model. Ask for the fee, VAT treatment, payment trigger and any replacement or rebate terms in writing before the search begins.'},
     {q:'When should I pay a recruitment agency?',a:'The payment trigger is set out in the agreed terms. Check whether the fee becomes due on acceptance, the candidate start date or another defined event, and make sure the wording is clear before work begins.'},

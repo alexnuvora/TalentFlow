@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {employerFaqs,employerGuidance,employerSchema} from '../src/lib/employerSeo.mjs';
+import {crawlDetails,crawlFaqs} from '../scripts/seo-content.mjs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('employer reference layout retains crawl content, original FAQs, links and schema',()=>{
+ assert.deepEqual(employerGuidance,crawlDetails['/employers']);
+ assert.deepEqual(employerFaqs.map(([q,a])=>({q,a})),crawlFaqs['/employers']);
+ assert.equal(employerFaqs.length,6);
+ for(const q of ['What kind of recruitment does Vorlen provide?','Does Vorlen send CVs without reviewing candidates?','Can we talk before formally engaging?'])assert.ok(employerFaqs.some(([question])=>q===question));
+ const schema=employerSchema();assert.equal(schema[0].serviceType,'Permanent recruitment for employers');assert.equal(schema[0].provider['@id'],'https://www.vorlen.co.uk/#organization');assert.equal(schema[1].mainEntity.length,6);assert.equal(schema[2]['@type'],'BreadcrumbList');
+ const page=read('src/pages/EmployersReference.tsx');for(const symbol of ['page.intro','page.audience','page.points.map','page.sections.map','employerGuidance.map','employerFaqs.map','related.map','/tools/recruitment-fee-calculator','/tools/recruitment-brief-template','/contact?reason=employer','<MarketingHeader/>','<MarketingFooter/>'])assert.ok(page.includes(symbol),symbol);
+ assert.match(read('src/pages/SeoLanding.tsx'),/pathname==='\/employers'\?employerSchema\(\)/);
+ assert.match(read('scripts/seo-build.mjs'),/jsonLd:employerSchema\(base\)/);
+});

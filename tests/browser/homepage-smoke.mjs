@@ -71,6 +71,20 @@ try{
    await assertNoOverflow(page,'careers '+width);
    assert.equal(await page.locator('.vh-header-shell').count(),1);
    assert.equal(await page.locator('.vh-footer-shell').count(),1);
+   await page.goto(base+'/employers',{waitUntil:'domcontentloaded'});
+   await page.locator('.ve-hero h1').waitFor();
+   await assertNoOverflow(page,'employers '+width);
+   assert.equal(await page.locator('h1').count(),1);
+   assert.equal(await page.locator('.ve-step').count(),4);
+   assert.equal(await page.locator('.ve-resource').count(),2);
+   assert.equal(await page.locator('.ve-faq-list details').count(),6);
+   assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-fee-calculator"]').count(),1);
+   assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-brief-template"]').count(),1);
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
+   await page.locator('.ve-faq-list details').first().locator('summary').click();
+   assert.equal(await page.locator('.ve-faq-list details').first().getAttribute('open'),'');
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await page.screenshot({path:'homepage-qa/employers-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'JavaScript errors '+width);
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}
