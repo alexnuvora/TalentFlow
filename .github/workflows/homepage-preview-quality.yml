@@ -4,6 +4,14 @@ on:
     branches: [main]
     paths:
       - 'src/pages/Landing.tsx'
+      - 'src/pages/Careers.tsx'
+      - 'src/pages/CandidateTerms.tsx'
+      - 'src/pages/Accessibility.tsx'
+      - 'src/pages/Privacy.tsx'
+      - 'src/pages/VorlenConnectPrivacy.tsx'
+      - 'src/pages/CampaignLanding.tsx'
+      - 'src/pages/NotFound.tsx'
+      - 'src/pages/AuthShell.tsx'
       - 'src/pages/About.tsx'
       - 'src/pages/CareersHome.tsx'
       - 'src/pages/vorlen-public-refresh.css'

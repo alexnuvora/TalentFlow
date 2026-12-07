@@ -110,3 +110,23 @@
 .legal-public.vs-legal .privacy-document,.legal-public.vs-legal .privacy-contents{border-radius:7px;box-shadow:none}
 @media(max-width:850px){.vs-job .job-layout-v2{width:calc(100% - 40px)}}
 @media(max-width:560px){.vs-job .job-layout-v2{width:calc(100% - 32px)}.legal-public.vs-legal:not(.privacy-notice-page)>main{padding:24px 16px 36px}}
+
+.vs-campaign.customer-public{background:#f8f6f1;color:#17241a;font-family:Arial,Helvetica,sans-serif}
+.vs-campaign.customer-public>.public{max-width:none;padding:0;width:100%;margin:0}
+.vs-campaign .campaign-hero{background:#073b2a!important;color:#fff!important;border-radius:0!important;margin:0!important;padding:32px max(20px,5vw)!important;box-shadow:none!important}
+.vs-campaign .campaign-hero h1{color:white!important;font-size:clamp(30px,4vw,52px);line-height:1.1;overflow-wrap:anywhere}
+.vs-campaign .campaign-hero p{color:white!important}
+.vs-campaign .campaign-hero .public-pill{background:#c4ef43;color:#073b2a}
+.vs-campaign .public-jobs .card{border-radius:7px;box-shadow:none}
+.vs-campaign .public-trust,.vs-campaign .public-jobs{width:min(1440px,calc(100% - 64px));margin-inline:auto}
+.vs-campaign .public-jobs{padding-bottom:30px}
+.vs-campaign .text-link{color:#124936;text-decoration:underline}
+.vs-auth.customer-auth{background:#f8f6f1;font-family:Arial,Helvetica,sans-serif}
+.vs-auth .auth-story{background:#073b2a}.vs-auth .auth-heading>small{color:#073b2a}
+.vs-auth .auth-story-copy>small{color:#c4ef43}
+.vs-auth .auth-panel button[type=submit]{background:#c4ef43;color:#073b2a;border-radius:7px}
+.vs-notfound .vs-error{padding-block:48px 64px;min-height:45vh}
+.vs-notfound .vs-error h1{font-size:clamp(32px,4vw,52px);line-height:1.15;color:var(--ve-green);margin-bottom:12px}
+.vs-notfound .vs-error p{margin-bottom:12px}.vs-notfound .vs-error a{color:#124936;text-decoration:underline}
+@media(max-width:850px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 40px)}}
+@media(max-width:560px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 32px)}}

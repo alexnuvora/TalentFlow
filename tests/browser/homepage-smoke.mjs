@@ -231,6 +231,17 @@ try{
      await page.screenshot({path:'homepage-qa/public-'+path.replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled'});
     }
    }
+   if(width===390||width===1440){
+    for(const path of ['/candidate-terms','/accessibility','/privacy','/vorlen-connect/privacy','/login','/forgot-password','/unknown-design-test']){
+     await page.goto(base+path,{waitUntil:'domcontentloaded'});
+     await page.locator('h1').waitFor();
+     await assertNoOverflow(page,path+' '+width);
+     assert.equal(await page.locator('h1').count(),1,path);
+     if(!['/login','/forgot-password'].includes(path))assert.equal(await page.locator('.vh-footer-shell').count(),1,path+' footer');
+     await page.screenshot({path:'homepage-qa/public-'+path.replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled'});
+    }
+    assert.deepEqual(errors,[],'public document and authentication route errors '+width);
+   }
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}
  }
