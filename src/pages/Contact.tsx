@@ -11,9 +11,9 @@ import {setSeo} from '../lib/seo';
 import {supabase} from '../lib/supabase';
 
 const reasons=[
-  {value:'employer',label:'I need to hire',icon:BriefcaseBusiness},
-  {value:'candidate',label:'I have a candidate or application question',icon:Users},
-  {value:'partner',label:'I want to discuss the partner network',icon:Network}
+  {value:'employer',label:'Hiring talent',icon:BriefcaseBusiness},
+  {value:'candidate',label:'Candidate enquiry',icon:Users},
+  {value:'partner',label:'Recruitment partnership',icon:Network}
 ];
 
 export default function Contact(){

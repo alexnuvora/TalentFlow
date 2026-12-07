@@ -20,6 +20,7 @@ on:
       - 'src/pages/vorlen-home-reference.css'
       - 'src/components/MarketingHeader.tsx'
       - 'src/components/MarketingFooter.tsx'
+      - 'src/components/WebsitePrivacy.tsx'
       - 'src/lib/homeSeo.*'
       - 'tests/browser/homepage-smoke.mjs'
       - '.github/workflows/homepage-preview-quality.yml'

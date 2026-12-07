@@ -162,6 +162,21 @@ try{
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.vh-footer-shell').count(),1);
    const contactForm=page.locator('.vc-form');
+   assert.deepEqual(await contactForm.locator('.vc-reason span').allTextContents(),['Hiring talent','Candidate enquiry','Recruitment partnership']);
+   if(width<=850){
+    const buttonSize=await contactForm.getByRole('button',{name:'Send enquiry',exact:true}).evaluate(el=>({button:el.getBoundingClientRect().width,form:el.closest('form').getBoundingClientRect().width}));
+    assert.ok(Math.abs(buttonSize.button-buttonSize.form)<=1,'full-width contact submit '+width);
+   }
+   assert.equal(await page.locator('.cookie-settings-floating').count(),0,'no redundant floating cookie control');
+   const footerSettings=page.locator('footer').getByRole('button',{name:'Cookie settings',exact:true});
+   assert.equal(await footerSettings.count(),1);
+   await footerSettings.focus();
+   await page.keyboard.press('Enter');
+   await page.getByRole('heading',{name:'Privacy preferences',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Reject optional',exact:true}).click();
+   await page.locator('.website-privacy').waitFor({state:'hidden'});
+   await page.waitForFunction(()=>document.activeElement?.matches('footer .cookie-settings-link'));
+   assert.equal(await page.locator('.cookie-settings-floating').count(),0);
    assert.equal(await contactForm.locator('input[value="candidate"]').isChecked(),true);
    assert.equal(await contactForm.locator('input[name="role_title"]').count(),0);
    await contactForm.locator('input[value="partner"]').check();
