@@ -46,14 +46,14 @@ function searchUrl(q='',location='',type=''){
 export default function Landing(){
   const navigate=useNavigate();
   const [jobs,setJobs]=useState<PublicJob[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
-  useEffect(()=>{let active=true;const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),8000);getHomepageJobs(controller.signal).then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}});return()=>{active=false;window.clearTimeout(timer);controller.abort()}},[]);
+  useEffect(()=>{let active=true;const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),8000);getHomepageJobs(controller.signal).then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}}).finally(()=>window.clearTimeout(timer));return()=>{active=false;window.clearTimeout(timer);controller.abort()}},[]);
   useEffect(()=>setSeo({title:homeMeta.title,description:homeMeta.description,path:'/',jsonLd:homeSchema()}),[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter((t):t is string=>Boolean(t)))].sort();
   const featured=jobs.filter(j=>j.application_mode!=='register_interest').slice(0,3);
   return <div className="vorlen-home">
     <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
-      <section data-nav-theme="dark" className="vh-hero" aria-labelledby="home-title"><img className="vh-hero-photo" src="/images/vorlen-hero-colleague.webp" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/><div className="vh-wrap">
+      <section data-nav-theme="dark" className="vh-hero" aria-labelledby="home-title"><picture><source media="(max-width: 850px)" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="640px"/><img className="vh-hero-photo" src="/images/vorlen-hero-colleague.webp" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/></picture><div className="vh-wrap">
         <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Find Your Next <span>Opportunity</span></h1><p>Browse the latest jobs, take the next step in your career and get expert support from a recruitment partner who puts people first.</p></div>
         <form className="vh-search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
           <div className="vh-search-fields">
