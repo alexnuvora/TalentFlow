@@ -169,3 +169,65 @@
  .vorlen-home .vh-quick-actions a{min-height:40px}
 }
 @media(max-width:360px){.vorlen-home .vh-header .vh-brand{font-size:18px}.vorlen-home .vh-header .vh-brand-mark{width:25px}.vorlen-home .vh-header .vh-btn{font-size:11px;padding:6px}.vorlen-home .vh-header .vh-btn .vh-icon{display:none}.vorlen-home .vh-header .vh-wrap{width:calc(100% - 24px)}}
+
+/* Original adaptive sticky overlay: opaque enough for text contrast, no scroll jumps. */
+.vorlen-home.vh-header-shell{position:sticky;top:0;z-index:1100;background:transparent;isolation:auto}
+.vorlen-home.vh-header-shell.vh-header-overlay{height:0;min-height:0;overflow:visible}
+.vorlen-home.vh-header-shell .vh-header{background:rgba(248,247,244,.98);color:#14251d;border-bottom:1px solid #e6e4df;transition:background-color .18s,color .18s,border-color .18s;backdrop-filter:blur(12px)}
+.vorlen-home.vh-header-shell.vh-header-dark .vh-header{background:rgba(3,46,32,.94);color:#fff;border-color:rgba(255,255,255,.16)}
+.vorlen-home.vh-header-shell.vh-header-dark .vh-brand,.vorlen-home.vh-header-shell.vh-header-dark .vh-brand-mark,.vorlen-home.vh-header-shell.vh-header-dark .vh-menu-toggle{color:#fff}
+.vorlen-home.vh-header-shell.vh-header-dark .vh-nav>a,.vorlen-home.vh-header-shell.vh-header-dark .vh-nav summary{color:#fff}
+.vorlen-home.vh-header-shell.vh-header-dark .vh-nav>a.vh-active::after{background:var(--lime)}
+.vorlen-home.vh-header-shell .vh-dropdown{color:#14251d;background:#faf9f5}
+.vorlen-home .vh-hero{height:calc(337 * var(--u) + 64px)}
+.vorlen-home .vh-hero-copy{top:calc(23 * var(--u) + 64px)}
+.vorlen-home .vh-hire-card{top:calc(46 * var(--u) + 64px)}
+.vorlen-home .vh-hero-photo{background-image:url('/images/vorlen-hero-colleague.webp');background-size:cover;background-position:center 40%}
+.vorlen-home .vh-hero:before{background:linear-gradient(110deg,#073827,#0b422f)}
+.vorlen-home .vh-job-grid>a.vh-job-card{color:var(--ink);text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+.vorlen-home .vh-job-grid>a.vh-job-card:hover{border-color:#6f9259;background:#f2f4e9}
+.vorlen-home .vh-job-grid>a.vh-job-card:focus-visible{outline:2px solid #579526;outline-offset:3px}
+.vorlen-home .vh-job-grid>a.vh-job-card:hover .vh-job-open{background:#d4f86d}
+.vorlen-home .vh-trust-link{margin-top:9px;font-size:12px}
+.vorlen-home .vh-footer .vh-resource-group h3 button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;color:#e3efdf;font-size:15px;font-weight:700;text-align:left;padding:0;width:100%;min-height:44px}
+.vorlen-home .vh-footer .vh-resource-group h3 button[aria-expanded=true] .vh-icon{transform:rotate(180deg)}
+.vorlen-home .vh-footer .vh-resource-group [hidden]{display:none!important}
+@media(min-width:1001px){.vorlen-home .vh-hero{height:calc(365 * var(--u) + 64px);min-height:424px}}
+@media(max-width:850px){
+ .vorlen-home.vh-header-shell .vh-header{height:60px}
+ .vorlen-home .vh-header .vh-nav{top:60px;max-height:calc(100dvh - 60px)}
+ .vorlen-home .vh-hero{height:auto;padding:82px 0 18px}
+ .vorlen-home .vh-hero .vh-wrap{gap:14px}
+ .vorlen-home .vh-hero-photo{background-image:url('/images/vorlen-hero-colleague.webp');background-position:right top;background-size:auto 320px;background-repeat:no-repeat;opacity:.42}
+ .vorlen-home .vh-hero-copy h1{font-size:clamp(34px,7vw,48px);margin:8px 0 10px}
+ .vorlen-home .vh-hero-copy p{font-size:14px;line-height:1.45}
+ .vorlen-home .vh-search-box{padding:10px;border-radius:7px}
+ .vorlen-home .vh-search-fields{gap:6px}
+ .vorlen-home .vh-field,.vorlen-home .vh-search-fields .vh-btn{height:44px}
+ .vorlen-home .vh-search-lower{margin-top:8px;gap:6px}
+ .vorlen-home .vh-quick-actions{margin:3px 0 0;padding:5px 0 0}
+ .vorlen-home .vh-quick-actions a{min-height:32px;font-size:12px}
+ .vorlen-home .vh-hire-card{padding:14px}
+ .vorlen-home .vh-hire-card p{font-size:13px}
+ .vorlen-home .vh-hire-card .vh-btn{min-height:44px}
+ .vorlen-home .vh-trust-link{font-size:14px}
+ .vorlen-home .vh-process-intro{margin-bottom:14px}
+ .vorlen-home .vh-process-grid{margin-bottom:16px}
+ .vorlen-home .vh-process-step h3{margin-bottom:5px}
+ .vorlen-home .vh-employer-note{gap:14px}
+}
+@media(max-width:600px){
+ .vorlen-home .vh-footer .vh-recruitment-resources nav{grid-template-columns:1fr;gap:0}
+ .vorlen-home .vh-footer .vh-resource-group h3{padding:0;margin:0;border-bottom:1px solid #577363}
+ .vorlen-home .vh-footer .vh-resource-group{padding:0 0 3px}
+ .vorlen-home .vh-footer .vh-resource-group a{padding-left:8px}
+ .vorlen-home .vh-process-step,.vorlen-home .vh-process-step+.vh-process-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:13px 0}
+ .vorlen-home .vh-step-top{flex-direction:column;justify-content:flex-start;gap:10px;margin:0}
+ .vorlen-home .vh-step-top span{padding:5px 7px}
+ .vorlen-home .vh-process-step h3{font-size:16px}
+ .vorlen-home .vh-process-step p,.vorlen-home .vh-employer-note p{font-size:14px;line-height:1.5}
+ .vorlen-home .vh-employer-note{padding:14px}
+ .vorlen-home .vh-employer-note>div{padding-left:27px}
+ .vorlen-home .vh-home-faq{margin-top:22px;padding-top:18px}
+}
+@media(prefers-reduced-motion:reduce){.vorlen-home.vh-header-shell .vh-header{transition:none}}

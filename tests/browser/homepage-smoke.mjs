@@ -39,6 +39,12 @@ try{
    assert.equal(await page.locator('footer .vh-resource-group a').count(),homeResourceLinks.length);
    assert.equal(await page.locator('main .vh-recruitment-resources').count(),0);
    assert.equal(await page.locator('h1').count(),1);
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark');
+   await page.locator('.vh-specialisms').evaluate(el=>el.scrollIntoView({block:'start'}));
+   await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
+   await page.evaluate(()=>window.scrollTo(0,0));
+   assert.equal(await page.locator('a.vh-job-card').count(),2);
+   if(width<=600){const group=page.locator('.vh-resource-group').first();const trigger=group.getByRole('button');assert.equal(await trigger.getAttribute('aria-expanded'),'false');await trigger.click();assert.equal(await trigger.getAttribute('aria-expanded'),'true');await trigger.click();}
    const faq=page.locator('.vh-home-faq details').first();
    await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
    if(width<=850){const toggle=page.getByRole('button',{name:'Open menu'});await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
