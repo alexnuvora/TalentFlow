@@ -20,16 +20,18 @@ export default function MarketingHeader(){
  useEffect(()=>{
   let frame=0;
   const measure=()=>{
+   frame=0;
    const bar=host.current?.querySelector('header');
    if(!bar)return;
-   const y=Math.min(window.innerHeight-1,Math.max(1,bar.getBoundingClientRect().height/2));
+   const barHeight=bar.getBoundingClientRect().height;
+   const y=Math.min(window.innerHeight-1,Math.max(1,barHeight/2));
    const x=Math.min(window.innerWidth-1,Math.max(1,window.innerWidth*.12));
    const underneath=document.elementsFromPoint(x,y).find(el=>!host.current?.contains(el)&&el!==document.body&&el!==document.documentElement);
    // Use the section surface, not individual cards, icons or buttons beneath the header.
    const surface=underneath?.closest('section,footer,main');
    const hero=document.querySelector<HTMLElement>('.vh-hero,.about-hero,.vp-hero,.ve-hero,.vc-hero');
    const heroRect=hero?.getBoundingClientRect();
-   const atHeroTop=Boolean(overlay&&heroRect&&heroRect.top>=-8&&heroRect.bottom>bar.getBoundingClientRect().height);
+   const atHeroTop=Boolean(overlay&&heroRect&&heroRect.top>=-8&&heroRect.bottom>barHeight);
    let isDark=atHeroTop;
    if(surface&&!atHeroTop){
     if(surface.matches('[data-nav-theme="dark"],.vh-hero,.vh-cta,.vh-footer,.about-hero,.vp-hero,.vp-final,.seo-final-cta'))isDark=true;
@@ -42,7 +44,7 @@ export default function MarketingHeader(){
    setBlend(atHeroTop);
    setDark(isDark);
   };
-  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure)};
   schedule();
   window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
   const observer=new ResizeObserver(schedule);observer.observe(document.body);

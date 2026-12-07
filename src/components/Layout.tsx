@@ -1,3 +1,4 @@
+import '../dashboard-fixes.css';
 import {PartnerNotifications} from './PartnerNotifications';
 import {PartnerManagerNotifications} from './PartnerManagerNotifications';
 import {PartnerChatQuickReply} from './PartnerChatQuickReply';

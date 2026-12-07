@@ -198,7 +198,7 @@ const staticPages=[
 ];
 
 const homeImage=await writeSocialCard('/',homePage.title);
-const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails});
+const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails}).replace('</head>','<link rel="preload" as="image" href="/images/vorlen-hero-colleague.webp" fetchpriority="high"></head>');
 await fs.writeFile(path.join(dist,'index.html'),homeHtml);
 
 for(const page of staticPages){

@@ -350,3 +350,9 @@
 /* One primary lime colour across navigation and public calls to action. */
 .vorlen-home.vh-header-shell .vh-header .vh-btn{background:var(--lime);border-color:var(--lime)}
 .vorlen-home.vh-header-shell .vh-header .vh-btn:hover{background:#d4f86d;border-color:#d4f86d}
+
+/* Match the existing hero crop without relying on CSS image discovery. */
+.vorlen-home img.vh-hero-photo{width:100%;height:100%;object-fit:cover;object-position:center 40%;background:none;pointer-events:none}
+@media(max-width:850px){.vorlen-home img.vh-hero-photo{left:auto;right:0;width:auto;max-width:none;height:320px;object-fit:contain;object-position:right top;opacity:.42}}
+/* WCAG 2.5.8: retain the existing footer grid but enlarge its link hit areas. */
+.vorlen-home .vh-footer-links a{display:flex;align-items:center;min-height:24px;min-width:24px}
