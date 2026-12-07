@@ -2,8 +2,13 @@ import {createServer} from 'vite';
 import {readFile} from 'node:fs/promises';
 export async function prerenderHome(html){
  const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,watch:null}});
+ // Embed the same already-compressed mobile photograph to remove a network round trip.
+ // Desktop retains its responsive external image; the mobile bytes add to the HTML budget.
+ const mobileImage=await readFile(new URL('../dist/images/home-optimized/hero-960.webp',import.meta.url));
+ if(mobileImage.length>24000||mobileImage.toString('ascii',8,12)!=='WEBP')throw new Error('Unexpected mobile hero asset');
+ const mobileHeroSrc='data:image/webp;base64,'+mobileImage.toString('base64');
  let markup;
- try{const {renderHomepage}=await server.ssrLoadModule('/src/entry-home-ssr.tsx');markup=renderHomepage()}
+ try{const {renderHomepage}=await server.ssrLoadModule('/src/entry-home-ssr.tsx');markup=renderHomepage(mobileHeroSrc)}
  finally{await server.close()}
  if(!markup.includes('id="home-title"')||!markup.includes('vh-footer-shell'))throw new Error('Missing rendered homepage');
  // React may emit resource hints when rendering; the document owns the responsive image hints.
@@ -26,7 +31,18 @@ export async function prerenderHome(html){
   // stylesheet location before embedding in the document.
   css+=content.replace(/url\(\s*(["']?)(?!["']|\/|data:|https?:|#)([^)"']+)\1\s*\)/g,(_,quote,value)=>'url("'+new URL(value.trim(),'https://www.vorlen.co.uk/'+file).pathname+'")')+'\n';
  }
- let hints='<style data-home-critical-css="true">'+css+'</style>';
- for(const file of scripts)if(!html.includes('href="/'+file+'"')&&!html.includes('src="/'+file+'"'))hints+='<link rel="modulepreload" fetchpriority="low" crossorigin href="/'+file+'">';
+ // The mobile image is in the HTML itself; never also preload the external mobile fallback.
+ html=html.replace(/<link\b[^>]*rel="preload"[^>]*media="\(max-width: 850px\)"[^>]*>/g,'');
+ // Let the desktop hero start before script fetches. The actual application module
+ // and its dynamic imports still execute normally, without eager parallel chunk hints.
+ const preload=html.match(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g)||[];
+ for(const tag of preload)html=html.replace(tag,'');
+ html=html.replace(/(<meta name="viewport"[^>]*>)/,'$1'+preload.join(''));
+ html=html.replace(/<link\b[^>]*rel="modulepreload"[^>]*>/g,'');
+ const modules=[];
+ html=html.replace(/<script\b[^>]*type="module"[^>]*src="[^"]+"[^>]*><\/script>/g,tag=>{modules.push(tag.replace('<script ','<script fetchpriority="low" '));return ''});
+ if(modules.length!==1)throw new Error('Unexpected homepage entry script count');
+ const hints='<style data-home-critical-css="true">'+css+'</style>';
+ html=html.replace('</body>',modules.join('')+'</body>');
  return html.replace('</head>',hints+'</head>').replace(/<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/,()=>'<div id="root" data-home-prerender="true">'+markup+'</div>');
 }

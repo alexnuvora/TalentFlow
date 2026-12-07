@@ -8,7 +8,10 @@ const root=document.getElementById('root')!;
 function tree(Landing?:React.ComponentType){return <React.StrictMode><ErrorBoundary><ToastProvider><App landing={Landing}/></ToastProvider></ErrorBoundary></React.StrictMode>}
 async function start(){
  if(root.dataset.homePrerender==='true'&&window.location.pathname==='/'){
-  try{const {default:Landing}=await import('./pages/Landing');hydrateRoot(root,tree(Landing));return}
+  try{const {default:Landing}=await import('./pages/Landing');
+   const mobileHeroSrc=root.querySelector('source[data-inline-mobile-hero]')?.getAttribute('srcset')||undefined;
+   const Home=()=> <Landing mobileHeroSrc={mobileHeroSrc}/>;
+   hydrateRoot(root,tree(Home));return}
   catch(error){console.error('Homepage hydration setup failed',error)}
  }
  createRoot(root).render(tree());

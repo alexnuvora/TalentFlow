@@ -5,6 +5,7 @@ import {AppContent} from './App';
 import Landing from './pages/Landing';
 import {ToastProvider} from './components/Ui';
 import {ErrorBoundary} from './components/ErrorBoundary';
-export function renderHomepage(){
- return renderToString(<React.StrictMode><ErrorBoundary><ToastProvider><StaticRouter location="/"><AppContent landing={Landing}/></StaticRouter></ToastProvider></ErrorBoundary></React.StrictMode>);
+export function renderHomepage(mobileHeroSrc:string){
+ const Home=()=> <Landing mobileHeroSrc={mobileHeroSrc}/>;
+ return renderToString(<React.StrictMode><ErrorBoundary><ToastProvider><StaticRouter location="/"><AppContent landing={Home}/></StaticRouter></ToastProvider></ErrorBoundary></React.StrictMode>);
 }
