@@ -20,10 +20,11 @@ await context.route('https://example.test/**',r=>r.fulfill({status:200,contentTy
 try{
  await page.goto(base+'/login');
  await page.getByLabel('Work email').fill('qa-session@example.test');
- await page.getByLabel('Password',{exact:true}).fill('synthetic-password-only');
+ await page.locator('input[autocomplete="current-password"]').fill('synthetic-password-only');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.waitForURL('**/client');
  assert.equal(passwords,1);
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('sb-')&&k.endsWith('-auth-token'))),true,'workspace session stored');
  await page.goto('https://example.test/');
  await page.goto(base+'/');
  await page.locator('.vh-header-shell a[href="/login"]').filter({hasText:'My workspace'}).waitFor({state:'attached'});
@@ -42,4 +43,4 @@ try{
  await page.goto(base+'/login');
  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
  console.log('PASS session restore after leaving site, reload and safe return URL; signed-out login');
-}finally{await context.close();await browser.close()}
+}catch(error){console.error('Session test failed at',page.url(),(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));throw error}finally{await context.close();await browser.close()}
