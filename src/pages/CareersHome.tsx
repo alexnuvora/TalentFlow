@@ -1,17 +1,19 @@
 import {CookieSettingsLink} from '../components/WebsitePrivacy';
 import MarketingHeader from '../components/MarketingHeader';
+import MarketingFooter from '../components/MarketingFooter';
 import {useEffect,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {ArrowRight,ArrowUpRight,BriefcaseBusiness,MapPin,Search} from 'lucide-react';
 import {publicSupabase} from '../lib/supabase';
 import {setSeo} from '../lib/seo';
+import {publicJobSlug} from '../lib/publicJobSlug.mjs';
 import VorlenBrand from '../components/VorlenBrand';
 
 type Opportunity={id:string;slug:string;title:string;location:string|null;employment_type:string;description:string|null;commission_text:string|null;minimum_remuneration_text:string|null;salary_min:number|null;salary_max:number|null;pay_interval:string|null;application_mode?:string};
 
 export function CareersHeader(){return <MarketingHeader/>}
 
-export function CareersFooter(){return <footer className="careers-footer careers-footer-editorial"><div><VorlenBrand/><p>Find work that suits you.</p></div><nav><Link to="/candidates">For candidates</Link><Link to="/privacy">Privacy</Link><Link to="/candidate-terms">Candidate terms</Link><Link to="/accessibility">Accessibility</Link><Link to="/privacy#cookies">Cookie policy</Link><CookieSettingsLink/></nav></footer>}
+export function CareersFooter(){return <MarketingFooter/>}
 
 export default function CareersHome(){
   const [params]=useSearchParams();
@@ -53,7 +55,7 @@ export default function CareersHome(){
         <form className="ce-filter" onSubmit={e=>e.preventDefault()} role="search">
           <label><span>Role or keyword</span><div><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Job title or skill"/></div></label>
           <label><span>Location</span><div><MapPin size={16}/><input value={place} onChange={e=>setPlace(e.target.value)} placeholder="Town, city or remote"/></div></label>
-          <label><span>Type</span><select value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option>{types.map(t=><option key={t}>{t}</option>)}</select></label>
+          <label><span>Type</span><select value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option>{types.map(t=><option key={t} value={t}>{t.replaceAll('_',' ')}</option>)}</select></label>
         </form>
 
         <div className="ce-list" aria-live="polite">
@@ -63,13 +65,13 @@ export default function CareersHome(){
             <span className="ce-job-index">{String(i+1).padStart(2,'0')}</span>
             <div className="ce-job-main">
               <div className="ce-job-meta"><span>{j.application_mode==='register_interest'?'REGISTER INTEREST':j.employment_type?.replaceAll('_',' ')}</span><span>{j.location||'Location not provided'}</span></div>
-              <h3><Link to={'/careers/'+encodeURIComponent(j.slug)}>{j.title}</Link></h3>
+              <h3><Link to={'/careers/'+encodeURIComponent(publicJobSlug(j))}>{j.title}</Link></h3>
               <p>{excerpt(j.description)}</p>
             </div>
             <div className="ce-job-terms"><span>PAY / TERMS</span><p>{excerpt(pay(j))}</p></div>
-            <Link className="ce-job-link" to={'/careers/'+encodeURIComponent(j.slug)} aria-label={'View '+j.title}><ArrowUpRight size={20}/></Link>
+            <Link className="ce-job-link" to={'/careers/'+encodeURIComponent(publicJobSlug(j))} aria-label={'View '+j.title}><ArrowUpRight size={20}/></Link>
           </article>)}
-          {!loading&&!error&&filtered.length===0&&<div className="careers-state"><BriefcaseBusiness size={28}/><h3>No matching opportunities.</h3><p>Try a broader keyword, location or employment type.</p></div>}
+          {!loading&&!error&&filtered.length===0&&<div className="careers-state"><BriefcaseBusiness size={28}/><h3>No matching opportunities.</h3><p>Try a broader keyword, location or employment type.</p><button className="btn" type="button" onClick={()=>{setQuery('');setPlace('');setType('')}}>Clear filters</button></div>}
         </div>
       </section>
 
