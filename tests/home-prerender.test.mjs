@@ -10,3 +10,9 @@ test('real homepage prerender uses the same React content and hydrates only the 
  assert.match(read('scripts/seo-build.mjs'),/await prerenderHome\(homeHtml\)/);
  assert.match(read('scripts/prerender-home.mjs'),/manifest\.json/);
 });
+
+test('homepage inlines its actual compiled CSS and fixture advertises authorization explicitly',()=>{
+ const build=read('scripts/prerender-home.mjs'),fixture=read('tests/browser/performance-fixture.mjs');
+ assert.match(build,/data-home-critical-css="true"/);assert.match(build,/new Set\(\[\.\.\.existing,\.\.\.styles\]\)/);
+ assert.match(fixture,/Access-Control-Allow-Headers','authorization, apikey/);
+});

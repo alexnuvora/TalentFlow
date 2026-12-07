@@ -47,9 +47,21 @@ jobs:
               preset=()
               if [ "$device" = desktop ]; then preset=(--preset=desktop); fi
               npx --no-install lighthouse http://127.0.0.1:4174/ "${preset[@]}" --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-reports/$device-$run.json" --quiet
-              node --input-type=module -e "import fs from 'node:fs';const r=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));console.log('LIGHTHOUSE_RESULT '+JSON.stringify({device:r.configSettings.formFactor,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),warnings:r.runWarnings,metrics:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','speed-index','cumulative-layout-shift','total-byte-weight'].map(k=>[k,r.audits[k]?.numericValue]))}));" "lighthouse-reports/$device-$run.json"
+              node --input-type=module -e "import fs from 'node:fs';const r=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));console.log('LIGHTHOUSE_RESULT '+JSON.stringify({device:r.configSettings.formFactor,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),warnings:r.runWarnings,failedAudits:Object.fromEntries(Object.entries(r.categories).map(([k,c])=>[k,c.auditRefs.filter(x=>r.audits[x.id]?.score!=null&&r.audits[x.id].score<1&&x.weight>0).map(x=>({id:x.id,score:r.audits[x.id].score,value:r.audits[x.id].displayValue}))])),metrics:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','speed-index','cumulative-layout-shift','total-byte-weight'].map(k=>[k,r.audits[k]?.numericValue]))}));" "lighthouse-reports/$device-$run.json"
             done
           done
+      - name: Check 100-point performance and quality target
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          let passed=true;
+          for(const file of fs.readdirSync('lighthouse-reports').filter(f=>f.endsWith('.json'))){
+            const report=JSON.parse(fs.readFileSync('lighthouse-reports/'+file,'utf8'));
+            const misses=Object.entries(report.categories).filter(([k,v])=>Math.round(v.score*100)!==100).map(([k,v])=>k+': '+Math.round(v.score*100));
+            if(misses.length||report.runWarnings.length){console.error(file+' target not met: '+misses.join(', '),report.runWarnings);passed=false}
+          }
+          if(!passed)process.exitCode=1;
+          JS
       - if: always()
         uses: actions/upload-artifact@v7
         with:
