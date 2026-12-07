@@ -7,8 +7,8 @@ const iconProps={className:'vh-icon','aria-hidden':true as const};
 const specialisms=[['/sectors/engineering','Engineering'],['/sectors/childrens-residential-care-recruitment','Residential care'],['/sectors/hgv-driver-recruitment','HGV & logistics'],['/sectors/transport-logistics-recruitment-cheshire','Transport operations'],['/sectors/sales-business-development','Sales'],['/sectors/finance-accounting','Accounting & finance'],['/sectors/technology','Technology'],['/careers?q=office','Office support'],['/careers?q=industrial','Industrial']];
 export default function MarketingHeader(){
  const location=useLocation();
- const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>location.pathname==='/'||location.pathname==='/about');
- const overlay=location.pathname==='/'||location.pathname==='/about';
+ const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>location.pathname==='/'||location.pathname==='/about'||location.pathname==='/employers');
+ const overlay=location.pathname==='/'||location.pathname==='/about'||location.pathname==='/employers';
  const [blend,setBlend]=useState(()=>overlay&&window.scrollY<=8);
  const host=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null);
  const closeDropdowns=()=>host.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(el=>{el.open=false});
@@ -24,7 +24,7 @@ export default function MarketingHeader(){
    const underneath=document.elementsFromPoint(x,y).find(el=>!host.current?.contains(el)&&el!==document.body&&el!==document.documentElement);
    // Use the section surface, not individual cards, icons or buttons beneath the header.
    const surface=underneath?.closest('section,footer,main');
-   const hero=document.querySelector<HTMLElement>('.vh-hero,.about-hero,.vp-hero');
+   const hero=document.querySelector<HTMLElement>('.vh-hero,.about-hero,.vp-hero,.ve-hero');
    const heroRect=hero?.getBoundingClientRect();
    const atHeroTop=Boolean(overlay&&heroRect&&heroRect.top>=-8&&heroRect.bottom>bar.getBoundingClientRect().height);
    let isDark=atHeroTop;

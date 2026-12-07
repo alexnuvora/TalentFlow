@@ -9,6 +9,8 @@ import VorlenBrand from '../components/VorlenBrand';
 import DirectoryVerificationBadge from '../components/DirectoryVerificationBadge';
 import GooglePreferredSource from '../components/GooglePreferredSource';
 import {setSeo} from '../lib/seo';
+import EmployersReference from './EmployersReference';
+import {employerSchema} from '../lib/employerSeo.mjs';
 
 type PageConfig={
   eyebrow:string; title:string; accent:string; intro:string; audience:string;
@@ -233,9 +235,10 @@ export default function SeoLanding(){
     const faq={'@context':'https://schema.org','@type':'FAQPage',mainEntity:page.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))};
     const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Vorlen',item:'https://www.vorlen.co.uk/'},{'@type':'ListItem',position:2,name:page.eyebrow,item:`https://www.vorlen.co.uk${pathname}`}]};
     const primary=(pathname.startsWith("/tools/")||pathname==="/guides/how-to-hire-hgv-drivers") ? {'@context':'https://schema.org','@type':'WebPage',name:title,description:page.intro,url:`https://www.vorlen.co.uk${pathname}`} : service;
-    setSeo({title,description:searchSnippet(page.intro),path:pathname,jsonLd:[primary,faq,crumbs]});
+    setSeo({title,description:searchSnippet(page.intro),path:pathname,jsonLd:pathname==='/employers'?employerSchema():[primary,faq,crumbs]});
   },[pathname,page,title]);
 
+  if(pathname==='/employers')return <EmployersReference page={page} related={relatedByPath['/employers']}/>;
   return <div className="vorlen-site vorlen-seo-page">
     <a className="skip-link" href="#main">Skip to content</a>
     <MarketingHeader/>
