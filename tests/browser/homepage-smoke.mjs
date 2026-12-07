@@ -131,7 +131,12 @@ try{
    await page.locator('.vr-hero-photo img').evaluate(img=>img.decode());
    assert.ok(await page.locator('.vr-hero-photo img').evaluate(img=>img.naturalWidth>0&&img.getAttribute('src')==='/images/vorlen-page-07.webp'));
    assert.equal(await page.locator('.vr-hero .ve-button-primary').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'7px');
-   await page.locator('.vr-hero a[href="#recruitment-process"]').click();
+   await page.locator('.vr-hero').getByRole('link',{name:'How it works',exact:true}).click();
+   await page.waitForURL('**/services/permanent-recruitment#recruitment-process');
+   await page.waitForFunction(()=>{const target=document.getElementById('recruitment-process'),header=document.querySelector('.vh-header');if(!target||!header)return false;const r=target.getBoundingClientRect();return r.top>=header.getBoundingClientRect().bottom-2&&r.top<window.innerHeight&&document.activeElement===target});
+   // Anchor positioning keeps its heading below the sticky header. Separately scroll
+   // the light section under the header to verify the real colour-switching behaviour.
+   await scrollUnderHeader('.vr-process');
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
    await page.locator('.vr-final').evaluate(el=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top+8,behavior:'instant'}));
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark'&&document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='false');
@@ -150,6 +155,41 @@ try{
    await page.locator('.vr-faq details').first().locator('summary').click();
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    await page.screenshot({path:'homepage-qa/permanent-recruitment-'+width+'.png',fullPage:true,animations:'disabled'});
+   await page.goto(base+'/contact?reason=candidate',{waitUntil:'domcontentloaded'});
+   await page.locator('.vc-hero h1').waitFor();
+   await assertNoOverflow(page,'contact '+width);
+   assert.equal(await page.locator('h1').count(),1);
+   assert.equal(await page.locator('.vh-footer-shell').count(),1);
+   const contactForm=page.locator('.vc-form');
+   assert.equal(await contactForm.locator('input[value="candidate"]').isChecked(),true);
+   assert.equal(await contactForm.locator('input[name="role_title"]').count(),0);
+   await contactForm.locator('input[value="partner"]').check();
+   assert.equal(await contactForm.locator('input[name="role_title"]').count(),0);
+   await contactForm.locator('input[value="employer"]').check();
+   assert.equal(await contactForm.locator('input[name="role_title"]').count(),1);
+   if(width===390){
+    let contactPayload,contactRequests=0;
+    await page.route('https://vorlen-test.invalid/functions/v1/public-enquiry',async route=>{
+     const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
+     if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+     contactPayload=route.request().postDataJSON();contactRequests++;
+     return route.fulfill({status:200,headers,json:contactRequests===1?{ok:false,error:'Test failure'}:{ok:true,reference:'contact-test-reference'}});
+    });
+    await contactForm.locator('input[name="name"]').fill('Contact QA');
+    await contactForm.locator('input[name="email"]').fill('qa@example.test');
+    await contactForm.locator('input[name="role_title"]').fill('Test engineer');
+    await contactForm.locator('textarea').fill('Test vacancy enquiry for browser validation.');
+    await contactForm.getByRole('button',{name:'Send enquiry'}).click();
+    await contactForm.getByRole('alert').waitFor();
+    assert.equal(await contactForm.locator('input[name="name"]').inputValue(),'Contact QA');
+    await contactForm.getByRole('button',{name:'Send enquiry'}).click();
+    await page.locator('.vc-success').waitFor();
+    assert.equal(contactRequests,2);assert.equal(contactPayload.reason,'employer');assert.equal(contactPayload.role_title,'Test engineer');assert.equal(contactPayload.source_page,'/contact');
+   }
+   await page.goto(base+'/contact?reason=partner',{waitUntil:'domcontentloaded'});
+   await page.locator('.vc-form').waitFor();
+   assert.equal(await page.locator('.vc-form input[value="partner"]').isChecked(),true);
+   await page.screenshot({path:'homepage-qa/contact-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'JavaScript errors '+width);
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}

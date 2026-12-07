@@ -1,4 +1,5 @@
-import {Link} from 'react-router-dom';
+import {Link,useLocation} from 'react-router-dom';
+import {useEffect} from 'react';
 import {ArrowRight,BriefcaseBusiness,Calculator,CalendarDays,PoundSterling,FileText,Laptop,Layers,Plus,Search,ShieldCheck,Users} from 'lucide-react';
 import MarketingHeader from '../components/MarketingHeader';
 import MarketingFooter from '../components/MarketingFooter';
@@ -15,6 +16,8 @@ const resources=[
  {Icon:FileText,title:'Prepare your vacancy brief',copy:'Use our free template to clearly define the role, requirements and success criteria.',to:'/tools/recruitment-brief-template'}
 ];
 export default function PermanentRecruitmentReference({page,related}:{page:PermanentContent;related:[string,string][]}){
+ const location=useLocation();
+ useEffect(()=>{if(location.pathname!=='/services/permanent-recruitment'||location.hash!=='#recruitment-process')return;const frame=requestAnimationFrame(()=>{const target=document.getElementById('recruitment-process');target?.focus({preventScroll:true});target?.scrollIntoView({block:'start',behavior:'instant'})});return()=>cancelAnimationFrame(frame)},[location.pathname,location.hash,location.key]);
  const benefits=[...page.sections.map((section,i)=>({...section,title:i===1?'Technology supports recruiter judgement':section.title})),{title:'Transparent commercial terms',copy:'Our standard permanent placement fee is 15% of the agreed first-year salary, subject to written terms. We agree the fee, payment trigger and applicable terms before sourcing begins.'},{title:'What happens next',copy:'Tell us the job title, salary range, location, working pattern and essential experience. We will discuss the search approach, review relevant candidates and explain the evidence behind each introduction.'}];
  return <div className="vorlen-home ve-page vr-page">
   <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
@@ -24,11 +27,11 @@ export default function PermanentRecruitmentReference({page,related}:{page:Perma
      <p className="ve-eyebrow">Permanent recruitment</p>
      <h1 id="vr-title">Permanent recruitment for UK employers, <span>from brief to placement.</span></h1>
      <p>{page.intro}</p>
-     <div className="ve-actions vr-actions"><Link className="ve-button ve-button-primary" to={page.ctaTo}>Talk to Vorlen {arrow}</Link><a className="ve-button ve-button-outline" href="#recruitment-process">How it works {arrow}</a></div>
+     <div className="ve-actions vr-actions"><Link className="ve-button ve-button-primary" to={page.ctaTo}>Talk to Vorlen {arrow}</Link><Link className="ve-button ve-button-outline" to="/services/permanent-recruitment#recruitment-process">How it works {arrow}</Link></div>
     </div></div>
     <div className="ve-hero-image vr-hero-photo"><img src="/images/vorlen-page-07.webp" alt="Illustrative recruitment discussion between professionals in an office" width={1450} height={840} loading="eager" decoding="async" fetchPriority="high"/></div>
    </section>
-   <section id="recruitment-process" className="ve-section vr-process" data-nav-theme="light" aria-labelledby="vr-process-title"><div className="ve-wrap">
+   <section id="recruitment-process" tabIndex={-1} className="ve-section vr-process" data-nav-theme="light" aria-labelledby="vr-process-title"><div className="ve-wrap">
     <div className="ve-section-head"><div><p className="ve-eyebrow">Our permanent recruitment process</p><h2 id="vr-process-title">From vacancy to placement.</h2></div><Link className="ve-text-link" to="/our-approach">See the process in detail {arrow}</Link></div>
     <div className="ve-process-grid">{page.points.map(([title,copy],i)=>{const Icon=processIcons[i]||BriefcaseBusiness;return <article className="ve-step" key={title}><div className="ve-step-top"><span>{String(i+1).padStart(2,'0')}</span><Icon aria-hidden="true"/></div><h3>{title}</h3><p>{copy}</p></article>})}</div>
    </div></section>

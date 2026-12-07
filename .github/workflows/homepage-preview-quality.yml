@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'src/pages/Landing.tsx'
+      - 'src/pages/Contact.tsx'
+      - 'src/pages/vorlen-contact-reference.css'
       - 'src/pages/SeoLanding.tsx'
       - 'src/pages/EmployersReference.tsx'
       - 'src/pages/PermanentRecruitmentReference.tsx'
