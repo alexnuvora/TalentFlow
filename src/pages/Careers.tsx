@@ -1,3 +1,5 @@
+import './vorlen-public-refresh.css';
+import MarketingFooter from '../components/MarketingFooter';
 import {trackSiteEvent} from '../lib/siteAnalytics';
 import MarketingHeader from '../components/MarketingHeader';
 import {useEffect,useState} from 'react';import {Link,useNavigate,useParams,useSearchParams} from 'react-router-dom';import {BriefcaseBusiness,MapPin,ArrowRight,CheckCircle2,CalendarDays,Clock3,Banknote,ShieldCheck,FileText,Check,LockKeyhole} from 'lucide-react';import {getPublicJob,getPublicJobs,submitApplication} from '../lib/api';import {Card,Button,SkeletonCards} from '../components/Ui';import {trackApplicationStart,trackJobView} from '../lib/tracking';import {setSeo} from '../lib/seo';import {publicJobSlug} from '../lib/publicJobSlug.mjs';import VorlenBrand from '../components/VorlenBrand';
@@ -14,11 +16,11 @@ export function JobPage(){const{slug}=useParams(),[search]=useSearchParams(),nav
 const startLabel=job.start_date?new Date(job.start_date+'T00:00:00').toLocaleDateString('en-GB'):(job.start_date_text||'Not specified');
 const payLabel=job.minimum_remuneration_text||job.pay_text||job.commission_text||'Package details available from Vorlen';
 const progressLabels=['Your details','CV','Questions','Review'];
-return <div className="customer-public job-page-v2">
+return <div className="customer-public job-page-v2 vs-job">
   <div className="public job-public-wrap">
     <MarketingHeader/>
 
-    <section className="job-hero-v2">
+    <section className="job-hero-v2" data-nav-theme="dark">
       <div className="job-hero-copy">
         <div className="job-hero-kicker">
           <span className="public-pill">{interest?'REGISTER INTEREST':'OPEN ROLE'}</span>
@@ -138,4 +140,5 @@ return <div className="customer-public job-page-v2">
       </aside>
     </main>
   </div>
+  <MarketingFooter/>
 </div>}

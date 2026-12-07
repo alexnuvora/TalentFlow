@@ -41,7 +41,7 @@ export default function WebsitePrivacy(){
  // Some public pages have no footer; keep a settings control available there too.
  const hasFooter=location.pathname==='/'||location.pathname==='/about'||location.pathname==='/careers'||location.pathname==='/privacy'||
   /^\/(services|sectors|locations|guides|tools)\//.test(location.pathname)||
-  ['/employers','/our-approach','/candidates','/partners','/contact'].includes(location.pathname);
+  ['/employers','/our-approach','/candidates','/partners','/contact','/candidate-terms','/accessibility'].includes(location.pathname);
  if(!publicPage)return null;
  if(!visible)return hasFooter?null:<div className="cookie-settings-floating"><CookieSettingsLink/></div>;
  return <section className="website-privacy" aria-labelledby="website-privacy-heading">
