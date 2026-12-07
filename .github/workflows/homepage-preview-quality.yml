@@ -15,6 +15,11 @@ on:
       - 'src/pages/About.tsx'
       - 'src/pages/CareersHome.tsx'
       - 'src/pages/vorlen-public-refresh.css'
+      - 'src/pages/vorlen-careers-reference.css'
+      - 'src/lib/publicEnquiry.*'
+      - 'src/lib/siteConsent.*'
+      - 'api/site-analytics.mjs'
+      - 'supabase/functions/public-enquiry/**'
       - 'src/pages/Contact.tsx'
       - 'src/pages/vorlen-contact-reference.css'
       - 'src/pages/SeoLanding.tsx'
@@ -27,7 +32,6 @@ on:
       - 'src/lib/employerSeo.*'
       - 'scripts/seo-build.mjs'
       - 'scripts/seo-content.mjs'
-      - 'src/pages/CareersHome.tsx'
       - 'src/pages/vorlen-home-reference.css'
       - 'src/components/MarketingHeader.tsx'
       - 'src/components/MarketingFooter.tsx'
@@ -54,7 +58,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npm install --save-dev --save-exact --ignore-scripts @playwright/test@1.55.1
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - name: Run isolated responsive and interaction tests
         run: |
@@ -63,7 +68,7 @@ jobs:
           curl -fsS http://127.0.0.1:4173 >/dev/null
           node tests/browser/homepage-smoke.mjs
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: homepage-responsive-screenshots
           path: homepage-qa/

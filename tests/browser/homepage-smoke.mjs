@@ -124,6 +124,7 @@ try{
     await form.getByLabel('Tell us about the vacancy *',{exact:true}).fill('Permanent electrical design engineer in Manchester.');
     await form.getByRole('button',{name:'Send vacancy enquiry'}).click();
     await form.getByRole('alert').waitFor();
+    assert.equal(await form.getByRole('alert').textContent(),'Test failure');
     assert.equal(await form.locator('input[name="name"]').inputValue(),'Test Employer');
     await form.getByRole('button',{name:'Send vacancy enquiry'}).click();
     await page.locator('.ve-enquiry-confirm').waitFor();
@@ -204,7 +205,7 @@ try{
      const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
      contactPayload=route.request().postDataJSON();contactRequests++;
-     return route.fulfill({status:200,headers,json:contactRequests===1?{ok:false,error:'Test failure'}:{ok:true,reference:'contact-test-reference'}});
+     return route.fulfill({status:200,headers,json:contactRequests===1?{ok:false,error:'Test failure'}:contactRequests===2?{ok:true}:{ok:true,reference:'contact-test-reference'}});
     });
     await contactForm.locator('input[name="name"]').fill('Contact QA');
     await contactForm.locator('input[name="email"]').fill('qa@example.test');
@@ -212,10 +213,14 @@ try{
     await contactForm.locator('textarea').fill('Test vacancy enquiry for browser validation.');
     await contactForm.getByRole('button',{name:'Send enquiry'}).click();
     await contactForm.getByRole('alert').waitFor();
+    assert.equal(await contactForm.getByRole('alert').textContent(),'Test failure');
     assert.equal(await contactForm.locator('input[name="name"]').inputValue(),'Contact QA');
     await contactForm.getByRole('button',{name:'Send enquiry'}).click();
-    await page.locator('.vc-success').waitFor();
-    assert.equal(contactRequests,2);assert.equal(contactPayload.reason,'employer');assert.equal(contactPayload.role_title,'Test engineer');assert.equal(contactPayload.source_page,'/contact');
+    await contactForm.getByRole('alert').waitFor();
+     assert.equal(await page.locator('.vc-success').count(),0);
+     await contactForm.getByRole('button',{name:'Send enquiry'}).click();
+     await page.locator('.vc-success').waitFor();
+     assert.equal(contactRequests,3);assert.equal(contactPayload.reason,'employer');assert.equal(contactPayload.role_title,'Test engineer');assert.equal(contactPayload.source_page,'/contact');
    }
    await page.goto(base+'/contact?reason=partner',{waitUntil:'domcontentloaded'});
    await page.locator('.vc-form').waitFor();
