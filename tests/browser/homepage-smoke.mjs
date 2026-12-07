@@ -75,4 +75,23 @@ try{
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}
  }
+ // Exercise both optional motion and reduced-motion on a real mobile viewport.
+ for(const preference of ['no-preference','reduce']){
+  const {context,page,errors}=await setup(390,844);
+  try{
+   await page.emulateMedia({reducedMotion:preference});
+   assert.equal(await page.locator('.vorlen-home').first().getAttribute('data-motion-preview'),null);
+   await page.goto(base+'/?motion=1',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(expected=>document.querySelector('.vorlen-home')?.getAttribute('data-motion-preview')===expected,preference==='reduce'?'reduced':'active');
+   assert.ok(await page.getByRole('button',{name:'Search Jobs'}).isVisible());
+   await page.locator('.vh-specialisms').evaluate(el=>el.scrollIntoView({block:'start'}));
+   await assertNoOverflow(page,'motion preview '+preference);
+   await page.getByLabel('Job title, keyword or skill').fill('Electrical');
+   await page.getByRole('button',{name:'Search Jobs'}).click();
+   await page.waitForURL(/\/careers\?/);
+   assert.equal(await page.locator('[data-motion-preview]').count(),0);
+   assert.deepEqual(errors,[]);
+   console.log('PASS motion preview',preference);
+  }finally{await context.close()}
+ }
 }finally{await browser.close()}

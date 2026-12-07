@@ -1,5 +1,6 @@
-import {useEffect,useState} from 'react';
-import {Link,useNavigate} from 'react-router-dom';
+import {useEffect,useRef,useState} from 'react';
+import {Link,useLocation,useNavigate} from 'react-router-dom';
+import {useHomepageMotionPreview} from './useHomepageMotionPreview';
 import {ArrowRight,Check,ChevronDown,Users,BriefcaseBusiness,Search,Handshake,MapPin,Settings,Plus,Truck,ChartNoAxesCombined,Monitor,Factory,Zap,Coins,Layers,ShieldCheck,Upload,Bell,Menu,X,Mail,Linkedin,Facebook,Banknote} from 'lucide-react';
 import {getPublicJobs} from '../lib/api';
 import {publicJobSlug} from '../lib/publicJobSlug.mjs';
@@ -45,12 +46,15 @@ function searchUrl(q='',location='',type=''){
 }
 export default function Landing(){
   const navigate=useNavigate();
+  const {search}=useLocation();
+  const motionRoot=useRef<HTMLDivElement>(null);
+  useHomepageMotionPreview(motionRoot,new URLSearchParams(search).get('motion')==='1');
   const [jobs,setJobs]=useState<PublicJob[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
   useEffect(()=>{let active=true;getPublicJobs().then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}});return()=>{active=false}},[]);
   useEffect(()=>setSeo({title:homeMeta.title,description:homeMeta.description,path:'/',jsonLd:homeSchema()}),[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter((t):t is string=>Boolean(t)))].sort();
   const featured=jobs.filter(j=>j.application_mode!=='register_interest').slice(0,3);
-  return <div className="vorlen-home">
+  return <div ref={motionRoot} className="vorlen-home">
     <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
       <section data-nav-theme="dark" className="vh-hero" aria-labelledby="home-title"><div className="vh-hero-photo" aria-hidden="true"/><div className="vh-wrap">

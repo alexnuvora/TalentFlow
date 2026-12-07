@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'src/pages/Landing.tsx'
+      - 'src/pages/useHomepageMotionPreview.ts'
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/pages/CareersHome.tsx'
       - 'src/pages/vorlen-home-reference.css'
       - 'src/components/MarketingHeader.tsx'
