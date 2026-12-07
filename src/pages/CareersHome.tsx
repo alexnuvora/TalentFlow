@@ -29,6 +29,7 @@ export default function CareersHome(){
   const filtered=jobs.filter(j=>terms.every(term=>(j.title+' '+(j.description||'')).toLowerCase().includes(term))&&String(j.location||'').toLowerCase().includes(place.trim().toLowerCase())&&(!type||j.employment_type===type));
   const ordered=[...filtered].sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'en-GB'):sort==='recent'?0:terms.reduce((score,term)=>score+Number(b.title.toLowerCase().includes(term))-Number(a.title.toLowerCase().includes(term)),0));
   const pay=(j:Opportunity)=>j.minimum_remuneration_text||((j.salary_min||j.salary_max)?([j.salary_min!=null?'£'+Number(j.salary_min).toLocaleString('en-GB'):null,j.salary_max!=null&&j.salary_max!==j.salary_min?'£'+Number(j.salary_max).toLocaleString('en-GB'):null].filter(Boolean).join(' – ')+(j.pay_interval?' per '+j.pay_interval:'')):j.commission_text||'Not specified');
+  const payParts=(j:Opportunity)=>{const value=pay(j);const match=value.match(/^(£[\d,.]+(?:\s*[–—-]\s*£?[\d,.]+)?)/);return match?[match[0],value.slice(match[0].length)]:['',value]};
   const locations=[...new Set(jobs.map(j=>j.location).filter((value):value is string=>Boolean(value)))].sort();
   const excerpt=(s:string|null)=>{const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length>185?clean.slice(0,182)+'…':clean};
 
@@ -54,10 +55,10 @@ export default function CareersHome(){
           {!loading&&!error&&ordered.map(j=><article className="ce-job" key={j.id}>
             <div className="ce-job-main">
               <h3><Link to={'/careers/'+encodeURIComponent(publicJobSlug(j))}>{j.title}</Link></h3>
-              <div className="ce-job-meta"><span><BriefcaseBusiness size={15} aria-hidden="true"/>{j.application_mode==='register_interest'?'Register interest':j.employment_type?.replaceAll('_',' ')||'Type not specified'}</span><span><MapPin size={15} aria-hidden="true"/>{j.location||'Location not provided'}</span></div>
+              <div className="ce-job-meta"><span><BriefcaseBusiness size={15} aria-hidden="true"/>{j.application_mode==='register_interest'?'Register interest':j.employment_type?.replaceAll('_',' ')||'Type not specified'}</span><span><MapPin size={15} aria-hidden="true"/><span className="ce-location-text" title={j.location||undefined}>{j.location||'Location not provided'}</span></span></div>
               <p>{excerpt(j.description)}</p>
             </div>
-            <div className="ce-job-terms"><span>PAY / TERMS</span><p>{pay(j)}</p></div>
+            <div className="ce-job-terms"><span>PAY / TERMS</span><p>{payParts(j)[0]&&<strong>{payParts(j)[0]}</strong>}{payParts(j)[1]}</p></div>
             <Link className="ce-job-link" to={'/careers/'+encodeURIComponent(publicJobSlug(j))} aria-label={'View '+j.title}><ArrowRight size={20} aria-hidden="true"/></Link>
           </article>)}
           {!loading&&!error&&filtered.length===0&&<div className="careers-state"><BriefcaseBusiness size={28}/><h3>No matching opportunities.</h3><p>Try a broader keyword, location or employment type.</p><button className="btn" type="button" onClick={()=>{setQuery('');setPlace('');setType('')}}>Clear filters</button></div>}

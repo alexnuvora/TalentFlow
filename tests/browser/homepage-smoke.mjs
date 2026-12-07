@@ -79,6 +79,9 @@ try{
    await page.getByRole('button',{name:'Clear filters'}).click();
    assert.equal(await page.locator('.ce-list .ce-job').count(),2);
    assert.equal(await page.locator('.ce-job-link').first().getAttribute('href'),'/careers/electrical-engineer-manchester-bfaa55f4');
+   assert.equal(await page.locator('.ce-job h3').first().evaluate(el=>getComputedStyle(el).fontWeight),'700');
+   assert.equal(await page.locator('.ce-filter>label').first().evaluate(el=>getComputedStyle(el).borderRightWidth),'0px');
+   if(width<=1100)assert.equal(await page.locator('.vh-menu-toggle').isVisible(),true);
    await page.screenshot({path:'homepage-qa/careers-'+width+'.png',fullPage:true,animations:'disabled'});
    await assertNoOverflow(page,'careers '+width);
    assert.equal(await page.locator('.vh-header-shell').count(),1);
