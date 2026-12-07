@@ -1,3 +1,4 @@
+import {supabase} from '../lib/supabase';
 import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {ArrowRight,ChevronDown} from 'lucide-react';
@@ -7,6 +8,8 @@ const iconProps={className:'vh-icon','aria-hidden':true as const};
 const specialisms=[['/sectors/engineering','Engineering'],['/sectors/childrens-residential-care-recruitment','Residential care'],['/sectors/hgv-driver-recruitment','HGV & logistics'],['/sectors/transport-logistics-recruitment-cheshire','Transport operations'],['/sectors/sales-business-development','Sales'],['/sectors/finance-accounting','Accounting & finance'],['/sectors/technology','Technology'],['/careers?q=office','Office support'],['/careers?q=industrial','Industrial']];
 export default function MarketingHeader(){
  const location=useLocation();
+ const [signedIn,setSignedIn]=useState(false);
+ useEffect(()=>{const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setSignedIn(Boolean(session)));return()=>subscription.unsubscribe()},[]);
  const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname));
  const overlay=['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname);
  const [blend,setBlend]=useState(()=>overlay&&window.scrollY<=8);
@@ -51,6 +54,6 @@ export default function MarketingHeader(){
  <details><summary>Employers <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/employers">For employers</Link><Link to="/services/permanent-recruitment">Permanent recruitment</Link><Link to="/services/candidate-sourcing">Candidate sourcing</Link><Link to="/services/recruitment-for-smes">Recruitment for SMEs</Link><Link to="/tools/recruitment-fee-calculator">Fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/partners">Partner network</Link></div></details>
  <details><summary>Candidates <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/candidates">Candidate guide</Link><Link to="/careers">Find jobs</Link><Link to="/candidate-terms">Candidate terms</Link></div></details>
  <details><summary>Specialisms <ChevronDown {...iconProps}/></summary><div className="vh-dropdown">{specialisms.map(([to,label])=><Link key={to} to={to}>{label}</Link>)}</div></details>
- {navLink('/careers','Jobs')}{navLink('/about','About')}{navLink('/contact','Contact')}{navLink('/login','Sign in')}
+ {navLink('/careers','Jobs')}{navLink('/about','About')}{navLink('/contact','Contact')}{navLink('/login',signedIn?'My workspace':'Sign in')}
  </nav><Link className="vh-btn vh-btn-lime" to="/contact?reason=employer">Get in Touch <ArrowRight {...iconProps}/></Link><button ref={toggle} className="vh-menu-toggle" type="button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="home-navigation" onClick={()=>setOpen(value=>!value)}><svg className="vh-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false"><path className="vh-menu-line-top" d="M3 6h18"/><path className="vh-menu-line-middle" d="M3 12h18"/><path className="vh-menu-line-bottom" d="M3 18h18"/></svg></button></div></header></div>
 }
