@@ -55,6 +55,9 @@ try{
    assert.ok(Math.abs(await page.locator('.vh-header-shell .vh-header').evaluate(el=>el.getBoundingClientRect().top))<=1);
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    assert.equal(await page.locator('a.vh-job-card').count(),2);
+   for(const link of await page.locator('a.vh-job-card').all()){assert.equal(await link.getAttribute('aria-label'),null);assert.ok((await link.innerText()).trim().length>0)}
+   for(const link of await page.locator('.vh-footer-links a').all()){const rect=await link.boundingBox();assert.ok(rect&&rect.height>=24&&rect.width>=24,'footer link target must be at least 24px')}
+   assert.equal(await page.locator('img.vh-hero-photo').getAttribute('fetchpriority'),'high');
    if(width<=600){const group=page.locator('.vh-resource-group').first();const trigger=group.getByRole('button');assert.equal(await trigger.getAttribute('aria-expanded'),'false');await trigger.click();assert.equal(await trigger.getAttribute('aria-expanded'),'true');await trigger.click();}
    const faq=page.locator('.vh-home-faq details').first();
    await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');

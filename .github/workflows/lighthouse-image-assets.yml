@@ -1,0 +1,31 @@
+name: Generate responsive image assets
+on:
+  push:
+    branches: [fix/lighthouse-public-performance]
+    paths: ['.github/workflows/lighthouse-image-assets.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 -m venv /tmp/image-env
+          /tmp/image-env/bin/pip install Pillow==12.0.0
+          /tmp/image-env/bin/python - <<'PY'
+          from PIL import Image
+          import io, base64
+          for name, source, widths in [('sales','vorlen-page-09.webp',[256,512,768]),('team','vorlen-team-meeting.webp',[480,768,1200])]:
+              img=Image.open('public/images/'+source).convert('RGB')
+              for w in widths:
+                  resized=img.resize((w,round(img.height*w/img.width)), Image.Resampling.LANCZOS)
+                  output=io.BytesIO()
+                  resized.save(output,'WEBP',quality=76,method=6)
+                  data=base64.b64encode(output.getvalue()).decode()
+                  print(f'ASSET_BEGIN {name}-{w}.webp {len(data)}')
+                  for i in range(0,len(data),2048):
+                      print('ASSET_DATA '+data[i:i+2048])
+                  print('ASSET_END')
+          PY

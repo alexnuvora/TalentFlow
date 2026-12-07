@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'src/pages/Landing.tsx'
+      - 'src/main.tsx'
+      - 'src/components/Layout.tsx'
+      - 'src/components/PartnerNotifications.tsx'
+      - 'public/images/home-optimized/**'
       - 'src/pages/Careers.tsx'
       - 'src/pages/CandidateTerms.tsx'
       - 'src/pages/Accessibility.tsx'

@@ -1,3 +1,4 @@
+import '../partner-notifications.css';
 import {useEffect,useState} from 'react';
 import {Bell,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
