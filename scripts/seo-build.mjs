@@ -155,6 +155,7 @@ async function writeRoute(route,html){
 }
 
 const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
+await fs.writeFile(path.join(dist,'spa.html'),template.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
 const rows=await jobs();
 const organization={'@id':`${base}/#organization`};
 const service=(name,route,description,area='United Kingdom')=>({

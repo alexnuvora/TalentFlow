@@ -22,6 +22,7 @@ try{
   assert.equal(await staticPage.locator('h1').count(),1);
   await staticPage.close();
   await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
   await page.getByRole('button',{name:'Reject optional',exact:true}).click();
   await page.getByLabel('Job title, keyword or skill').fill('Engineer');
   await page.getByRole('button',{name:'Search Jobs'}).click();

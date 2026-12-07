@@ -1,0 +1,58 @@
+name: Compiled homepage Lighthouse
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/images/home-optimized/**'
+      - 'scripts/**'
+      - 'vite.config.ts'
+      - '.github/workflows/lighthouse-homepage.yml'
+      - 'tests/browser/performance-fixture.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-home-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:4175
+      VITE_SUPABASE_ANON_KEY: local-performance-fixture-not-a-real-key
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1 lighthouse@13.5.0
+      - run: npx playwright install --with-deps chromium
+      - name: Build production website with isolated vacancy fixture
+        run: |
+          node tests/browser/performance-fixture.mjs >/tmp/vorlen-fixture.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4175 >/dev/null && break; sleep 1; done
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4174 --strictPort >/tmp/vorlen-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4174 >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4174 | grep -q 'data-home-prerender="true"'
+      - name: Audit twice per device using Lighthouse default simulated throttling
+        run: |
+          mkdir -p lighthouse-reports
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          for device in mobile desktop; do
+            for run in 1 2; do
+              preset=()
+              if [ "$device" = desktop ]; then preset=(--preset=desktop); fi
+              npx --no-install lighthouse http://127.0.0.1:4174/ "${preset[@]}" --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-reports/$device-$run.json" --quiet
+              node --input-type=module -e "import fs from 'node:fs';const r=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));console.log('LIGHTHOUSE_RESULT '+JSON.stringify({device:r.configSettings.formFactor,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),warnings:r.runWarnings,metrics:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','speed-index','cumulative-layout-shift','total-byte-weight'].map(k=>[k,r.audits[k]?.numericValue]))}));" "lighthouse-reports/$device-$run.json"
+            done
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-homepage
+          path: lighthouse-reports/
+          if-no-files-found: ignore

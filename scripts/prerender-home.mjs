@@ -15,5 +15,5 @@ export async function prerenderHome(html){
  let hints='';
  for(const file of styles)if(!html.includes('href="/'+file+'"'))hints+='<link rel="stylesheet" crossorigin href="/'+file+'">';
  for(const file of scripts)if(!html.includes('href="/'+file+'"')&&!html.includes('src="/'+file+'"'))hints+='<link rel="modulepreload" crossorigin href="/'+file+'">';
- return html.replace('</head>',hints+'</head>').replace(/<div id="root">[\s\S]*?<\/div>(?=<script|<\/body>)/,()=>'<div id="root" data-home-prerender="true">'+markup+'</div>');
+ return html.replace('</head>',hints+'</head>').replace(/<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/,()=>'<div id="root" data-home-prerender="true">'+markup+'</div>');
 }
