@@ -87,7 +87,10 @@ try{
    await page.screenshot({path:'homepage-qa/employers-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.equal(await page.locator('.ve-hero .ve-eyebrow').textContent(),'Permanent recruitment for UK employers');
    assert.match(await page.locator('.ve-hero-image').evaluate(el=>getComputedStyle(el).backgroundImage),/vorlen-page-05\.webp/);
-   assert.equal(await page.locator('.vh-header-shell .vh-btn').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('.ve-hero .ve-button-primary').evaluate(el=>getComputedStyle(el).backgroundColor));
+   await page.mouse.move(0,0);
+   await page.waitForFunction(()=>['.vh-header-shell .vh-btn','.ve-hero .ve-button-primary'].every(selector=>{const element=document.querySelector(selector);return element&&!element.matches(':hover')&&getComputedStyle(element).backgroundColor==='rgb(196, 239, 67)'}));
+   assert.equal(await page.locator('.vh-header-shell .vh-btn').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(196, 239, 67)');
+   assert.equal(await page.locator('.ve-hero .ve-button-primary').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(196, 239, 67)');
    assert.equal(await page.locator('.ve-enquiry-form').count(),1);
    if(width===390){
     let payload,requests=0;
