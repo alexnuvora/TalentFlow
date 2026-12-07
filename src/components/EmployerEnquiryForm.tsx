@@ -41,9 +41,8 @@ export default function EmployerEnquiryForm(){
    </div>
    <div className="ve-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
    {previewTest&&<p role="note" className="ve-form-hint">Live test mode — enquiries are saved in the CRM and marked TEST. Use test details only.</p>}
-   {previewBlocked&&<p role="note" className="ve-form-hint">Preview only — no enquiries are sent from this test website.</p>}
    {error&&<p className="ve-form-error" role="alert">{error}</p>}
-   <button className="ve-button ve-button-primary" type="submit" disabled={busy||previewBlocked}>{busy?'Sending enquiry…':'Send vacancy enquiry'} <ArrowRight className="ve-arrow" aria-hidden="true"/></button>
+   <button className="ve-button ve-button-primary" type="submit" disabled={busy||previewBlocked}>{busy?'Sending enquiry…':previewBlocked?'Enquiries unavailable':'Send vacancy enquiry'} <ArrowRight className="ve-arrow" aria-hidden="true"/></button>
    <p className="ve-form-note" id="ve-enquiry-note">We use your details to respond to your enquiry. See our <Link to="/privacy">privacy notice</Link>.</p>
   </form>}
  </div></section>
