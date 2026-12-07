@@ -1,7 +1,7 @@
 import {CookieSettingsLink} from '../components/WebsitePrivacy';
 import MarketingHeader from '../components/MarketingHeader';
 import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useSearchParams} from 'react-router-dom';
 import {ArrowRight,ArrowUpRight,BriefcaseBusiness,MapPin,Search} from 'lucide-react';
 import {publicSupabase} from '../lib/supabase';
 import {setSeo} from '../lib/seo';
@@ -14,7 +14,10 @@ export function CareersHeader(){return <MarketingHeader/>}
 export function CareersFooter(){return <footer className="careers-footer careers-footer-editorial"><div><VorlenBrand/><p>Find work that suits you.</p></div><nav><Link to="/candidates">For candidates</Link><Link to="/privacy">Privacy</Link><Link to="/candidate-terms">Candidate terms</Link><Link to="/accessibility">Accessibility</Link><Link to="/privacy#cookies">Cookie policy</Link><CookieSettingsLink/></nav></footer>}
 
 export default function CareersHome(){
-  const [jobs,setJobs]=useState<Opportunity[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
+  const [params]=useSearchParams();
+  const [jobs,setJobs]=useState<Opportunity[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(params.get('q')||''),[place,setPlace]=useState(params.get('location')||''),[type,setType]=useState(params.get('type')||'');
+  useEffect(()=>{setQuery(params.get('q')||'');setPlace(params.get('location')||'');setType(params.get('type')||'')},[params]);
+  useEffect(()=>{if(window.location.hash==='#opportunities')document.getElementById('opportunities')?.scrollIntoView()},[params]);
   async function loadJobs(){setLoading(true);setError(false);const r=await publicSupabase.from('jobs').select('id,slug,title,location,employment_type,description,commission_text,minimum_remuneration_text,salary_min,salary_max,pay_interval,application_mode').eq('status','published').order('created_at',{ascending:false});setJobs(r.data||[]);setError(!!r.error);setLoading(false)}
   useEffect(()=>{setSeo({title:'Recruitment opportunities | Vorlen Careers',description:'Explore current vacancies and clearly labelled candidate-pool opportunities managed through Vorlen.',path:'/careers'});void loadJobs()},[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();

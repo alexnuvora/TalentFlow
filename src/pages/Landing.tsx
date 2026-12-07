@@ -1,12 +1,14 @@
-import MarketingFooter from '../components/MarketingFooter';
-import {useEffect} from 'react';
-import {Link} from 'react-router-dom';
-import {ArrowRight,CheckCircle2,ChevronDown,ShieldCheck,Users,BriefcaseBusiness,Search,Handshake} from 'lucide-react';
-import MarketingHeader from '../components/MarketingHeader';
-import VorlenBrand from '../components/VorlenBrand';
+import {useEffect,useState} from 'react';
+import {Link,useNavigate} from 'react-router-dom';
+import {ArrowRight,Check,ChevronDown,Users,BriefcaseBusiness,Search,Handshake,MapPin,Settings,Plus,Truck,ChartNoAxesCombined,Monitor,Factory,Zap,Coins,Layers,ShieldCheck,Upload,Bell,Menu,X,Mail,Linkedin,Facebook,Banknote} from 'lucide-react';
+import {getPublicJobs} from '../lib/api';
+import {publicJobSlug} from '../lib/publicJobSlug.mjs';
+import {orgSchema,setSeo} from '../lib/seo';
+import {VorlenMark} from '../components/VorlenBrand';
 import DirectoryVerificationBadge from '../components/DirectoryVerificationBadge';
 import GooglePreferredSource from '../components/GooglePreferredSource';
-import {orgSchema,setSeo} from '../lib/seo';
+import {CookieSettingsLink} from '../components/WebsitePrivacy';
+import './vorlen-home-reference.css';
 
 const faqs=[
   ['What does Vorlen do?','We help UK businesses recruit permanent staff. Tell us about the vacancy and we will discuss the search, review suitable candidates and help arrange interviews.'],
@@ -16,21 +18,52 @@ const faqs=[
   ['Does Vorlen work with recruitment partners?','Yes. Vorlen operates a selective partner network subject to formal terms, onboarding and approval.'],
   ['What happens after I enquire?','We will read through the details, get in touch to understand what you need and explain how we could help.']
 ];
-
-const services=[
-  {icon:Search,title:'Finding the right candidates',copy:'We look for people whose skills and experience match your vacancy, including candidates who may not be actively applying.'},
-  {icon:Users,title:'Candidates we have spoken to',copy:'We review suitability before putting anyone forward, so you spend less time sorting through unsuitable CVs.'},
-  {icon:Handshake,title:'Help through the hiring process',copy:'From arranging interviews to keeping everyone informed, we are here to help things run smoothly.'}
+const sectors=[
+  {title:'Engineering',image:'engineering',Icon:Settings,to:'/sectors/engineering'},
+  {title:'Healthcare',image:'healthcare',Icon:Plus,to:'/sectors/childrens-residential-care-recruitment'},
+  {title:'Logistics',image:'logistics',Icon:Truck,to:'/sectors/hgv-driver-recruitment'},
+  {title:'Sales',image:'sales',Icon:ChartNoAxesCombined,to:'/sectors/sales-business-development'},
+  {title:'Office Support',image:'office',Icon:Monitor,to:'/careers?q=office'},
+  {title:'Industrial',image:'industrial',Icon:Factory,to:'/careers?q=industrial'}
 ];
-
-const steps=[
-  ['01','Define the brief','We find out who you are hiring, what they will be doing and what matters most to your business.'],
-  ['02','Search the market','We advertise and search for suitable people, including those who are not actively looking.'],
-  ['03','Speak to candidates','We review their experience and discuss the role with them before making an introduction.'],
-  ['04','Arrange the next steps','We help with interviews, feedback and the steps leading up to an offer.']
+const popular=['Engineering','HGV Drivers','Healthcare','Sales','Office Support'];
+const benefits=[
+  {Icon:Zap,title:'Focused Hiring',copy:'A targeted search and meaningful introductions.'},
+  {Icon:Users,title:'Vetted Candidates',copy:'Relevant experience and suitability reviewed before introduction.'},
+  {Icon:Coins,title:'Transparent Fees',copy:'15% standard permanent placement fee, subject to written terms.'},
+  {Icon:Handshake,title:'Consultative Support',copy:'A dedicated team that understands your vacancy and goals.'}
 ];
-
+const principles=[
+  {Icon:Users,title:'UK-wide',copy:'Permanent recruitment'},
+  {Icon:Zap,title:'Focused',copy:'Candidate search'},
+  {Icon:Layers,title:'6',copy:'Featured sectors'},
+  {Icon:ShieldCheck,title:'Reviewed',copy:'Candidate introductions'}
+];
+const iconProps={className:'icon','aria-hidden':true as const};
+type PublicJob=NonNullable<Awaited<ReturnType<typeof getPublicJobs>>['data']>[number];
+function pay(job:PublicJob){
+  const amounts=[job.salary_min,job.salary_max].filter((v):v is number=>v!=null).map(v=>'£'+Number(v).toLocaleString('en-GB'));
+  return job.minimum_remuneration_text||job.pay_text||(amounts.length?[...new Set(amounts)].join(' – ')+(job.pay_interval?' / '+job.pay_interval:''):'Pay details in role brief');
+}
+function searchUrl(q='',location='',type=''){
+  const params=new URLSearchParams();
+  if(q.trim())params.set('q',q.trim());
+  if(location.trim())params.set('location',location.trim());
+  if(type)params.set('type',type);
+  return '/careers'+(params.size?'?'+params.toString():'')+'#opportunities';
+}
+function Brand(){return <Link className="brand" to="/" aria-label="Vorlen home"><span className="brand-mark"><VorlenMark/></span><span><strong>Vorlen</strong> Ltd</span></Link>}
+function Header(){const [open,setOpen]=useState(false);useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[open]);return <header className="header"><div className="wrap"><Brand/><nav id="home-navigation" className={'nav'+(open?' open':'')} aria-label="Primary navigation">
+<Link className="active" aria-current="page" to="/">Home</Link>
+<details><summary>Employers <ChevronDown {...iconProps}/></summary><div className="dropdown"><Link to="/employers">For employers</Link><Link to="/services/permanent-recruitment">Permanent recruitment</Link><Link to="/tools/recruitment-fee-calculator">Fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link></div></details>
+<details><summary>Candidates <ChevronDown {...iconProps}/></summary><div className="dropdown"><Link to="/candidates">Candidate guide</Link><Link to="/careers">Find jobs</Link><Link to="/candidate-terms">Candidate terms</Link></div></details>
+<details><summary>Specialisms <ChevronDown {...iconProps}/></summary><div className="dropdown">{sectors.map(s=><Link key={s.title} to={s.to}>{s.title}</Link>)}<Link to="/sectors/finance-accounting">Accounting & finance</Link><Link to="/sectors/technology">Technology</Link></div></details>
+<Link to="/careers">Jobs</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link><Link to="/login">Sign in</Link>
+</nav><Link className="btn btn-lime" to="/contact">Get in Touch <ArrowRight {...iconProps}/></Link><button className="menu-toggle" type="button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="home-navigation" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div></header>}
 export default function Landing(){
+  const navigate=useNavigate();
+  const [jobs,setJobs]=useState<PublicJob[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
+  useEffect(()=>{let active=true;getPublicJobs().then(({data,error})=>{if(active){setJobs(data||[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}});return()=>{active=false}},[]);
   useEffect(()=>setSeo({
     title:'Vorlen | UK Permanent Recruitment Agency',
     description:'Vorlen helps UK businesses recruit permanent staff. We find suitable candidates, review their experience and help employers through the hiring process.',
@@ -41,163 +74,36 @@ export default function Landing(){
       {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
     ]
   }),[]);
-
-  return <div className="vp-site">
-    <a className="skip-link" href="#main">Skip to content</a>
-
-    <MarketingHeader/>
+  const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();
+  const featured=jobs.filter(j=>j.application_mode!=='register_interest').slice(0,3);
+  return <div className="vorlen-home">
+    <a className="skip" href="#main">Skip to content</a><Header/>
     <main id="main">
-      <section className="vp-hero">
-        <div className="vp-hero-media" aria-hidden="true">
-          <img
-            src="/images/vorlen-hero-colleague.webp"
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-        <div className="vp-hero-copy">
-          <p className="vp-kicker">UK PERMANENT RECRUITMENT</p>
-          <h1>Hiring permanent staff? Start with a better shortlist.</h1>
-          <p className="vp-lead">Tell us who you need to hire and what the job involves. We search for suitable people, speak to them about the role and explain why we think they are worth meeting.</p><p className="vp-hero-fee">Our standard fee is 15% of the agreed first-year salary, subject to written terms. We agree the fee and payment terms with you before starting.</p>
-          <div className="vp-hero-actions">
-            <Link className="vp-btn" to="/contact?reason=employer">Discuss your vacancy <ArrowRight size={17}/></Link>
-            <Link className="vp-text-link" to="/careers">Looking for a role? View opportunities</Link>
+      <section className="hero" aria-labelledby="home-title"><div className="hero-photo" aria-hidden="true"/><div className="wrap">
+        <div className="hero-copy"><div className="eyebrow">UK Recruitment Specialists</div><h1 id="home-title">Find Your Next <span>Opportunity</span></h1><p>Browse the latest jobs, take the next step in your career and get expert support from a recruitment partner who puts people first.</p></div>
+        <form className="search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
+          <div className="search-fields">
+            <label className="field"><Search {...iconProps}/><span className="sr-only">Job title, keyword or skill</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Job title, keyword or skill"/></label>
+            <label className="field"><MapPin {...iconProps}/><span className="sr-only">Town, city or postcode</span><input value={place} onChange={e=>setPlace(e.target.value)} placeholder="Town, city or postcode"/></label>
+            <label className="field"><BriefcaseBusiness {...iconProps}/><span className="sr-only">Employment type</span><select value={type} onChange={e=>setType(e.target.value)}><option value="">All job types</option>{types.map(t=><option key={t} value={t}>{t.replaceAll('_',' ')}</option>)}</select><ChevronDown className="icon chev" aria-hidden="true"/></label>
+            <button className="btn btn-lime" type="submit">Search Jobs <ArrowRight {...iconProps}/></button>
           </div>
-          <div className="vp-proof-row" aria-label="Vorlen service principles">
-            <span><CheckCircle2 size={16}/> Permanent recruitment</span>
-            <span><CheckCircle2 size={16}/> UK-wide search</span>
-            <span><CheckCircle2 size={16}/> Candidates we have spoken to</span>
-          </div>
-        </div>
-
-        <aside className="vp-hero-panel" aria-label="What employers can expect">
-          <div className="vp-panel-label">WHAT YOU CAN EXPECT</div>
-          <div className="vp-panel-item">
-            <span>01</span>
-            <div><strong>Tell us what you need</strong><p>We ask about the work, salary and experience you need.</p></div>
-          </div>
-          <div className="vp-panel-item">
-            <span>02</span>
-            <div><strong>We will start looking</strong><p>We search for people whose experience fits your brief.</p></div>
-          </div>
-        </aside>
-      </section>
-
-      <section className="vp-people-feature" aria-labelledby="vp-people-feature-title">
-        <div className="vp-people-feature-image">
-          <img
-            src="/images/vorlen-team-meeting.webp"
-            alt="Colleagues sharing ideas during a workplace meeting"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className="vp-people-feature-copy">
-          <p className="vp-kicker">PEOPLE FIRST, ALWAYS</p>
-          <h2 id="vp-people-feature-title">First, we get to know the job.</h2>
-          <p>A job title alone rarely tells the whole story. We ask about the day-to-day work, who the person will work with and what experience really matters.</p>
-          <Link className="vp-text-link" to="/employers">How we work with employers <ArrowRight size={15}/></Link><p><Link className="vp-text-link" to="/tools/recruitment-fee-calculator">Calculate your recruitment fee <ArrowRight size={15}/></Link></p><p><Link className="vp-text-link" to="/tools/recruitment-brief-template">Create your recruitment brief <ArrowRight size={15}/></Link></p>
-        </div>
-      </section>
-
-      <section className="vp-services">
-        <div className="vp-section-head">
-          <p className="vp-kicker">WHAT WE DO</p>
-          <h2>We help you hire permanent staff.</h2>
-          <Link to="/services/permanent-recruitment">Explore our recruitment service <ArrowRight size={15}/></Link>
-        </div>
-        <div className="vp-service-grid">
-          {services.map(({icon:Icon,title,copy})=><article key={title}>
-            <Icon size={22}/>
-            <h3>{title}</h3>
-            <p>{copy}</p>
-          </article>)}
-        </div>
-      </section>
-
-      <section className="vp-specialisms" aria-labelledby="vp-specialisms-title">
-        <div className="vp-section-head">
-          <p className="vp-kicker">RECRUITMENT SPECIALISMS</p>
-          <h2 id="vp-specialisms-title">Looking for someone with the right experience?</h2>
-          <p>Whether you need an engineer, an accountant or someone to keep the office running, tell us about the position and we will talk through your options.</p>
-        </div>
-        <div className="vp-specialisms-grid">
-          {[
-            ['Engineering & technical','Permanent roles requiring relevant technical knowledge, qualifications and practical experience.','/sectors/engineering'],
-            ['HGV & logistics','Permanent Class 1 and Class 2 driver recruitment for transport employers.','/sectors/hgv-driver-recruitment'],
-            ['Transport operations','Permanent transport planners, fleet coordinators and logistics staff in Cheshire.','/sectors/transport-logistics-recruitment-cheshire'],
-            ['Telesales & inside sales','Permanent telesales executives, appointment setters and inside sales professionals.','/sectors/telesales-recruitment'],
-            ['Residential childcare','Permanent residential childcare and senior support worker recruitment for children’s homes in England.','/sectors/childrens-residential-care-recruitment'],
-            ['Office & administration','Reliable administrative and operational support, from office staff to experienced coordinators.'],
-            ['Accounting & finance','Finance and accounts positions where accuracy, experience and attention to detail count.']
-          ].map(([title,copy,route])=><article key={title}><h3>{title}</h3><p>{copy}</p><Link to={route||'/contact'}>{route?'Explore recruitment':'Discuss a role'} <ArrowRight size={15}/></Link></article>)}
-        </div>
-        <p className="vp-section-note">Based in Greater Manchester, supporting permanent recruitment enquiries across the UK. Every assignment is reviewed individually.</p>
-      </section>
-
-      <section className="vp-process">
-        <div className="vp-process-intro">
-          <p className="vp-kicker vp-kicker-light">OUR APPROACH</p>
-          <h2>Here's how we work with you.</h2>
-          <p>You'll deal with people who understand your vacancy and can talk you through the next steps.</p>
-        </div>
-        <div className="vp-process-list">
-          {steps.map(([n,title,copy])=><article key={n}>
-            <span>{n}</span>
-            <div><h3>{title}</h3><p>{copy}</p></div>
-          </article>)}
-        </div>
-      </section>
-
-      <section className="vp-confidence">
-        <div>
-          <ShieldCheck size={26}/>
-          <p className="vp-kicker">RECRUITMENT WITH ACCOUNTABILITY</p>
-          <h2>You decide who gets an interview.</h2>
-        </div>
-        <div className="vp-confidence-copy">
-          <p className="vp-confidence-intro">We review each introduction against your brief, check that candidates are happy for their details to be shared and leave the final hiring decision with you.</p>
-          <div className="vp-assurance-list">
-            <article className="vp-assurance-item"><span className="vp-assurance-number" aria-hidden="true">01</span><div><h3>Assessed against your vacancy</h3><p>We look at the experience and skills you told us matter.</p></div></article>
-            <article className="vp-assurance-item"><span className="vp-assurance-number" aria-hidden="true">02</span><div><h3>Shared with permission</h3><p>We only share candidate details when we have the right permission.</p></div></article>
-            <article className="vp-assurance-item"><span className="vp-assurance-number" aria-hidden="true">03</span><div><h3>Decisions stay human</h3><p>Our team checks introductions. You decide who you'd like to meet.</p></div></article>
-          </div>
-        </div>
-      </section>
-
-      <section className="vp-discover" aria-labelledby="vp-discover-title">
-        <div className="vp-section-head">
-          <p className="vp-kicker">CURRENT OPPORTUNITIES</p>
-          <h2 id="vp-discover-title">Looking for your next role?</h2>
-          <p>Browse published vacancies and apply directly through Vorlen Careers.</p>
-          <Link to="/careers">Browse live opportunities <ArrowRight size={16}/></Link>
-        </div>
-      </section>
-
-      <section className="vp-faq">
-        <div className="vp-faq-head">
-          <p className="vp-kicker">COMMON QUESTIONS</p>
-          <h2>Questions employers often ask.</h2>
-        </div>
-        <div className="vp-faq-list">
-          {faqs.map(([q,a])=><details key={q}>
-            <summary><span>{q}</span><ChevronDown size={18}/></summary>
-            <p>{a}</p>
-          </details>)}
-        </div>
-      </section>
-
-      <section className="vp-final">
-        <div>
-          <p className="vp-kicker vp-kicker-light">HAVE A ROLE TO FILL?</p>
-          <h2>Let's talk about your vacancy.</h2>
-          <p>Tell us what you need and we will get back to you.</p>
-        </div>
-        <Link className="vp-final-btn" to="/contact">Discuss a vacancy <ArrowRight size={17}/></Link>
-      </section>
+          <div className="search-lower"><strong>Popular searches:</strong>{popular.map(q=><Link key={q} className="chip" to={searchUrl(q,place,type)}>{q}</Link>)}<div className="quick-actions"><Link to="/careers"><Upload {...iconProps}/> Apply with CV</Link><Link to="/candidates"><Bell {...iconProps}/> Candidate guide</Link></div></div>
+        </form>
+        <aside className="hire-card" aria-label="For employers"><Users {...iconProps}/><h2>Looking to hire?</h2><p>Get the right talent. We help businesses across the UK attract, shortlist and hire high-quality candidates.</p><Link className="btn btn-green" to="/contact?reason=employer">Recruit with Vorlen <ArrowRight {...iconProps}/></Link></aside>
+      </div></section>
+      <section className="stats" aria-label="Vorlen recruitment principles"><div className="wrap">{principles.map(({Icon,title,copy})=><div className="stat" key={title}><Icon {...iconProps}/><div><strong>{title}</strong><span>{copy}</span></div></div>)}</div></section>
+      <section className="specialisms" id="specialisms"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Our Specialisms</div><h2>Talent Across Key Sectors</h2></div><Link className="text-link" to="/employers">View all specialisms <ArrowRight {...iconProps}/></Link></div><div className="sectors">{sectors.map(({title,image,Icon,to})=><Link key={title} className="sector" to={to}><img src={'/images/home-reference/'+image+'.webp'} alt="" loading="lazy" decoding="async"/><span><Icon {...iconProps}/><b>{title}</b><ArrowRight className="icon end" aria-hidden="true"/></span></Link>)}</div></div></section>
+      <section className="why"><div className="wrap"><div className="why-intro"><div className="eyebrow">Why Vorlen</div><h2>A Recruitment Partner<br/>You Can Rely On</h2><p>A focused, personal recruitment service built around the needs of employers and candidates.</p></div>{benefits.map(({Icon,title,copy})=><div className="feature" key={title}><Icon {...iconProps}/><h3>{title}</h3><p>{copy}</p></div>)}</div></section>
+      <section className="jobs" id="jobs"><div className="wrap"><div className="section-head"><div><div className="eyebrow">Featured Jobs</div><h2>Latest Opportunities</h2></div><Link className="text-link" to="/careers">View all jobs <ArrowRight {...iconProps}/></Link></div><div className="job-grid" aria-live="polite">{loading?<p className="empty">Loading current vacancies…</p>:error?<p className="empty">Vacancies could not be loaded. <Link className="text-link" to="/careers">Try the careers page</Link></p>:featured.length?featured.map(j=><article key={j.id} className="job-card"><h3><Link to={'/careers/'+encodeURIComponent(publicJobSlug(j))}>{j.title}</Link></h3><p className="location"><MapPin {...iconProps}/>{j.location||'Location not specified'}</p><div className="job-meta"><span><Banknote {...iconProps}/>{pay(j)}</span><span><BriefcaseBusiness {...iconProps}/>{j.employment_type?.replaceAll('_',' ')||'See role details'}</span></div><Link className="job-open" to={'/careers/'+encodeURIComponent(publicJobSlug(j))} aria-label={'View '+j.title}><ArrowRight {...iconProps}/></Link></article>):<p className="empty">No current vacancies to feature. <Link className="text-link" to="/careers">Browse all opportunities</Link></p>}</div></div></section>
+      <section className="difference" id="about"><img className="team-photo" src="/images/home-reference/team.webp" alt="Illustrative photograph of recruitment professionals" loading="lazy" decoding="async"/><div className="difference-copy"><div className="eyebrow">The Vorlen Difference</div><h2>A Recruitment Partner That Delivers</h2><p>We combine a people-first approach with a focused hiring process to support candidates and businesses across the UK.</p></div><ul>{['Access to published job opportunities','Focused sector knowledge','A personal, supportive recruitment experience','Long-term career and hiring partnerships'].map(item=><li key={item}><span><Check {...iconProps}/></span>{item}</li>)}</ul></section>
+      <section className="cta"><div className="wrap"><div className="cta-copy"><h2>Ready to Hire or Find Your Next Role?</h2><p>Whether you’re looking to grow your team or take the next step in your career, Vorlen is here to help.</p></div><div className="cta-actions"><Link className="btn btn-lime" to="/contact?reason=employer">Hire Talent <ArrowRight {...iconProps}/></Link><Link className="btn btn-outline" to="/careers">Find Jobs <ArrowRight {...iconProps}/></Link></div></div></section>
     </main>
-
-    <MarketingFooter/>
+    <footer className="footer"><div className="wrap">
+      <div className="footer-brand"><Brand/><p>A UK recruitment agency connecting great talent with great businesses across key sectors.</p></div>
+      <div className="footer-contact"><h3>Get in Touch</h3><a href="mailto:contact@vorlen.co.uk"><Mail {...iconProps}/> contact@vorlen.co.uk</a><p><MapPin {...iconProps}/> Manchester, United Kingdom</p><Link to="/contact">Contact Vorlen</Link></div>
+      <div className="footer-links"><h3>Quick Links</h3><div><Link to="/">Home</Link><Link to="/employers">Employers</Link><Link to="/candidates">Candidates</Link><a href="#specialisms">Specialisms</a></div><div><Link to="/careers">Jobs</Link><Link to="/about">About Us</Link><Link to="/contact">Contact</Link><Link to="/partners">Partners</Link></div></div>
+      <div className="footer-social"><h3>Follow Us</h3><div className="socials"><a href="https://www.linkedin.com/company/vorlen/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={15}/></a><a href="https://www.facebook.com/share/19pqmJPH3v/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={15}/></a></div></div>
+    </div><div className="wrap legal" style={{display:'block'}}><p>© {new Date().getFullYear()} Vorlen Ltd · Company No. 17387520 · Registered in England and Wales · Registered office: Piccadilly Business Centre, Unit C Aldow Enterprise Park, Blackett Street, Manchester, M12 6AE · ICO Ref: ZC275029</p><div className="legal-links"><Link to="/privacy">Privacy policy</Link><Link to="/candidate-terms">Candidate terms</Link><Link to="/accessibility">Accessibility</Link><Link to="/privacy#cookies">Cookie policy</Link><CookieSettingsLink/><a href="https://find-and-update.company-information.service.gov.uk/company/17387520" target="_blank" rel="noopener noreferrer">Companies House</a><Link to="/tools/recruitment-fee-calculator">Recruitment fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/sectors/hgv-driver-recruitment">HGV driver recruitment</Link><Link to="/sectors/telesales-recruitment">Telesales recruitment</Link><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport recruitment</Link></div><div className="footer-extras"><DirectoryVerificationBadge/><GooglePreferredSource/></div><details><summary>Recruitment FAQs</summary>{faqs.map(([q,a])=><div key={q}><strong>{q}</strong><p>{a}</p></div>)}</details></div></footer>
   </div>
 }
