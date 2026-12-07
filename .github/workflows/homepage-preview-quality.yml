@@ -12,6 +12,11 @@ on:
       - 'src/pages/CampaignLanding.tsx'
       - 'src/pages/NotFound.tsx'
       - 'src/pages/AuthShell.tsx'
+      - 'src/pages/Login.tsx'
+      - 'src/lib/supabase.ts'
+      - 'src/lib/sessionRedirect.*'
+      - 'src/App.tsx'
+      - 'tests/browser/session-persistence.mjs'
       - 'src/pages/About.tsx'
       - 'src/pages/CareersHome.tsx'
       - 'src/pages/vorlen-public-refresh.css'
@@ -66,6 +71,7 @@ jobs:
           npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/vorlen-vite.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173 >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4173 >/dev/null
+          node tests/browser/session-persistence.mjs
           node tests/browser/homepage-smoke.mjs
       - if: always()
         uses: actions/upload-artifact@v7
