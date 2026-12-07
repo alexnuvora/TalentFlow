@@ -242,6 +242,27 @@ try{
     }
     assert.deepEqual(errors,[],'public document and authentication route errors '+width);
    }
+   if(width===390||width===1440){
+    await page.goto(base+'/careers/electrical-engineer-manchester',{waitUntil:'domcontentloaded'});
+    await page.locator('.vs-job h1').waitFor();
+    assert.match(await page.locator('.vs-job h1').textContent(),/Electrical Engineer/);
+    await assertNoOverflow(page,'job detail '+width);
+    assert.equal(await page.locator('.job-application-form').count(),1);
+    assert.equal(await page.locator('.vh-footer-shell').count(),1);
+    assert.equal(await page.locator('.cookie-settings-floating').count(),0);
+    await page.locator('.job-application-form').getByRole('button',{name:'Continue'}).click();
+    await page.locator('.job-application-form [role="alert"]').waitFor();
+    await page.screenshot({path:'homepage-qa/public-job-'+width+'.png',fullPage:true,animations:'disabled'});
+    await page.route('https://vorlen-test.invalid/rest/v1/campaigns*',route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},json:{id:'test-campaign',name:'Test campaign',slug:'test-campaign',status:'active',headline:'Find your next engineering role',subheadline:'Test vacancy campaign',cta_text:'View opportunity',job_id:null}}));
+    await page.goto(base+'/campaign/test-campaign?utm_source=facebook',{waitUntil:'domcontentloaded'});
+    await page.locator('.vs-campaign h1').waitFor();
+    await assertNoOverflow(page,'campaign '+width);
+    assert.equal(await page.locator('.vh-footer-shell').count(),1);
+    assert.match(await page.locator('.public-jobs a').first().getAttribute('href'),/utm_source=facebook/);
+    assert.equal(await page.locator('.cookie-settings-floating').count(),0);
+    await page.screenshot({path:'homepage-qa/public-campaign-'+width+'.png',fullPage:true,animations:'disabled'});
+    assert.deepEqual(errors,[],'public opportunity errors '+width);
+   }
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}
  }

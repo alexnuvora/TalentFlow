@@ -130,3 +130,5 @@
 .vs-notfound .vs-error p{margin-bottom:12px}.vs-notfound .vs-error a{color:#124936;text-decoration:underline}
 @media(max-width:850px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 40px)}}
 @media(max-width:560px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 32px)}}
+
+.vs-job-state.customer-public{background:#f8f6f1;color:#17241a;min-height:100vh}.vs-job-state .vs-state{width:min(900px,calc(100% - 40px));margin:0 auto;padding:40px 0;min-height:40vh}.vs-job-state .vs-state h1{font-size:clamp(28px,4vw,45px);color:#073b2a;line-height:1.15}.vs-job-state .vs-state a{color:#124936;text-decoration:underline}
