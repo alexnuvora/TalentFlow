@@ -1,3 +1,5 @@
+import './vorlen-employers-reference.css';
+import './vorlen-public-refresh.css';
 import {CookieSettingsLink} from '../components/WebsitePrivacy';
 import MarketingHeader from '../components/MarketingHeader';
 import MarketingFooter from '../components/MarketingFooter';
@@ -28,25 +30,13 @@ export default function CareersHome(){
   const pay=(j:Opportunity)=>j.minimum_remuneration_text||((j.salary_min||j.salary_max)?([j.salary_min!=null?'£'+Number(j.salary_min).toLocaleString('en-GB'):null,j.salary_max!=null?'£'+Number(j.salary_max).toLocaleString('en-GB'):null].filter(Boolean).join(' – ')+(j.pay_interval?' / '+j.pay_interval:'')):j.commission_text||'Pay details in the role brief');
   const excerpt=(s:string|null)=>{const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length>185?clean.slice(0,182)+'…':clean};
 
-  return <div className="careers-site careers-editorial">
-    <a className="skip-link" href="#opportunities">Skip to opportunities</a>
+  return <div className="vorlen-home ve-page vs-careers">
+    <a className="vh-skip" href="#opportunities">Skip to opportunities</a>
     <CareersHeader/>
     <main>
-      <section className="ce-hero">
-        <div className="ce-hero-mark"><span>CAREERS / VORLEN</span><span>UK</span></div>
-        <div className="ce-hero-copy">
-          <span className="careers-kicker"><span/> CURRENT OPPORTUNITIES</span>
-          <h1>Find your next role.<br/><em>See what’s out there.</em></h1>
-          <p>Browse our current vacancies, read about the jobs and apply online when something feels right.</p><a className="ce-hero-jump" href="#opportunities">Browse {loading?'opportunities':jobs.length+' current opportunities'} <ArrowRight size={17}/></a>
-        </div>
-        <div className="ce-hero-side"><img className="ce-hero-photo" src="/images/vorlen-team-meeting.webp" alt="Professionals collaborating in a workplace meeting" decoding="async"/>
-          <span>BEFORE YOU APPLY</span>
-          <ol><li>Read the role and terms.</li><li>Submit relevant evidence.</li><li>A recruiter reviews your application.</li></ol>
-          <p>Register-interest opportunities are labelled before submission.</p>
-        </div>
-      </section>
-
-      <section id="opportunities" className="ce-opportunities">
+      <section className="ve-hero vs-hero" data-nav-theme="dark"><div className="ve-wrap"><div className="ve-hero-copy"><p className="ve-eyebrow">Current opportunities</p><h1>Find your next role.<span>See what’s out there.</span></h1><p>Browse our current vacancies, read about the jobs and apply online when something feels right.</p><a className="ve-button ve-button-primary" href="#opportunities">Browse {loading?'opportunities':jobs.length+' current opportunities'} <ArrowRight size={17}/></a></div></div><div className="ve-hero-image vs-photo" style={{backgroundImage:"url(/images/vorlen-page-02.webp)"}} aria-hidden="true"/></section>
+      <section className="vs-audience" data-nav-theme="light"><div className="ve-wrap vs-audience-inner"><BriefcaseBusiness aria-hidden="true"/><div><h2>Before you apply</h2><p>Read the role and terms. Submit relevant evidence. A recruiter reviews your application.</p></div><p>Register-interest opportunities are labelled before submission.</p></div></section>
+      <section id="opportunities" className="ce-opportunities ve-wrap" data-nav-theme="light">
         <div className="ce-opportunities-head">
           <div><span className="careers-kicker">FIND A ROLE</span><h2>Opportunities</h2></div>
           <p>{loading?'Loading current vacancies…':error?'Unable to load vacancies — please try again shortly':String(filtered.length)+' matching '+(filtered.length===1?'role':'roles')}</p>
@@ -75,9 +65,9 @@ export default function CareersHome(){
         </div>
       </section>
 
-      <section className="ce-close">
-        <div><span>NOT READY TO APPLY?</span><h2>Want to know more about applying through Vorlen?</h2></div>
-        <Link to="/candidates">Candidate guide <ArrowRight size={15}/></Link>
+      <section className="ve-cta" data-nav-theme="dark">
+        <div className="ve-wrap"><span>NOT READY TO APPLY?</span><h2>Want to know more about applying through Vorlen?</h2>
+        <Link className="ve-button ve-button-primary" to="/candidates">Candidate guide <ArrowRight size={15}/></Link></div>
       </section>
     </main>
     <CareersFooter/>

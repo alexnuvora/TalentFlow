@@ -221,6 +221,16 @@ try{
     }
     assert.deepEqual(errors,[],'public route JavaScript errors '+width);
    }
+   if(width===390||width===1440){
+    for(const [path,selector] of [['/about','.vs-about'],['/careers','.vs-careers']]){
+     await page.goto(base+path,{waitUntil:'domcontentloaded'});
+     await page.locator(selector+' h1').waitFor();
+     await assertNoOverflow(page,path+' '+width);
+     assert.equal(await page.locator('h1').count(),1);
+     assert.equal(await page.locator('.vh-footer-shell').count(),1);
+     await page.screenshot({path:'homepage-qa/public-'+path.replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled'});
+    }
+   }
    console.log('PASS',width,'homepage, navigation, FAQ, resource links, search and careers');
   }finally{await context.close()}
  }
