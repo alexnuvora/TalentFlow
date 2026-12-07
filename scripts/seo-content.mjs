@@ -246,7 +246,7 @@ Object.assign(crawlDetails, {
     "The process starts with a conversation about the role, workplace, salary, working pattern, essential experience and the outcomes expected from the new hire. We help separate requirements that are genuinely necessary from preferences that can unnecessarily narrow the search.",
     "Once the brief and terms are agreed, the recruiter researches the market, reviews relevant applications and speaks with suitable candidates. An introduction should explain the person's relevant experience, the evidence reviewed and any questions the employer should explore at interview.",
     "Vorlen supports permanent recruitment across the UK, with a Manchester base and searches shaped around the actual workplace and commute. We can discuss engineering, technology, finance, sales, administration and other permanent vacancies where the requirements can be clearly defined.",
-    "Employers retain the final hiring decision. Candidate information is handled through the recruitment process and shared with clients only where there is an appropriate basis and candidate authority. We do not publish invented placement figures, client endorsements or testimonials.",
+    "Employers retain the final hiring decision. Candidate information is handled through the recruitment process and shared with clients only where there is an appropriate basis and candidate authority.",
     "If you are considering an external recruiter, start with one vacancy. Tell us the job title, location, salary range and the experience that matters most. We will discuss whether Vorlen can help and confirm any fee and terms in writing before work starts."
   ],
   '/guides/employer-recruitment-questions': [
