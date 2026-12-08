@@ -43,6 +43,21 @@
 .vc-page .vc-form button:disabled{opacity:.65;cursor:not-allowed}
 .vc-page .vc-success>svg{width:32px;height:32px;color:var(--ve-green);margin-bottom:12px}
 .vc-page .vc-success .ve-text-link{margin-top:14px}
-@media(max-width:850px){.vc-page .vc-grid{grid-template-columns:minmax(0,1fr);gap:22px}.vc-page .vc-card{grid-column:1;grid-row:1}.vc-page .vc-info{grid-column:1;grid-row:2}.vc-page .vc-main{padding:22px 0 28px}.vc-page .vc-info{padding:4px 0}.vc-page .vc-hero{padding:94px 0 27px}.vc-page .vc-form button[type="submit"]{display:flex;width:100%;justify-content:center}}
-@media(max-width:560px){.vc-page .vc-hero h1{max-width:92%;font-size:34px}.vc-page .vc-hero p:not(.ve-eyebrow){max-width:91%;font-size:15px}.vc-page .vc-reasons{grid-template-columns:1fr}.vc-page .vc-reason{grid-template-columns:auto auto minmax(0,1fr);align-items:center;min-height:48px;padding:10px;gap:10px}.vc-page .vc-reason svg{grid-column:2;grid-row:1}.vc-page .vc-reason span{grid-column:3}.vc-page .vc-fields{grid-template-columns:1fr;gap:10px}.vc-page .vc-card{padding:14px}}
+@media(max-width:850px), (max-width:1024px) and (any-pointer:coarse){.vc-page .vc-grid{grid-template-columns:minmax(0,1fr);gap:22px}.vc-page .vc-card{grid-column:1;grid-row:1}.vc-page .vc-info{grid-column:1;grid-row:2}.vc-page .vc-main{padding:22px 0 28px}.vc-page .vc-info{padding:4px 0}.vc-page .vc-hero{padding:94px 0 27px}.vc-page .vc-form button[type="submit"]{display:flex;width:100%;justify-content:center}}
+@media(max-width:560px), (max-width:1024px) and (any-pointer:coarse){.vc-page .vc-hero h1{max-width:92%;font-size:34px}.vc-page .vc-hero p:not(.ve-eyebrow){max-width:91%;font-size:15px}.vc-page .vc-reasons{grid-template-columns:1fr}.vc-page .vc-reason{grid-template-columns:auto auto minmax(0,1fr);align-items:center;min-height:48px;padding:10px;gap:10px}.vc-page .vc-reason svg{grid-column:2;grid-row:1}.vc-page .vc-reason span{grid-column:3}.vc-page .vc-fields{grid-template-columns:1fr;gap:10px}.vc-page .vc-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.vc-page .ve-button{transition:none}}
+
+/* Some mobile browsers report a wide layout viewport; use touch input as a second
+   signal without changing the regular desktop layout at 1024px. */
+@media (min-width:851px) and (max-width:1024px) and (any-pointer:coarse){
+ .vc-page .vh-header-shell .vh-header{height:72px}
+ .vc-page .vh-header-shell .vh-header .vh-wrap{width:100%;padding:0 18px;gap:8px}
+ .vc-page .vh-header-shell .vh-nav{display:none;position:absolute;top:72px;left:0;right:0;height:auto;max-height:calc(100dvh - 72px);overflow-y:auto;background:#faf9f5;color:#073b2a;padding:10px 20px 20px;flex-direction:column;gap:0;font-size:16px;box-shadow:0 8px 14px #0002}
+ .vc-page .vh-header-shell .vh-nav.vh-open{display:flex}
+ .vc-page .vh-header-shell .vh-nav>a,.vc-page .vh-header-shell .vh-nav>details{display:block;padding:10px 0;min-height:44px;border-bottom:1px solid #e1e2d9}
+ .vc-page .vh-header-shell .vh-nav>a.vh-active:after{display:none}
+ .vc-page .vh-header-shell .vh-dropdown{position:static;box-shadow:none;border:0;padding:5px 10px;background:transparent}
+ .vc-page .vh-header-shell .vh-menu-toggle{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;color:inherit;background:transparent}
+ .vc-page .vh-header-shell .vh-header .vh-btn{margin-left:auto;min-height:44px}
+ .vc-page .vc-grid{width:min(720px,calc(100% - 40px))}
+}
