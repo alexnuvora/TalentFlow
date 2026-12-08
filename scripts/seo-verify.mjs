@@ -7,7 +7,7 @@ const root = new URL('../dist/', import.meta.url);
 const base = 'https://www.vorlen.co.uk';
 const publicRoutes = ["/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment",'/sectors/hgv-driver-recruitment', '/', '/about', '/our-approach', '/guides/employer-recruitment-questions', '/guides/choosing-a-recruitment-agency', '/employers', '/contact', '/careers', '/services/permanent-recruitment',
   '/services/candidate-sourcing', '/services/recruitment-for-smes', '/sectors/technology',
-  '/sectors/engineering', '/sectors/finance-accounting', '/sectors/sales-business-development',
+  '/sectors/engineering', '/sectors/office-support', '/sectors/industrial', '/sectors/finance-accounting', '/sectors/sales-business-development',
   '/locations/manchester', '/locations/greater-manchester', '/partners', '/candidates', '/privacy', '/candidate-terms', '/accessibility'];
 const privateRoutes = ['/dashboard', '/login', '/client', '/review'];
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -96,6 +96,8 @@ assert.match(homeHtml,/15% of the agreed first-year salary/);
 for (const [route,label] of [
   ['/guides/employer-recruitment-questions','Recruitment fees and employer FAQs'],
   ['/sectors/engineering','Engineering recruitment'],
+  ['/sectors/office-support','Office support recruitment'],
+  ['/sectors/industrial','Industrial recruitment'],
   ['/sectors/technology','Technology recruitment'],
   ['/sectors/finance-accounting','Finance and accounting recruitment'],
   ['/sectors/sales-business-development','Sales recruitment'],
@@ -103,6 +105,17 @@ for (const [route,label] of [
   ['/locations/greater-manchester','Recruitment across Greater Manchester']
 ]) {
   assert.ok(hasHomeLink(route,label), 'Homepage must link directly to '+route);
+}
+for(const [route,role,search] of [['office-support','executive assistants','office'],['industrial','warehouse operatives','industrial']]){
+ const html=await read('sectors/'+route+'/index.html');
+ const schema=JSON.parse(html.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.ok(schema.some(node=>node['@type']==='Service'));
+ assert.ok(schema.some(node=>node['@type']==='FAQPage'&&node.mainEntity.length>=4));
+ assert.ok(schema.some(node=>node['@type']==='BreadcrumbList'));
+ assert.ok(html.toLowerCase().includes(role));
+ assert.ok(html.includes('/contact?reason=employer'));
+ assert.ok(html.includes('/careers?q='+search+'#opportunities'));
+ assert.ok(llms.includes('/sectors/'+route));
 }
 const feeHtml=await read('tools/recruitment-fee-calculator/index.html');
 assert.match(feeHtml,/£40,000 salary at 15% gives a £6,000 placement fee/);
