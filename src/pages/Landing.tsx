@@ -11,7 +11,7 @@ import './vorlen-home-reference.css';
 
 const sectors=[
   {title:'Engineering',image:'engineering',Icon:Settings,to:'/sectors/engineering'},
-  {title:'Healthcare',image:'healthcare',Icon:Plus,to:'/sectors/childrens-residential-care-recruitment'},
+  {title:"Children’s Residential Care",image:'healthcare',Icon:Plus,to:'/sectors/childrens-residential-care-recruitment'},
   {title:'Logistics',image:'logistics',Icon:Truck,to:'/sectors/hgv-driver-recruitment'},
   {title:'Sales',image:'/images/vorlen-page-09.webp',Icon:ChartNoAxesCombined,to:'/sectors/sales-business-development'},
   {title:'Office Support',image:'office',Icon:Monitor,to:'/careers?q=office'},
@@ -31,7 +31,7 @@ const principles=[
   {Icon:ShieldCheck,title:'Reviewed',copy:'Candidate introductions'}
 ];
 const iconProps={className:'vh-icon','aria-hidden':true as const};
-type PublicJob={id:string;title:string;location:string|null;employment_type:string|null;application_mode:string|null;salary_min:number|null;salary_max:number|null;minimum_remuneration_text:string|null;pay_text:string|null;pay_interval:string|null};
+export type PublicJob={id:string;title:string;location:string|null;employment_type:string|null;application_mode:string|null;salary_min:number|null;salary_max:number|null;minimum_remuneration_text:string|null;pay_text:string|null;pay_interval:string|null};
 function pay(job:PublicJob){
   const amounts=[job.salary_min,job.salary_max].filter((v):v is number=>v!=null).map(v=>'£'+Number(v).toLocaleString('en-GB'));
   return job.minimum_remuneration_text||job.pay_text||(amounts.length?[...new Set(amounts)].join(' – ')+(job.pay_interval?' / '+job.pay_interval:''):'Pay details in role brief');
@@ -43,9 +43,9 @@ function searchUrl(q='',location='',type=''){
   if(type)params.set('type',type);
   return '/careers'+(params.size?'?'+params.toString():'')+'#opportunities';
 }
-export default function Landing({mobileHeroSrc}:{mobileHeroSrc?:string}={}){
+export default function Landing({mobileHeroSrc,initialJobs}:{mobileHeroSrc?:string;initialJobs?:PublicJob[]}={}){
   const navigate=useNavigate();
-  const [jobs,setJobs]=useState<PublicJob[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
+  const [jobs,setJobs]=useState<PublicJob[]>(initialJobs||[]),[loading,setLoading]=useState(initialJobs===undefined),[error,setError]=useState(false),[query,setQuery]=useState(''),[place,setPlace]=useState(''),[type,setType]=useState('');
   useEffect(()=>{let active=true;const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),8000);getHomepageJobs(controller.signal).then(({data,error})=>{if(active){setJobs((data||[]) as PublicJob[]);setError(!!error);setLoading(false)}}).catch(()=>{if(active){setError(true);setLoading(false)}}).finally(()=>window.clearTimeout(timer));return()=>{active=false;window.clearTimeout(timer);controller.abort()}},[]);
   useEffect(()=>setSeo({title:homeMeta.title,description:homeMeta.description,path:'/',jsonLd:homeSchema()}),[]);
   const types=[...new Set(jobs.map(j=>j.employment_type).filter((t):t is string=>Boolean(t)))].sort();
@@ -54,7 +54,7 @@ export default function Landing({mobileHeroSrc}:{mobileHeroSrc?:string}={}){
     <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
       <section data-nav-theme="dark" className="vh-hero" aria-labelledby="home-title"><picture>{mobileHeroSrc&&<source data-inline-mobile-hero="true" media="(max-width: 850px)" srcSet={mobileHeroSrc}/>}<source media="(max-width: 850px)" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="480px"/><img className="vh-hero-photo" src="/images/vorlen-hero-colleague.webp" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="100vw" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/></picture><div className="vh-wrap">
-        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Find Your Next <span>Opportunity</span></h1><p>Browse the latest jobs, take the next step in your career and get expert support from a recruitment partner who puts people first.</p></div>
+        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Find the Right <span>People</span></h1><p>Permanent recruitment for UK employers. Tell us who you need, or search our latest vacancies if you’re looking for your next role.</p></div>
         <form className="vh-search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
           <div className="vh-search-fields">
             <label className="vh-field"><Search {...iconProps}/><span className="vh-sr-only">Job title, keyword or skill</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Job title, keyword or skill"/></label>
