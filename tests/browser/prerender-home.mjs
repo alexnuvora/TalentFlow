@@ -61,6 +61,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
   assert.equal(await page.locator('img.vh-hero-photo').evaluate(img=>img.currentSrc.startsWith('data:image/webp;base64,')),width<=850,'hydration retains selected hero');
   await assertPreferredSource(page);
+  assert.equal(requests.some(url=>/\/assets\/(?:App|supabase)-[^/]+\.js(?:\?|$)/i.test(url)),false,'Anonymous homepage should not download workspace routes or Supabase SDK');
   const liveConsent=await page.locator('.website-privacy').boundingBox();
   assert.ok(liveConsent&&Math.abs(liveConsent.y-staticConsent.y)<2&&Math.abs(liveConsent.height-staticConsent.height)<2,'Consent geometry stays stable across hydration');
   console.log('PASS preferred sources button styles before and after hydration '+width);
@@ -80,6 +81,42 @@ try{
   await context.close();
  }
 
+ // Compare authenticated restoration against the same compiled static header.
+ for(const width of [1024,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});
+  const now=Math.floor(Date.now()/1000),uid='11111111-1111-4111-8111-111111111111';
+  const user={id:uid,aud:'authenticated',role:'authenticated',email:'qa-session@example.test',app_metadata:{provider:'email'},user_metadata:{},created_at:new Date().toISOString()};
+  const access_token=[{alg:'HS256',typ:'JWT'},{sub:uid,aud:'authenticated',role:'authenticated',exp:now+3600,iat:now}].map(x=>Buffer.from(JSON.stringify(x)).toString('base64url')).join('.')+'.fixture';
+  const session={access_token,refresh_token:'fixture-refresh',token_type:'bearer',expires_in:3600,expires_at:now+3600,user};
+  await context.route('https://vorlen-test.invalid/**',route=>{
+   const url=new URL(route.request().url());
+   const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
+   if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+   return route.fulfill({status:200,headers,json:url.pathname==='/auth/v1/user'?user:url.pathname==='/auth/v1/token'?session:[]});
+  });
+  const staticPage=await context.newPage();
+  await staticPage.route('**/*.js',r=>r.abort());
+  await staticPage.goto(base,{waitUntil:'load'});
+  const before=await staticPage.locator('#home-navigation').boundingBox(),slotBefore=await staticPage.locator('.vh-workspace-link').boundingBox();
+  assert.ok(before&&slotBefore,'Static navigation visible at '+width);
+  await staticPage.close();
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(value=>localStorage.setItem('sb-vorlen-test-auth-token',JSON.stringify(value)),session);
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  const workspace=page.locator('.vh-workspace-link');
+  await page.waitForFunction(()=>document.querySelector('.vh-workspace-link')?.textContent==='My workspace');
+  const after=await page.locator('#home-navigation').boundingBox(),slotAfter=await workspace.boundingBox();
+  assert.ok(after&&slotAfter,'Restored navigation visible');
+  for(const key of ['x','y','width','height']){
+   assert.ok(Math.abs(before[key]-after[key])<=1,'Authenticated navigation '+key+' stable at '+width);
+   assert.ok(Math.abs(slotBefore[key]-slotAfter[key])<=1,'Workspace slot '+key+' stable at '+width);
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No desktop overflow after auth');
+  assert.deepEqual(errors,[],'No errors restoring session');
+  console.log('PASS compiled authenticated header stability '+width);
+  await context.close();
+ }
  // A compiled direct contact visit must be responsive before JS and after the app starts.
  for(const {width,height,touch} of [{width:390,height:844,touch:true},{width:980,height:1800,touch:true},{width:1440,height:1800,touch:false}]){
   const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});
