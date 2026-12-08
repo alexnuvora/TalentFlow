@@ -1,7 +1,7 @@
 import React from 'react';
 import {renderToString} from 'react-dom/server';
 import {StaticRouter} from 'react-router-dom';
-import {AppContent} from './App';
+import {AppContent} from './AppShell';
 import Landing,{type PublicJob} from './pages/Landing';
 import {ToastProvider} from './components/Ui';
 import {ErrorBoundary} from './components/ErrorBoundary';
