@@ -7,8 +7,11 @@ test('real homepage prerender uses the same React content and hydrates only the 
  assert.match(read('src/entry-home-ssr.tsx'),/AppContent landing=\{Home\}/);
  assert.match(read('src/main.tsx'),/root.dataset.homePrerender==='true'&&window.location.pathname==='\/'/);
  assert.match(read('src/main.tsx'),/hydrateRoot\(root,tree\(Home\)\)/);
- assert.match(read('scripts/seo-build.mjs'),/await prerenderHome\(homeHtml\)/);
+ assert.match(read('scripts/seo-build.mjs'),/await prerenderHome\(homeHtml,homeJobs\)/);
  assert.match(read('scripts/prerender-home.mjs'),/manifest\.json/);
+ assert.match(read('scripts/prerender-home.mjs'),/home-public-jobs/);
+ assert.match(read('src/main.tsx'),/home-public-jobs/);
+ assert.match(read('src/entry-home-ssr.tsx'),/initialJobs=\{initialJobs\}/);
 });
 
 test('homepage inlines its actual compiled CSS and fixture advertises authorization explicitly',()=>{
