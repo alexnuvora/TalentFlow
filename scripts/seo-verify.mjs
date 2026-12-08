@@ -34,6 +34,7 @@ for (const route of publicRoutes) {
   const canonical = base + route;
   assert.ok(urls.includes(canonical), 'Missing sitemap URL: '+canonical);
   const html = await read(route === '/' ? 'index.html' : route.slice(1) + '/index.html');
+  if(route!=='/')assert.match(html,/data-public-prerender="true"/,'Expected real React prerender: '+route);
   assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"'), 'Missing canonical: ' + route);
   assert.match(html, /<h1\b[^>]*>[\s\S]+?<\/h1>/, 'Missing crawlable H1: ' + route);
   assert.equal((html.match(/property="og:url"/g) || []).length, 1, 'Expected exactly one Open Graph URL: ' + route);
@@ -54,7 +55,7 @@ for (const route of publicRoutes) {
   await stat(new URL(socialImage.replace(base + '/', ''), root));
   assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Expected exactly one H1: ' + route);
   if (route.startsWith('/sectors/')) {
-    const words=(html.match(/<main>[\s\S]*?<\/main>/)?.[0]||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
+    const words=(html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0]||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
     assert.ok(words >= 220, 'Sector page needs substantive crawlable copy (' + words + ' words): ' + route);
   }
   assert.equal((html.match(/name="twitter:title"/g) || []).length, 1, 'Expected exactly one Twitter title: ' + route);
@@ -139,8 +140,8 @@ assert.ok(hasHomeLink("/sectors/hgv-driver-recruitment","HGV driver recruitment"
 const serviceHtml = await read('services/permanent-recruitment/index.html');
 const articleHtml = await read('guides/choosing-a-recruitment-agency/index.html');
 const employerGuideHtml=await read('guides/employer-recruitment-questions/index.html');
-assert.match(employerGuideHtml,/<h3>How much does a recruitment agency charge in the UK\?<\/h3>/,'Employer guide must expose specific fee FAQs in crawlable HTML');
-assert.match(employerGuideHtml,/<h3>What should I include in a recruitment brief\?<\/h3>/,'Employer guide must expose vacancy-brief FAQs');
+assert.match(employerGuideHtml,/<summary>How much does a recruitment agency charge in the UK\?[\s\S]*?<\/summary>/,'Employer guide must expose specific fee FAQs in crawlable HTML');
+assert.match(employerGuideHtml,/<summary>What should I include in a recruitment brief\?[\s\S]*?<\/summary>/,'Employer guide must expose vacancy-brief FAQs');
 assert.match(homeHtml, /"@type":\["Organization","EmploymentAgency"\]/, 'Homepage must describe the agency entity');
 assert.match(serviceHtml, /"@type":"Service"/, 'Permanent recruitment page must expose Service schema');
 assert.match(articleHtml, /"@type":"Article"/, 'Recruitment guide must expose Article schema');
