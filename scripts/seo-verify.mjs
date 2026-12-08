@@ -7,7 +7,7 @@ const root = new URL('../dist/', import.meta.url);
 const base = 'https://www.vorlen.co.uk';
 const publicRoutes = ["/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment",'/sectors/hgv-driver-recruitment', '/', '/about', '/our-approach', '/guides/employer-recruitment-questions', '/guides/choosing-a-recruitment-agency', '/employers', '/contact', '/careers', '/services/permanent-recruitment',
   '/services/candidate-sourcing', '/services/recruitment-for-smes', '/sectors/technology',
-  '/sectors/engineering', '/sectors/finance-accounting', '/sectors/sales-business-development',
+  '/sectors/engineering', '/sectors/office-support', '/sectors/industrial', '/sectors/finance-accounting', '/sectors/sales-business-development',
   '/locations/manchester', '/locations/greater-manchester', '/partners', '/candidates', '/privacy', '/candidate-terms', '/accessibility'];
 const privateRoutes = ['/dashboard', '/login', '/client', '/review'];
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -34,6 +34,7 @@ for (const route of publicRoutes) {
   const canonical = base + route;
   assert.ok(urls.includes(canonical), 'Missing sitemap URL: '+canonical);
   const html = await read(route === '/' ? 'index.html' : route.slice(1) + '/index.html');
+  if(route!=='/')assert.match(html,/data-public-prerender="true"/,'Expected real React prerender: '+route);
   assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"'), 'Missing canonical: ' + route);
   assert.match(html, /<h1\b[^>]*>[\s\S]+?<\/h1>/, 'Missing crawlable H1: ' + route);
   assert.equal((html.match(/property="og:url"/g) || []).length, 1, 'Expected exactly one Open Graph URL: ' + route);
@@ -54,7 +55,7 @@ for (const route of publicRoutes) {
   await stat(new URL(socialImage.replace(base + '/', ''), root));
   assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Expected exactly one H1: ' + route);
   if (route.startsWith('/sectors/')) {
-    const words=(html.match(/<main>[\s\S]*?<\/main>/)?.[0]||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
+    const words=(html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0]||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
     assert.ok(words >= 220, 'Sector page needs substantive crawlable copy (' + words + ' words): ' + route);
   }
   assert.equal((html.match(/name="twitter:title"/g) || []).length, 1, 'Expected exactly one Twitter title: ' + route);
@@ -95,6 +96,8 @@ assert.match(homeHtml,/15% of the agreed first-year salary/);
 for (const [route,label] of [
   ['/guides/employer-recruitment-questions','Recruitment fees and employer FAQs'],
   ['/sectors/engineering','Engineering recruitment'],
+  ['/sectors/office-support','Office support recruitment'],
+  ['/sectors/industrial','Industrial recruitment'],
   ['/sectors/technology','Technology recruitment'],
   ['/sectors/finance-accounting','Finance and accounting recruitment'],
   ['/sectors/sales-business-development','Sales recruitment'],
@@ -102,6 +105,17 @@ for (const [route,label] of [
   ['/locations/greater-manchester','Recruitment across Greater Manchester']
 ]) {
   assert.ok(hasHomeLink(route,label), 'Homepage must link directly to '+route);
+}
+for(const [route,role,search] of [['office-support','executive assistants','office'],['industrial','warehouse operatives','industrial']]){
+ const html=await read('sectors/'+route+'/index.html');
+ const schema=JSON.parse(html.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.ok(schema.some(node=>node['@type']==='Service'));
+ assert.ok(schema.some(node=>node['@type']==='FAQPage'&&node.mainEntity.length>=4));
+ assert.ok(schema.some(node=>node['@type']==='BreadcrumbList'));
+ assert.ok(html.toLowerCase().includes(role));
+ assert.ok(html.includes('/contact?reason=employer'));
+ assert.ok(html.includes('/careers?q='+search+'#opportunities'));
+ assert.ok(llms.includes('/sectors/'+route));
 }
 const feeHtml=await read('tools/recruitment-fee-calculator/index.html');
 assert.match(feeHtml,/£40,000 salary at 15% gives a £6,000 placement fee/);
@@ -139,8 +153,8 @@ assert.ok(hasHomeLink("/sectors/hgv-driver-recruitment","HGV driver recruitment"
 const serviceHtml = await read('services/permanent-recruitment/index.html');
 const articleHtml = await read('guides/choosing-a-recruitment-agency/index.html');
 const employerGuideHtml=await read('guides/employer-recruitment-questions/index.html');
-assert.match(employerGuideHtml,/<h3>How much does a recruitment agency charge in the UK\?<\/h3>/,'Employer guide must expose specific fee FAQs in crawlable HTML');
-assert.match(employerGuideHtml,/<h3>What should I include in a recruitment brief\?<\/h3>/,'Employer guide must expose vacancy-brief FAQs');
+assert.match(employerGuideHtml,/<summary>How much does a recruitment agency charge in the UK\?[\s\S]*?<\/summary>/,'Employer guide must expose specific fee FAQs in crawlable HTML');
+assert.match(employerGuideHtml,/<summary>What should I include in a recruitment brief\?[\s\S]*?<\/summary>/,'Employer guide must expose vacancy-brief FAQs');
 assert.match(homeHtml, /"@type":\["Organization","EmploymentAgency"\]/, 'Homepage must describe the agency entity');
 assert.match(serviceHtml, /"@type":"Service"/, 'Permanent recruitment page must expose Service schema');
 assert.match(articleHtml, /"@type":"Article"/, 'Recruitment guide must expose Article schema');

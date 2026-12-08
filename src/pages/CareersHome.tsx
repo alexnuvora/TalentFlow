@@ -16,13 +16,13 @@ export function CareersHeader(){return <MarketingHeader/>}
 
 export function CareersFooter(){return <MarketingFooter/>}
 
-export default function CareersHome(){
+export default function CareersHome({initialJobs}:{initialJobs?:Opportunity[]}={}){
   const [params]=useSearchParams();
-  const [jobs,setJobs]=useState<Opportunity[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[query,setQuery]=useState(params.get('q')||''),[place,setPlace]=useState(params.get('location')||''),[type,setType]=useState(params.get('type')||'');
+  const [jobs,setJobs]=useState<Opportunity[]>(initialJobs||[]),[loading,setLoading]=useState(initialJobs===undefined),[error,setError]=useState(false),[query,setQuery]=useState(params.get('q')||''),[place,setPlace]=useState(params.get('location')||''),[type,setType]=useState(params.get('type')||'');
   useEffect(()=>{setQuery(params.get('q')||'');setPlace(params.get('location')||'');setType(params.get('type')||'')},[params]);
   useEffect(()=>{if(window.location.hash==='#opportunities')document.getElementById('opportunities')?.scrollIntoView()},[params]);
   async function loadJobs(){setLoading(true);setError(false);const r=await publicSupabase.from('jobs').select('id,slug,title,location,employment_type,description,commission_text,minimum_remuneration_text,salary_min,salary_max,pay_interval,application_mode').eq('status','published').order('created_at',{ascending:false});setJobs(r.data||[]);setError(!!r.error);setLoading(false)}
-  useEffect(()=>{setSeo({title:'Recruitment opportunities | Vorlen Careers',description:'Explore current vacancies and clearly labelled candidate-pool opportunities managed through Vorlen.',path:'/careers'});void loadJobs()},[]);
+  useEffect(()=>{setSeo({title:'Recruitment opportunities | Vorlen Careers',description:'Explore current vacancies and register interest in future opportunities through Vorlen.',path:'/careers'});void loadJobs()},[]);
   const [sort,setSort]=useState('relevant');
   const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean).map(term=>term.length>3&&term.endsWith('s')?term.slice(0,-1):term);
@@ -37,7 +37,7 @@ export default function CareersHome(){
     <a className="vh-skip" href="#opportunities">Skip to opportunities</a>
     <CareersHeader/>
     <main>
-      <section className="ve-hero vs-hero" data-nav-theme="dark"><div className="ve-wrap"><div className="ve-hero-copy"><p className="ve-eyebrow">Careers at Vorlen</p><h1>Find your next role.<span>See what’s out there.</span></h1><p>Browse current vacancies, read about the roles and apply online with our straightforward process.</p><a className="ve-button ve-button-primary" href="#opportunities">Browse opportunities <ArrowRight size={18} aria-hidden="true"/></a></div></div><div className="ve-hero-image vs-photo" style={{backgroundImage:"url(/images/vorlen-page-02.webp)"}} aria-hidden="true"/></section>
+      <section className="ve-hero vs-hero" data-nav-theme="dark"><div className="ve-wrap"><div className="ve-hero-copy"><p className="ve-eyebrow">Jobs through Vorlen</p><h1>Find your next role.<span>See what’s out there.</span></h1><p>Browse current vacancies, read about the roles and apply online with our straightforward process.</p><a className="ve-button ve-button-primary" href="#opportunities">Browse opportunities <ArrowRight size={18} aria-hidden="true"/></a></div></div><div className="ve-hero-image vs-photo" style={{backgroundImage:"url(/images/vorlen-page-02.webp)"}} aria-hidden="true"/></section>
       <section id="opportunities" className="ce-opportunities ve-wrap" data-nav-theme="light" aria-labelledby="ce-heading">
         <form className="ce-filter" onSubmit={e=>{e.preventDefault();document.getElementById('ce-heading')?.scrollIntoView({block:'start'})}} role="search" aria-label="Search vacancies">
           <label><span className="ce-sr-only">Role or keyword</span><div><Search size={19} aria-hidden="true"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search jobs by title or keyword"/></div></label>

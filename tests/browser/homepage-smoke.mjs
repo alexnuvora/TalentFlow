@@ -191,6 +191,9 @@ try{
    await page.goto(base+'/contact?reason=candidate',{waitUntil:'domcontentloaded'});
    await page.locator('.vc-hero h1').waitFor();
    await assertNoOverflow(page,'contact '+width);
+   const contactLayout=await page.evaluate(()=>{const grid=document.querySelector('.vc-grid'),footer=document.querySelector('.vh-footer-shell');return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,footerBottom:footer.getBoundingClientRect().bottom+scrollY,documentHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight}});
+   assert.equal(contactLayout.columns,width<=850?1:2,'contact responsive grid '+width);
+   assert.ok(contactLayout.footerBottom>=contactLayout.viewportHeight-2&&Math.abs(contactLayout.footerBottom-contactLayout.documentHeight)<=2,'contact footer reaches page bottom '+width);
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.vh-footer-shell').count(),1);

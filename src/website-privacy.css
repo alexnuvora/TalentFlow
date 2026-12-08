@@ -1,7 +1,9 @@
 /* Isolated consent UI, with equally prominent reject and accept controls. */
-.website-privacy{position:fixed;z-index:90;bottom:16px;left:16px;right:16px;max-width:1060px;margin:auto;background:#142c25;color:#fff;border:1px solid #526e63;border-radius:12px;box-shadow:0 8px 28px #071a1640;max-height:calc(100dvh - 32px);overflow:auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5}
-.website-privacy-inner{display:flex;align-items:center;gap:24px;padding:22px}
-.website-privacy-copy{flex:1;min-width:0}
+.website-privacy{position:fixed;z-index:90;bottom:16px;left:0;right:0;width:calc(100% - 32px);max-width:1060px;margin:0 auto;background:#142c25;color:#fff;border:1px solid #526e63;border-radius:12px;box-shadow:0 8px 28px #071a1640;max-height:calc(100dvh - 32px);overflow:auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5}
+.website-privacy-inner{display:grid;grid-template-columns:minmax(0,1fr) 264px;align-items:center;gap:24px;padding:22px}
+/* Reserve the wide-screen notice geometry before the HTML parser reaches the controls. */
+@media(min-width:1100px){.website-privacy-inner{min-height:161px}}
+.website-privacy-copy{min-width:0}
 .website-privacy h2{font-size:19px;line-height:1.3;margin:0 0 8px;color:#fff;letter-spacing:normal;font-family:inherit;font-weight:700}
 .website-privacy p{color:#edf4f0;font-size:14px;line-height:1.55;margin:0 0 12px}
 .website-privacy-links{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
@@ -21,5 +23,5 @@
 .vp-footer .cookie-settings-link,.vorlen-footer .cookie-settings-link,.careers-footer .cookie-settings-link{font-size:11px;color:inherit}
 .vp-site .vp-footer .cookie-settings-link{color:#e4f0ea}
 .cookie-settings-floating{position:fixed;bottom:8px;left:8px;z-index:50;background:#142c25;color:#fff;border-radius:6px;padding:4px 10px;font-size:12px;box-shadow:0 1px 8px #0003}
-@media(max-width:700px){.website-privacy{bottom:8px;left:8px;right:8px;max-height:calc(100dvh - 16px)}.website-privacy-inner{display:block;padding:16px}.website-privacy-actions{margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.website-privacy-options>div{display:block}}
+@media(max-width:700px){.website-privacy{bottom:8px;left:0;right:0;width:calc(100% - 16px);max-height:calc(100dvh - 16px)}.website-privacy-inner{display:block;padding:16px}.website-privacy-actions{margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.website-privacy-options>div{display:block}}
 @media(max-width:340px){.website-privacy-actions{grid-template-columns:1fr}}

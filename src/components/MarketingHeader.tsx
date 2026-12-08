@@ -5,7 +5,7 @@ import {ArrowRight,ChevronDown} from 'lucide-react';
 import VorlenBrand from './VorlenBrand';
 import '../pages/vorlen-home-reference.css';
 const iconProps={className:'vh-icon','aria-hidden':true as const};
-const specialisms=[['/sectors/engineering','Engineering'],['/sectors/childrens-residential-care-recruitment','Residential care'],['/sectors/hgv-driver-recruitment','HGV & logistics'],['/sectors/transport-logistics-recruitment-cheshire','Transport operations'],['/sectors/sales-business-development','Sales'],['/sectors/finance-accounting','Accounting & finance'],['/sectors/technology','Technology'],['/careers?q=office','Office support'],['/careers?q=industrial','Industrial']];
+const specialisms=[['/sectors/engineering','Engineering'],['/sectors/childrens-residential-care-recruitment','Residential care'],['/sectors/hgv-driver-recruitment','HGV & logistics'],['/sectors/transport-logistics-recruitment-cheshire','Transport operations'],['/sectors/sales-business-development','Sales'],['/sectors/finance-accounting','Accounting & finance'],['/sectors/technology','Technology'],['/sectors/office-support','Office support'],['/sectors/industrial','Industrial']];
 export default function MarketingHeader(){
  const location=useLocation();
  const [signedIn,setSignedIn]=useState(false);

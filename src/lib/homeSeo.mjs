@@ -42,6 +42,8 @@ export const homeResourceLinks=[
   ['/guides/choosing-a-recruitment-agency','Choosing a recruitment agency'],
   ['/guides/employer-recruitment-questions','Recruitment fees and employer FAQs'],
   ['/sectors/engineering','Engineering recruitment'],
+  ['/sectors/office-support','Office support recruitment'],
+  ['/sectors/industrial','Industrial recruitment'],
   ['/sectors/technology','Technology recruitment'],
   ['/sectors/finance-accounting','Finance and accounting recruitment'],
   ['/sectors/sales-business-development','Sales recruitment'],

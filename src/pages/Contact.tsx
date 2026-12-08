@@ -20,7 +20,7 @@ const reasons=[
 export default function Contact(){
   const location=useLocation();
   const inFlight=useRef(false);
-  const previewBlocked=!enquirySubmissionAllowed(window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
+  const previewBlocked=!enquirySubmissionAllowed(typeof window==='undefined'?'https://www.vorlen.co.uk':window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
   const reasonFromSearch=()=>{const value=new URLSearchParams(location.search).get('reason');return value==='candidate'||value==='partner'?value:'employer'};
   const[name,setName]=useState(''),[email,setEmail]=useState(''),[company,setCompany]=useState(''),[reason,setReason]=useState(reasonFromSearch()),[message,setMessage]=useState(''),[sent,setSent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reference,setReference]=useState(''),[website,setWebsite]=useState(''),[roleTitle,setRoleTitle]=useState('');
   useEffect(()=>setSeo({title:'Contact Vorlen | UK Permanent Recruitment',description:'Talk to Vorlen about a permanent vacancy, candidate query or recruitment partnership.',path:'/contact'}),[]);

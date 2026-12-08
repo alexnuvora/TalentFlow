@@ -1,6 +1,6 @@
 import {createServer} from 'vite';
 import {readFile} from 'node:fs/promises';
-export async function prerenderHome(html){
+export async function prerenderHome(html,jobs=[]){
  const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,watch:null}});
  // Embed the same already-compressed mobile photograph to remove a network round trip.
  // Desktop retains its responsive external image; the mobile bytes add to the HTML budget.
@@ -8,7 +8,7 @@ export async function prerenderHome(html){
  if(mobileImage.length>24000||mobileImage.toString('ascii',8,12)!=='WEBP')throw new Error('Unexpected mobile hero asset');
  const mobileHeroSrc='data:image/webp;base64,'+mobileImage.toString('base64');
  let markup;
- try{const {renderHomepage}=await server.ssrLoadModule('/src/entry-home-ssr.tsx');markup=renderHomepage(mobileHeroSrc)}
+ try{const {renderHomepage}=await server.ssrLoadModule('/src/entry-home-ssr.tsx');markup=renderHomepage(mobileHeroSrc,jobs)}
  finally{await server.close()}
  if(!markup.includes('id="home-title"')||!markup.includes('vh-footer-shell'))throw new Error('Missing rendered homepage');
  // React may emit resource hints when rendering; the document owns the responsive image hints.
@@ -44,5 +44,6 @@ export async function prerenderHome(html){
  if(modules.length!==1)throw new Error('Unexpected homepage entry script count');
  const hints='<style data-home-critical-css="true">'+css+'</style>';
  html=html.replace('</body>',modules.join('')+'</body>');
- return html.replace('</head>',hints+'</head>').replace(/<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/,()=>'<div id="root" data-home-prerender="true">'+markup+'</div>');
+ const seed='<script id="home-public-jobs" type="application/json">'+JSON.stringify(jobs).replace(/</g,'\\u003c')+'</script>';
+ return html.replace('</head>',()=>hints+seed+'</head>').replace(/<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/,()=>'<div id="root" data-home-prerender="true">'+markup+'</div>');
 }

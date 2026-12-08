@@ -1,34 +1,7 @@
 // Public page copy for Vorlen. Plain language, concrete claims, no filler.
 // Consumed by scripts/seo-build.mjs (crawl HTML + JSON-LD are generated from this data).
 
-export const crawlLinks=[
-  ["/sectors/transport-logistics-recruitment-cheshire","Transport and logistics recruitment in Cheshire"],
-  ["/guides/how-to-hire-hgv-drivers","How to hire HGV drivers"],
-  ["/tools/recruitment-brief-template","Recruitment brief template"],
-  ["/sectors/telesales-recruitment","Telesales recruitment"],
-  ["/sectors/childrens-residential-care-recruitment","Children's residential care recruitment"],
-  ["/tools/recruitment-fee-calculator","Recruitment fee calculator"],
-  ["/sectors/electrical-design-engineer-recruitment","Electrical design engineer recruitment"],
-  ["/sectors/hgv-driver-recruitment","HGV driver recruitment"],
-  ['/about','About Vorlen'],
-  ['/services/permanent-recruitment','Permanent recruitment'],
-  ['/services/candidate-sourcing','Candidate sourcing'],
-  ['/services/recruitment-for-smes','Recruitment for SMEs'],
-  ['/employers','Recruitment for employers'],
-  ['/guides/choosing-a-recruitment-agency','Choosing a recruitment agency'],
-  ['/guides/employer-recruitment-questions','Recruitment fees and employer FAQs'],
-  ['/sectors/engineering','Engineering recruitment'],
-  ['/sectors/technology','Technology recruitment'],
-  ['/sectors/finance-accounting','Finance and accounting recruitment'],
-  ['/sectors/sales-business-development','Sales recruitment'],
-  ['/locations/manchester','Recruitment in Manchester'],
-  ['/locations/greater-manchester','Recruitment across Greater Manchester'],
-  ['/our-approach','Candidate assessment methodology'],
-  ['/candidates','For candidates'],
-  ['/careers','Current careers and vacancies'],
-  ['/partners','Recruitment partners'],
-  ['/contact','Contact Vorlen']
-];
+export {homeResourceLinks as crawlLinks} from '../src/lib/homeSeo.mjs';
 
 export const guideSlug='/guides/choosing-a-recruitment-agency';
 

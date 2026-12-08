@@ -9,7 +9,7 @@ import {getPublicAttribution} from '../lib/publicAttribution.mjs';
 export default function EmployerEnquiryForm(){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[reference,setReference]=useState('');
  const inFlight=useRef(false);
- const previewBlocked=!enquirySubmissionAllowed(window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
+ const previewBlocked=!enquirySubmissionAllowed(typeof window==='undefined'?'https://www.vorlen.co.uk':window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(inFlight.current||previewBlocked||reference)return;
