@@ -360,3 +360,13 @@
 /* Responsive footer controls without viewport-dependent hydration markup. */
 .vorlen-home .vh-footer .vh-resource-group h3 .vh-resource-toggle{display:none}
 @media(max-width:600px){.vorlen-home .vh-footer .vh-resource-group h3 .vh-resource-desktop-title{display:none}.vorlen-home .vh-footer .vh-resource-group h3 .vh-resource-toggle{display:flex}.vorlen-home .vh-footer .vh-resource-group[data-expanded=false] .vh-resource-links{display:none}}
+
+/* Reserve the same desktop navigation slot for both authentication states.
+   The visible label changes after verified session restoration, not the nav geometry. */
+@media(min-width:851px){
+ .vorlen-home.vh-header-shell .vh-nav>a.vh-workspace-link{flex:0 0 104px;justify-content:center;min-width:104px}
+ .vc-page .vh-header-shell .vh-nav>a.vh-workspace-link{min-width:0}
+}
+@media(min-width:851px) and (max-width:1024px) and (any-pointer:coarse){
+ .vc-page .vh-header-shell .vh-nav>a.vh-workspace-link{flex:0 0 auto;justify-content:flex-start}
+}
