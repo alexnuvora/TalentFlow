@@ -49,7 +49,10 @@ try{
   assert.deepEqual(errors,[]);
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
+  // Prerendered vacancies are now ready before hydration; wait for the consent effect itself.
+  await page.getByRole('button',{name:'Reject optional',exact:true}).waitFor({state:'hidden'});
   assert.equal(await page.getByRole('button',{name:'Reject optional',exact:true}).count(),0);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('vorlen_privacy_v1')||'null')?.analytics),false);
   assert.deepEqual(errors,[]);
   console.log('PASS production prerender, hydration, responsive layout, search and stored consent '+width);
   await context.close();
