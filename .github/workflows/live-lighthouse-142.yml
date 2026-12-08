@@ -1,0 +1,103 @@
+name: Live production verification PR 142
+on:
+  push:
+    branches: [qa/live-lighthouse-142]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      BASE_URL: https://www.vorlen.co.uk
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1 lighthouse@13.5.0
+      - name: Install pinned Chromium and verify runtime dependencies
+        run: |
+          npx playwright install chromium
+          smoke='const {chromium}=require("playwright"); (async()=>{const browser=await chromium.launch({headless:true});await browser.close()})().catch(error=>{console.error(error);process.exit(1)})'
+          if ! node -e "$smoke"; then
+            npx playwright install-deps chromium
+            node -e "$smoke"
+          fi
+      - name: Verify live optimized release marker
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS "$BASE_URL/" -o /tmp/vorlen-live.html && grep -q 'vh-workspace-link' /tmp/vorlen-live.html && grep -q 'data-home-prerender="true"' /tmp/vorlen-live.html; then exit 0; fi
+            sleep 5
+          done
+          echo 'Optimized production HTML not confirmed' >&2
+          exit 1
+      - name: Audit live production twice per device
+        run: |
+          mkdir -p lighthouse-reports
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          for device in mobile desktop; do
+            for run in 1 2; do
+              preset=()
+              if [ "$device" = desktop ]; then preset=(--preset=desktop); fi
+              npx --no-install lighthouse "$BASE_URL/" "${preset[@]}" --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-reports/$device-$run.json" --quiet
+              node --input-type=module -e "import fs from 'node:fs';const r=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));console.log('LIVE_LIGHTHOUSE '+JSON.stringify({device:r.configSettings.formFactor,url:r.finalDisplayedUrl,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),warnings:r.runWarnings,metrics:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','speed-index','cumulative-layout-shift','total-byte-weight'].map(k=>[k,r.audits[k]?.numericValue]))}));" "lighthouse-reports/$device-$run.json"
+            done
+          done
+      - name: Live public browser smoke without submissions
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          try {
+            for(const width of [390,1440]){
+              const page=await browser.newPage({viewport:{width,height:900}});
+              const errors=[],requests=[];
+              page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
+              await page.goto(process.env.BASE_URL+'/',{waitUntil:'load'});
+              await page.getByRole('button',{name:'Reject optional'}).click();
+              await page.waitForTimeout(1000);
+              assert.ok(await page.locator('h1').isVisible());
+              assert.equal(requests.some(u=>/\/assets\/supabase-[^/]+\.js(?:\?|$)/i.test(u)),false,'Anonymous home unexpectedly loaded SDK');
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+              await page.getByRole('searchbox').count();
+              await page.getByPlaceholder('Job title, keyword or skill').fill('Engineer');
+              await page.getByRole('button',{name:'Search Jobs'}).click();
+              await page.waitForURL('**/careers?**');
+              await page.goto(process.env.BASE_URL+'/contact');
+              const submit=page.getByRole('button',{name:'Send enquiry'});
+              await submit.waitFor({state:'visible'});
+              assert.ok(await submit.isEnabled());
+              assert.equal(await page.locator('form.vc-form').evaluate(f=>f.checkValidity()),false);
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+              assert.deepEqual(errors,[]);
+              console.log('LIVE_BROWSER_PASS '+width+' anonymous SDK isolation, search, contact validation, responsive layout');
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
+      - name: Check all live performance targets
+        if: always()
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const files=['mobile-1.json','mobile-2.json','desktop-1.json','desktop-2.json'];
+          let passed=true;
+          for(const file of files){
+            const path='lighthouse-reports/'+file;
+            if(!fs.existsSync(path)){console.error('Missing report: '+file);passed=false;continue}
+            const r=JSON.parse(fs.readFileSync(path,'utf8'));
+            const misses=Object.entries(r.categories).filter(([k,v])=>Math.round(v.score*100)<(k==='performance'&&file.startsWith('mobile')?98:100));
+            if(misses.length||r.runWarnings.length){console.error('Target missed '+file,misses.map(([k,v])=>[k,v.score]),r.runWarnings);passed=false}
+          }
+          if(!passed)process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: live-production-lighthouse-142
+          path: lighthouse-reports/
+          if-no-files-found: ignore
