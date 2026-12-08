@@ -63,4 +63,38 @@ try{
   console.log('PASS production prerender, hydration, responsive layout, search and stored consent '+width);
   await context.close();
  }
+
+ // A compiled direct contact visit must be responsive before JS and after the app starts.
+ for(const {width,height,touch} of [{width:390,height:844,touch:true},{width:980,height:1800,touch:true},{width:1440,height:1800,touch:false}]){
+  const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});
+  await context.route('https://vorlen-test.invalid/**',r=>r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},json:[]}));
+  const mobile=width<=850||touch&&width<=1024;
+  const assertContact=async(page,label)=>{
+   const layout=await page.evaluate(()=>{
+    const grid=document.querySelector('.vc-grid'),card=document.querySelector('.vc-card'),info=document.querySelector('.vc-info'),footer=document.querySelector('.vh-footer-shell'),button=document.querySelector('.vc-form button[type=submit]'),form=document.querySelector('.vc-form'),menu=document.querySelector('.vh-menu-toggle');
+    const box=e=>e.getBoundingClientRect();
+    return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,fields:getComputedStyle(document.querySelector('.vc-fields')).gridTemplateColumns.split(' ').length,cardBottom:box(card).bottom,infoTop:box(info).top,footerBottom:box(footer).bottom+scrollY,documentHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,buttonWidth:box(button).width,formWidth:box(form).width,menuVisible:getComputedStyle(menu).display!=='none',overflow:document.documentElement.scrollWidth-innerWidth,viewport:document.querySelector('meta[name=viewport]')?.content};
+   });
+   assert.ok(layout.viewport?.includes('width=device-width'),label+' viewport metadata');
+   assert.equal(layout.columns,mobile?1:2,label+' contact columns');
+   assert.equal(layout.menuVisible,mobile,label+' compact navigation');
+   assert.ok(layout.overflow<=2,label+' no horizontal overflow');
+   assert.ok(layout.footerBottom>=layout.viewportHeight-2&&Math.abs(layout.footerBottom-layout.documentHeight)<=2,label+' footer reaches document bottom');
+   if(mobile){assert.equal(layout.fields,1,label+' single-column form');assert.ok(layout.cardBottom<=layout.infoTop+2,label+' form before information');assert.ok(Math.abs(layout.buttonWidth-layout.formWidth)<=2,label+' full-width submit')}
+  };
+  const staticPage=await context.newPage();
+  await staticPage.route('**/*.js',r=>r.abort());
+  await staticPage.goto(base+'/contact',{waitUntil:'load'});
+  await staticPage.locator('.vc-form').waitFor();
+  assert.equal(await staticPage.locator('[data-public-prerender="true"]').count(),1,'Contact has real prerendered markup');
+  await assertContact(staticPage,'prerendered contact '+width);
+  await staticPage.close();
+  const page=await context.newPage();
+  await page.goto(base+'/contact?reason=partner',{waitUntil:'domcontentloaded'});
+  await page.locator('.vc-form input[value="partner"]:checked').waitFor({state:'attached'});
+  await assertContact(page,'interactive contact '+width);
+  if(mobile){await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('navigation',{name:'Primary navigation'}).waitFor({state:'visible'});await page.getByRole('button',{name:'Close menu',exact:true}).click()}
+  console.log('PASS compiled contact responsiveness and footer '+width+(touch?' touch':' desktop'));
+  await context.close();
+ }
 }finally{await browser.close()}
