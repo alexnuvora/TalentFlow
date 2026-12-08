@@ -1,7 +1,7 @@
 import React from 'react';
 import {createRoot,hydrateRoot} from 'react-dom/client';
 import './base.css';
-import App from './App';
+import App from './AppShell';
 import {ToastProvider} from './components/Ui';
 import {ErrorBoundary} from './components/ErrorBoundary';
 const root=document.getElementById('root')!;
