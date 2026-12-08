@@ -12,7 +12,7 @@ import CareersHome from './pages/CareersHome';
 import {JobPage} from './pages/Careers';
 import SeoLanding from './pages/SeoLanding';
 
-export function renderPublicRoute(route:string,jobs:React.ComponentProps<typeof CareersHome>['initialJobs'],job?:React.ComponentProps<typeof JobPage>['initialJob']){
+export function renderPublicRoute(route:string,jobs:NonNullable<React.ComponentProps<typeof CareersHome>>['initialJobs'],job?:NonNullable<React.ComponentProps<typeof JobPage>>['initialJob']){
  const Page=({ '/about':About,'/contact':Contact,'/privacy':Privacy,'/candidate-terms':CandidateTerms,'/accessibility':Accessibility } as Record<string,React.ComponentType>)[route]||SeoLanding;
  const element=route==='/careers'?<CareersHome initialJobs={jobs}/>:route.startsWith('/careers/')?<JobPage initialJob={job}/>:<Page/>;
  return renderToString(<ToastProvider><StaticRouter location={route}><WebsitePrivacy/><Routes><Route path={route.startsWith('/careers/')?'/careers/:slug':route} element={element}/></Routes></StaticRouter></ToastProvider>);
