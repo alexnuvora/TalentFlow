@@ -152,7 +152,7 @@ const staticPages=[
 
 const homeImage=await writeSocialCard('/',homePage.title);
 const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails}).replace('</head>','<link rel="preload" as="image" media="(max-width: 850px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="480px" fetchpriority="high"><link rel="preload" as="image" media="(min-width: 850.01px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="100vw" fetchpriority="high"></head>');
-const homeJobs=rows.map(({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,commission_text,pay_interval})=>({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,pay_text:commission_text,pay_interval}));
+const homeJobs=rows.filter(j=>j.application_mode!=='register_interest').slice(0,3).map(({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,commission_text,pay_interval})=>({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,pay_text:commission_text,pay_interval}));
 const renderedHome=await prerenderHome(homeHtml,homeJobs);
 if(!renderedHome.includes('data-home-prerender="true"'))throw new Error('Homepage prerender injection failed');
 await fs.writeFile(path.join(dist,'index.html'),renderedHome);
