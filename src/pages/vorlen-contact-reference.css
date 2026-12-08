@@ -1,4 +1,7 @@
 /* Contact uses the approved public design system; no legacy contact layout rules. */
+.vorlen-home.ve-page.vc-page{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.vc-page>main{flex:1 0 auto;min-width:0}
+.vc-page>.vh-footer-shell{flex:0 0 auto}
 .vc-page .vc-hero{position:relative;overflow:hidden;background:var(--ve-green);color:#fff;padding:104px 0 34px;isolation:isolate}
 .vc-page .vc-hero:after{content:"";position:absolute;right:0;bottom:0;width:clamp(44px,11vw,160px);height:100%;background:var(--ve-lime);clip-path:polygon(100% 0,100% 100%,0 100%);z-index:-1}
 .vc-page .vc-hero .ve-eyebrow{color:var(--ve-lime)}
