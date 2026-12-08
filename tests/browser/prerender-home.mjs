@@ -4,6 +4,22 @@ const base='http://127.0.0.1:4174';
 const html=await (await fetch(base)).text();
 assert.match(html,/data-home-prerender="true"/);
 assert.match(html,/id="home-title"/);
+// Confirm canonical slashless URLs really serve their generated HTML over HTTP.
+const sitemapResponse=await fetch(base+'/sitemap.xml');
+assert.equal(sitemapResponse.status,200);
+const sitemap=await sitemapResponse.text();
+const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]));
+assert.ok(urls.some(u=>u.pathname==='/contact'));
+for(const url of urls){
+ const response=await fetch(base+url.pathname,{headers:{accept:'text/html'}});
+ assert.equal(response.status,200,url.pathname);
+ const html=await response.text();
+ assert.ok(html.includes('<link rel="canonical" href="'+url.href+'"'),url.pathname+' canonical served over HTTP');
+ if(url.pathname!=='/')assert.match(html,/data-public-prerender="true"/,url.pathname);
+}
+const privateHtml=await (await fetch(base+'/login',{headers:{accept:'text/html'}})).text();
+assert.match(privateHtml,/<meta name="robots" content="noindex,nofollow"/);
+assert.doesNotMatch(privateHtml,/data-home-prerender="true"/);
 const browser=await chromium.launch({headless:true});
 try{
  for(const width of [390,1440]){
@@ -84,7 +100,9 @@ try{
   };
   const staticPage=await context.newPage();
   await staticPage.route('**/*.js',r=>r.abort());
-  await staticPage.goto(base+'/contact',{waitUntil:'load'});
+  const response=await staticPage.goto(base+'/contact',{waitUntil:'load'});
+  assert.equal(response?.status(),200);
+  assert.match(await response.text(),/class="vc-form"/,'Raw contact form must be served at canonical URL');
   await staticPage.locator('.vc-form').waitFor();
   assert.equal(await staticPage.locator('[data-public-prerender="true"]').count(),1,'Contact has real prerendered markup');
   await assertContact(staticPage,'prerendered contact '+width);
