@@ -36,11 +36,17 @@ try{
    assert.ok(style.height>=44&&style.width<=width,'preferred source fits viewport with accessible target');
   }
   await assertPreferredSource(staticPage);
+  const consent=staticPage.locator('.website-privacy');
+  const staticConsent=await consent.boundingBox();
+  assert.ok(staticConsent&&staticConsent.height>0,'Consent notice is visible before JS');
+  assert.ok(Math.abs(900-staticConsent.y-staticConsent.height-(width<=700?8:16))<2,'Consent notice is anchored to viewport before hydration');
   await staticPage.close();
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('.vh-job-grid')&&!document.querySelector('.vh-job-grid').innerText.includes('Loading current'));
   assert.equal(await page.locator('img.vh-hero-photo').evaluate(img=>img.currentSrc.startsWith('data:image/webp;base64,')),width<=850,'hydration retains selected hero');
   await assertPreferredSource(page);
+  const liveConsent=await page.locator('.website-privacy').boundingBox();
+  assert.ok(liveConsent&&Math.abs(liveConsent.y-staticConsent.y)<2&&Math.abs(liveConsent.height-staticConsent.height)<2,'Consent geometry stays stable across hydration');
   console.log('PASS preferred sources button styles before and after hydration '+width);
   await page.getByRole('button',{name:'Reject optional',exact:true}).click();
   await page.getByLabel('Job title, keyword or skill').fill('Engineer');
