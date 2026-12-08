@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {deflateSync} from 'node:zlib';
 import {loadEnv} from 'vite';
+import {additionalSectors,additionalSectorSchema} from '../src/lib/additionalSectorSeo.mjs';
 import {prerenderHome} from './prerender-home.mjs';
 import {createPublicPrerenderer} from './prerender-public.mjs';
 import {crawlLinks,crawlDetails,crawlFaqs,guideSlug,guideIntro,guideQuestions,guideChecklist,homeMeta} from './seo-content.mjs';
@@ -117,6 +118,7 @@ const homePage={title:homeMeta.title,description:homeMeta.description,jsonLd:hom
 const guideJsonLd={'@context':'https://schema.org','@graph':[{'@type':'Article','@id':`${base}${guideSlug}#article`,headline:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask',description:'A practical guide to choosing a UK recruitment agency, comparing fees, candidate assessment, shortlists and replacement terms.',mainEntityOfPage:`${base}${guideSlug}`,publisher:organization,author:{'@id':`${base}/#organization`}},{'@type':'FAQPage',mainEntity:guideQuestions.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
 
 const staticPages=[
+  ...Object.entries(additionalSectors).map(([route,page])=>({route,title:page.metaTitle,description:page.metaDescription,lastmod:'',jsonLd:additionalSectorSchema(route,base)})),
 {route:"/sectors/transport-logistics-recruitment-cheshire",title:"Transport & Logistics Recruitment Cheshire | Vorlen",description:"Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.",lastmod:'',jsonLd:service("Permanent transport and logistics recruitment in Cheshire","/sectors/transport-logistics-recruitment-cheshire","Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.","Cheshire, United Kingdom")},
 {route:"/guides/how-to-hire-hgv-drivers",title:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",description:"A practical guide to recruiting permanent HGV drivers, from defining Class 1 or Class 2 roles to interview planning and pre-start checks.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",url:base+"/guides/how-to-hire-hgv-drivers",about:organization}},
 {route:"/tools/recruitment-brief-template",title:"Free Recruitment Brief Template for Employers | Vorlen",description:"Create a free recruitment brief for a permanent vacancy. Set out salary, duties, location, essential skills and interview stages before sourcing.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"Free Recruitment Brief Template for Employers | Vorlen",url:base+"/tools/recruitment-brief-template",about:organization}},
@@ -211,6 +213,8 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - [Recruitment for SMEs](${base}/services/recruitment-for-smes): permanent hiring support for small and medium-sized businesses.
 - [Technology recruitment](${base}/sectors/technology): permanent technology roles.
 - [Engineering recruitment](${base}/sectors/engineering): permanent engineering roles.
+- [Office support recruitment](${base}/sectors/office-support): permanent administration and office support roles.
+- [Industrial recruitment](${base}/sectors/industrial): permanent warehouse, production and manufacturing roles.
 - [HGV driver recruitment](${base}/sectors/hgv-driver-recruitment): permanent driver recruitment for transport employers.
 - [Finance and accounting recruitment](${base}/sectors/finance-accounting): permanent finance roles.
 - [Sales and business development recruitment](${base}/sectors/sales-business-development): permanent commercial roles.
