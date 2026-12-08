@@ -12,10 +12,10 @@ import './vorlen-home-reference.css';
 const sectors=[
   {title:'Engineering',image:'engineering',Icon:Settings,to:'/sectors/engineering'},
   {title:"Children’s Residential Care",image:'healthcare',Icon:Plus,to:'/sectors/childrens-residential-care-recruitment'},
-  {title:'Logistics',image:'logistics',Icon:Truck,to:'/sectors/hgv-driver-recruitment'},
+  {title:'Logistics',image:'logistics',Icon:Truck,to:'/sectors/transport-logistics-recruitment-cheshire'},
   {title:'Sales',image:'/images/vorlen-page-09.webp',Icon:ChartNoAxesCombined,to:'/sectors/sales-business-development'},
-  {title:'Office Support',image:'office',Icon:Monitor,to:'/careers?q=office'},
-  {title:'Industrial',image:'industrial',Icon:Factory,to:'/careers?q=industrial'}
+  {title:'Office Support',image:'office',Icon:Monitor,to:'/sectors/office-support'},
+  {title:'Industrial',image:'industrial',Icon:Factory,to:'/sectors/industrial'}
 ];
 const popular=['Engineering','HGV Drivers','Healthcare','Sales','Office Support'];
 const benefits=[
