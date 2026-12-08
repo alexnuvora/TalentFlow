@@ -1,31 +1,35 @@
 
-import {useEffect,useRef,useState} from 'react';
+import {memo,useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {ArrowRight,ChevronDown} from 'lucide-react';
 import VorlenBrand from './VorlenBrand';
 import '../pages/vorlen-home-reference.css';
 const iconProps={className:'vh-icon','aria-hidden':true as const};
 const specialisms=[['/sectors/engineering','Engineering'],['/sectors/childrens-residential-care-recruitment','Residential care'],['/sectors/hgv-driver-recruitment','HGV & logistics'],['/sectors/transport-logistics-recruitment-cheshire','Transport operations'],['/sectors/sales-business-development','Sales'],['/sectors/finance-accounting','Accounting & finance'],['/sectors/technology','Technology'],['/sectors/office-support','Office support'],['/sectors/industrial','Industrial']];
-export default function MarketingHeader(){
+function MarketingHeader(){
  const location=useLocation();
  const [signedIn,setSignedIn]=useState(false);
  useEffect(()=>{
-  let active=true,loading=false,unsubscribe:(()=>void)|undefined;
+  let active=true,loading=false,unsubscribe:(()=>void)|undefined,idle:number|undefined,timer:number|undefined;
+  const cancelScheduled=()=>{if(idle!==undefined){window.cancelIdleCallback(idle);idle=undefined}if(timer!==undefined){window.clearTimeout(timer);timer=undefined}};
   // A storage hint only decides whether to load the SDK. It never grants access.
   const restore=()=>{
-   if(!active||loading||unsubscribe)return;
+   if(!active||loading||unsubscribe||idle!==undefined||timer!==undefined)return;
    let hint=true;
    try{const project=new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0];hint=Boolean(localStorage.getItem('sb-'+project+'-auth-token'))}catch{}
    if(!hint)return;
-   loading=true;
+   const load=()=>{idle=undefined;timer=undefined;if(!active||loading||unsubscribe)return;loading=true;
    void import('../lib/supabase').then(({supabase})=>{
     if(!active)return;
     const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(active)setSignedIn(Boolean(session))});
     unsubscribe=()=>subscription.unsubscribe();
-   }).catch(()=>{if(active)setSignedIn(false)}).finally(()=>{loading=false});
+   }).catch(()=>{if(active)setSignedIn(false)}).finally(()=>{loading=false});};
+   // Session verification is secondary to the public page's first render. Never use a storage hint to grant access.
+   if(typeof window.requestIdleCallback==='function')idle=window.requestIdleCallback(load,{timeout:1000});
+   else timer=window.setTimeout(load,0);
   };
   restore();window.addEventListener('storage',restore);window.addEventListener('pageshow',restore);
-  return()=>{active=false;unsubscribe?.();window.removeEventListener('storage',restore);window.removeEventListener('pageshow',restore)};
+  return()=>{active=false;cancelScheduled();unsubscribe?.();window.removeEventListener('storage',restore);window.removeEventListener('pageshow',restore)};
  },[]);
  const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname));
  const overlay=['/','/about','/employers','/services/permanent-recruitment','/contact','/careers','/candidates','/partners','/our-approach','/tools/recruitment-brief-template'].includes(location.pathname)||/^\/(services|sectors|locations|guides)\//.test(location.pathname);
@@ -69,7 +73,7 @@ export default function MarketingHeader(){
   const observer=new ResizeObserver(schedule);observer.observe(document.body);
   return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
  },[location.pathname,location.search]);
- const navLink=(to:string,label:string)=><Link className={location.pathname===to?'vh-active':undefined} aria-current={location.pathname===to?'page':undefined} to={to}>{label}</Link>;
+ const navLink=(to:string,label:string)=><Link className={[location.pathname===to?'vh-active':'',to==='/login'?'vh-workspace-link':''].filter(Boolean).join(' ')||undefined} aria-current={location.pathname===to?'page':undefined} to={to}>{label}</Link>;
  return <div className={'vorlen-home vh-header-shell'+(overlay?' vh-header-overlay':'')+(dark&&!open?' vh-header-dark':'')+(dark&&blend&&!open?' vh-header-blended':'')} ref={host} data-nav-tone={dark&&!open?'dark':'light'} data-nav-blended={dark&&blend&&!open?'true':'false'}><header className="vh-header"><div className="vh-wrap"><VorlenBrand/><nav id="home-navigation" className={'vh-nav'+(open?' vh-open':'')} aria-label="Primary navigation" onClick={e=>{if((e.target as HTMLElement).closest('a')){setOpen(false);closeDropdowns()}}}>
  {navLink('/','Home')}
  <details><summary>Employers <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/employers">For employers</Link><Link to="/services/permanent-recruitment">Permanent recruitment</Link><Link to="/services/candidate-sourcing">Candidate sourcing</Link><Link to="/services/recruitment-for-smes">Recruitment for SMEs</Link><Link to="/tools/recruitment-fee-calculator">Fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/partners">Partner network</Link></div></details>
@@ -78,3 +82,4 @@ export default function MarketingHeader(){
  {navLink('/careers','Jobs')}{navLink('/about','About')}{navLink('/contact','Contact')}{navLink('/login',signedIn?'My workspace':'Sign in')}
  </nav><Link className="vh-btn vh-btn-lime" to="/contact?reason=employer">Get in Touch <ArrowRight {...iconProps}/></Link><button ref={toggle} className="vh-menu-toggle" type="button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="home-navigation" onClick={()=>setOpen(value=>!value)}><svg className="vh-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false"><path className="vh-menu-line-top" d="M3 6h18"/><path className="vh-menu-line-middle" d="M3 12h18"/><path className="vh-menu-line-bottom" d="M3 18h18"/></svg></button></div></header></div>
 }
+export default memo(MarketingHeader);
