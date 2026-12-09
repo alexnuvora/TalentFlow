@@ -1,5 +1,6 @@
 import {existsSync,statSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {hgvCampaignPath} from './campaign-share.mjs';
 
 // Vite's default SPA fallback treats slashless directory URLs as the homepage.
 // Match the deployed site's static-first routing without changing browser URLs.
@@ -11,6 +12,9 @@ export function previewDocumentUrl(url,method,accept,root){
  const relative=pathname.replace(/^\/|\/$/g,'');
  const file=resolve(root,relative,'index.html');
  if(existsSync(file)&&statSync(file).isFile())return '/'+relative+'/index.html'+query;
+ // Match Vercel's campaign/referral document rewrites in compiled preview.
+ const share=('/'+relative===hgvCampaignPath)?'hgv-campaign-share.html':/^(campaign|r)\/[^/]+$/.test(relative)?'campaign-share.html':null;
+ if(share&&existsSync(resolve(root,share)))return '/'+share+query;
  const fallback=resolve(root,'spa.html');
  return existsSync(fallback)&&statSync(fallback).isFile()?'/spa.html'+query:null;
 }

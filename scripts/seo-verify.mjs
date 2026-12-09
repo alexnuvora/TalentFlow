@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {publicJobSlug} from '../src/lib/publicJobSlug.mjs';
+import {routeStyles,legacyStyleEntries,campaignStyleEntries} from './route-styles.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 const base = 'https://www.vorlen.co.uk';
@@ -70,8 +71,20 @@ assert.equal(referralLogo.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Refe
 assert.equal(referralLogo.readUInt32BE(16),1200);
 assert.equal(referralLogo.readUInt32BE(20),630);
 const spaShell=await read('spa.html');
+const manifest=JSON.parse(await read('.vite/manifest.json'));
+const legacyStyles=routeStyles(manifest,legacyStyleEntries);
+const campaignStyles=routeStyles(manifest,campaignStyleEntries);
+assert.ok(legacyStyles.length>0,'Expected compiled legacy styles');
+async function verifyStyles(html,files){
+ for(const file of files){
+  assert.equal(html.split('href="/'+file+'"').length-1,1,'Expected one stylesheet link: '+file);
+  assert.ok((await stat(new URL(file,root))).size>0,'Empty stylesheet '+file);
+ }
+}
+await verifyStyles(spaShell,legacyStyles);
 for(const file of ['campaign-share.html','hgv-campaign-share.html']){
  const html=await read(file);
+ await verifyStyles(html,campaignStyles);
  assert.match(html,/<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"/);
  assert.ok(html.includes('property="og:image" content="'+base+'/social/vorlen-referral-logo.png"'));
  assert.equal((html.match(/property="og:image"/g)||[]).length,1);
