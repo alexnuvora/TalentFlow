@@ -152,4 +152,37 @@ try{
   console.log('PASS compiled contact responsiveness and footer '+width+(touch?' touch':' desktop'));
   await context.close();
  }
+ // Campaign direct loads must render the actual public page, not an error boundary.
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});
+  const campaign={id:'11111111-1111-4111-8111-111111111111',name:'HGV recruitment',slug:'hgv-class-1-drivers-widnes-54k',status:'active',headline:'HGV Class 1 Drivers – Widnes',subheadline:'£54,000 per year',cta_text:'View opportunity',job_id:'22222222-2222-4222-8222-222222222222'};
+  const referral={id:'f5aba76e-69d6-4555-a2ad-6a4152581e94',campaign_id:campaign.id,slug:'hgv-class-1-widnes-54k',source:'referral',medium:'referral',campaign:'hgv-class-1-widnes-54k',content:'hgv-driver-referral',active:true};
+  const job={id:campaign.job_id,title:'HGV Class 1 Driver',slug:'hgv-test-job',location:'Widnes',employment_type:'permanent',status:'published'};
+  await context.route('https://vorlen-test.invalid/**',route=>{
+   const url=new URL(route.request().url()),headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
+   if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+   const rows=url.pathname==='/rest/v1/campaigns'?[campaign]:url.pathname==='/rest/v1/campaign_links'?[referral]:url.pathname==='/rest/v1/jobs'?[job]:[];
+   return route.fulfill({status:200,headers,json:rows});
+  });
+  const page=await context.newPage(),errors=[],cssFailures=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('requestfailed',r=>{if(r.resourceType()==='stylesheet')cssFailures.push(r.url())});
+  page.on('response',r=>{if(r.request().resourceType()==='stylesheet'&&r.status()>=400)cssFailures.push(r.url()+': '+r.status())});
+  const path='/campaign/'+campaign.slug+'?link='+referral.slug+'&utm_source=referral';
+  const response=await page.goto(base+path,{waitUntil:'load'});
+  assert.equal(response?.status(),200);
+  const raw=await response.text();
+  assert.match(raw,/rel="stylesheet" href="\/assets\/LegacyRouteStyles-[^"]+\.css"/,'Legacy styles must be in the initial campaign HTML');
+  assert.match(raw,/vorlen-referral-logo\.png/);
+  await page.getByRole('heading',{name:campaign.headline,exact:true}).waitFor();
+  await page.getByRole('heading',{name:job.title,exact:true}).waitFor();
+  assert.equal(await page.getByRole('heading',{name:'Something went wrong',exact:true}).count(),0);
+  assert.ok(await page.evaluate(()=>[...document.styleSheets].some(s=>s.href&&/LegacyRouteStyles-.*\.css/.test(s.href))),'Legacy stylesheet actually applied');
+  const cta=new URL(await page.getByRole('link',{name:'View opportunity',exact:true}).getAttribute('href'),base);
+  assert.equal(cta.searchParams.get('ref'),referral.slug);
+  assert.equal(cta.searchParams.get('utm_source'),'referral');
+  assert.deepEqual(cssFailures,[]);assert.deepEqual(errors,[]);
+  await context.close();
+  console.log('PASS compiled campaign CSS and application attribution '+width);
+ }
 }finally{await browser.close()}
