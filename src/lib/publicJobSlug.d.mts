@@ -4,3 +4,4 @@ export interface PublicJobSlugInput {
   location?: string | null;
 }
 export declare function publicJobSlug(job: PublicJobSlugInput): string;
+export declare function publicJobLocation(location?: string | null): string;
