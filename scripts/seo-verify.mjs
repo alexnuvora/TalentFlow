@@ -70,11 +70,29 @@ assert.equal(referralLogo.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Refe
 assert.equal(referralLogo.readUInt32BE(16),1200);
 assert.equal(referralLogo.readUInt32BE(20),630);
 const spaShell=await read('spa.html');
+const campaignManifest=JSON.parse(await read('.vite/manifest.json'));
+const expectedCampaignCss=new Set(),seenCampaignChunks=new Set();
+function visitCampaignChunk(key){
+ if(seenCampaignChunks.has(key))return;
+ seenCampaignChunks.add(key);
+ const chunk=campaignManifest[key];assert.ok(chunk,'Missing campaign manifest entry: '+key);
+ for(const css of chunk.css||[])expectedCampaignCss.add(css);
+ for(const dependency of chunk.imports||[])visitCampaignChunk(dependency);
+}
+visitCampaignChunk('src/components/LegacyRouteStyles.tsx');
+visitCampaignChunk('src/pages/CampaignLanding.tsx');
+assert.ok(campaignManifest['src/components/LegacyRouteStyles.tsx'].css?.length,'Legacy CSS must remain independently split from homepage');
+assert.ok(expectedCampaignCss.size>0,'Campaign CSS must exist');
+for(const file of expectedCampaignCss){
+ assert.match(file,/^assets\/[^/]+\.css$/);
+ assert.ok((await stat(new URL(file,root))).size>0,'Compiled stylesheet must exist: '+file);
+}
 for(const file of ['campaign-share.html','hgv-campaign-share.html']){
  const html=await read(file);
  assert.match(html,/<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"/);
  assert.ok(html.includes('property="og:image" content="'+base+'/social/vorlen-referral-logo.png"'));
  assert.equal((html.match(/property="og:image"/g)||[]).length,1);
+ for(const css of expectedCampaignCss)assert.ok(html.includes('rel="stylesheet" href="/'+css+'"'),'Campaign shell missing stylesheet: '+css);
  assert.equal(html.split('</head>')[1],spaShell.split('</head>')[1],'Campaign must boot the unchanged SPA');
 }
 assert.ok(!urls.some(url=>/\/(campaign|r)\//.test(new URL(url).pathname)),'Campaign/referral routes must stay out of the sitemap');
