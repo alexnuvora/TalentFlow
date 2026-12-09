@@ -8,6 +8,7 @@ import {homeMeta,homeFaqs,homeEmployerDetails,homeSchema} from '../lib/homeSeo.m
 import MarketingHeader from '../components/MarketingHeader';
 import MarketingFooter from '../components/MarketingFooter';
 import './vorlen-home-reference.css';
+import './vorlen-home-leads.css';
 
 const sectors=[
   {title:'Engineering',image:'engineering',Icon:Settings,to:'/sectors/engineering'},
@@ -70,7 +71,7 @@ export default function Landing({mobileHeroSrc,initialJobs}:{mobileHeroSrc?:stri
     <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
       <section data-nav-theme="dark" className="vh-hero" aria-labelledby="home-title"><picture>{mobileHeroSrc&&<source data-inline-mobile-hero="true" media="(max-width: 850px)" srcSet={mobileHeroSrc}/>}<source media="(max-width: 850px)" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="480px"/><img className="vh-hero-photo" width={960} height={480} src="/images/vorlen-hero-colleague.webp" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="100vw" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/></picture><div className="vh-wrap">
-        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Find the Right <span>People</span></h1><p>Permanent recruitment for UK employers. Tell us who you need, or search our latest vacancies if you’re looking for your next role.</p></div>
+        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Find the Right <span>People</span></h1><p>Permanent recruitment for UK employers. Tell us who you need, or search our latest vacancies if you’re looking for your next role.</p><div className="vh-hero-actions"><Link className="vh-btn vh-btn-lime" to="/contact?reason=employer">Discuss your vacancy <ArrowRight {...iconProps}/></Link><Link className="vh-btn vh-btn-outline" to="/careers">Browse live jobs <ArrowRight {...iconProps}/></Link></div></div>
         <form className="vh-search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
           <div className="vh-search-fields">
             <label className="vh-field"><Search {...iconProps}/><span className="vh-sr-only">Job title, keyword or skill</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Job title, keyword or skill"/></label>

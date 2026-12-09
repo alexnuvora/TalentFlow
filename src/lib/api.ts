@@ -1,6 +1,6 @@
 import {enquirySubmissionAllowed} from './publicEnquiry.mjs';
 import { supabase, publicSupabase } from './supabase';
-import { publicJobSlug } from './publicJobSlug.mjs';
+import { publicJobSlug, publicJobLocation } from './publicJobSlug.mjs';
 import {disablePushNotifications} from './pushNotifications';
 export async function getDashboard(){const [jobs,candidates,clients,apps]=await Promise.all([supabase.from('jobs').select('*').order('created_at',{ascending:false}),supabase.from('candidates').select('*').is('erased_at',null).order('created_at',{ascending:false}),supabase.from('clients').select('*').order('created_at',{ascending:false}),supabase.from('applications').select('*').order('submitted_at',{ascending:false})]);for(const r of [jobs,candidates,clients,apps])if(r.error)throw r.error;return{jobs:jobs.data||[],candidates:candidates.data||[],clients:clients.data||[],applications:apps.data||[]}}
 export async function signIn(email:string,password:string){return supabase.auth.signInWithPassword({email,password})}export async function signOut(){await disablePushNotifications();return supabase.auth.signOut()}export async function updateCandidateStage(id:string,stage:string){return supabase.from('candidates').update({stage}).eq('id',id)}export async function createJob(payload:Record<string,unknown>){return supabase.from('jobs').insert(payload).select().single()}export async function createClient(payload:Record<string,unknown>){return supabase.from('clients').insert(payload).select().single()}
@@ -10,13 +10,17 @@ export async function updateCandidate(id:string,payload:Record<string,unknown>){
 export async function eraseCandidate(id:string){const{data,error}=await supabase.functions.invoke('manager-candidate-erasure',{body:{candidate_id:id}});if(!error)return{data,error:null};let detail=error.message||'Candidate could not be erased.';try{const context=(error as any).context;if(context instanceof Response){const body=await context.clone().json();if(body?.error)detail=body.error}}catch{}return{data:null,error:new Error(detail)}}
 // Public careers intentionally queries only jobs. Joining clients here makes public job loading depend on client-table grants/RLS and can turn a valid published job into a failed PostgREST request.
 const publicJobFields='id,title,slug,location,employment_type,pay_text:commission_text,salary_min,salary_max,application_mode,opportunity_notice,description,requirements,application_questions,created_at,start_date,start_date_text,duration_text,duties,work_days_hours,health_safety_risks,health_safety_measures,required_qualifications,expenses_text,minimum_remuneration_text,pay_interval,notice_period,agency_legal_name_snapshot,hirer_name_snapshot,works_with_vulnerable_people,qualification_verification_required';
-export async function getPublicJobs(){return publicSupabase.from('jobs').select(publicJobFields).eq('status','published').order('created_at',{ascending:false})}
+// Public locations are reduced to town/region level so a client street address typed into the location field never reaches a public page, URL or structured data.
+export async function getPublicJobs(){const result=await publicSupabase.from('jobs').select(publicJobFields).eq('status','published').order('created_at',{ascending:false});return (result.data?{...result,data:(result.data as any[]).map((job:any)=>({...job,location:publicJobLocation(job.location)||null}))}:result) as typeof result}
 export async function getPublicJob(slug:string){
   const normalized=decodeURIComponent(String(slug||'')).trim();
   const {data,error}=await getPublicJobs();
   if(error)return {data:null,error};
+  const rows:any[]=data||[];
   // Accept the former database slug during migration/recrawl, but callers canonicalise it.
-  const job=(data||[]).find((item:any)=>item.slug===normalized||publicJobSlug(item)===normalized)||null;
+  // Also accept any older public slug by its stable 8-character id suffix, so links issued before locations were reduced to town level keep working.
+  const idSuffix=normalized.match(/-([a-z0-9]{8})$/i)?.[1]?.toLowerCase()||'';
+  const job=rows.find((item:any)=>item.slug===normalized||publicJobSlug(item)===normalized)||(idSuffix?rows.find((item:any)=>String(item.id||'').replace(/[^a-z0-9]/gi,'').slice(0,8).toLowerCase()===idSuffix):null)||null;
   return {data:job,error:null};
 }
 export async function submitApplication(form:FormData){if(!enquirySubmissionAllowed(window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV))return{data:null,error:new Error('Applications are disabled on preview websites.')};try{const url=`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/submit-application`;const res=await fetch(url,{method:'POST',headers:{apikey:import.meta.env.VITE_SUPABASE_ANON_KEY},body:form});const data=await res.json().catch(()=>({}));return res.ok?{data,error:null}:{data:null,error:new Error(data?.error||'Application could not be submitted.')}}catch(e){return{data:null,error:e instanceof Error?e:new Error('Application could not be submitted.')}}}
