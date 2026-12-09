@@ -135,8 +135,24 @@ await fs.writeFile(path.join(dist,'spa.html'),template.replace(/<meta name="robo
 // These files use the same built SPA bundle; only the initial head differs.
 await fs.mkdir(path.join(dist,'social'),{recursive:true});
 await fs.writeFile(path.join(dist,campaignShareImage.slice(1)),makeReferralLogoPng());
-await fs.writeFile(path.join(dist,'campaign-share.html'),campaignShareHtml(template));
-await fs.writeFile(path.join(dist,'hgv-campaign-share.html'),campaignShareHtml(template,{hgv:true}));
+// Campaign documents declare their real compiled styles up front. Vite's
+// lazy-import preloader recognises existing stylesheet links instead of
+// attempting to gate rendering on a second asynchronous CSS load.
+const campaignManifest=JSON.parse(await fs.readFile(path.join(dist,'.vite','manifest.json'),'utf8'));
+const campaignStyles=new Set(),campaignSeen=new Set();
+function visitCampaignStyles(key){
+  if(campaignSeen.has(key))return;
+  campaignSeen.add(key);
+  const chunk=campaignManifest[key];if(!chunk)throw new Error('Missing campaign manifest entry: '+key);
+  for(const file of chunk.css||[])campaignStyles.add(file);
+  for(const dependency of chunk.imports||[])visitCampaignStyles(dependency);
+}
+visitCampaignStyles('src/components/LegacyRouteStyles.tsx');
+visitCampaignStyles('src/pages/CampaignLanding.tsx');
+const campaignStyleTags=[...campaignStyles].filter(file=>!template.includes('href="/'+file+'"')).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('');
+const campaignTemplate=template.replace('</head>',()=>campaignStyleTags+'</head>');
+await fs.writeFile(path.join(dist,'campaign-share.html'),campaignShareHtml(campaignTemplate));
+await fs.writeFile(path.join(dist,'hgv-campaign-share.html'),campaignShareHtml(campaignTemplate,{hgv:true}));
 const rows=await jobs();
 const organization={'@id':`${base}/#organization`};
 const service=(name,route,description,area='United Kingdom')=>({
