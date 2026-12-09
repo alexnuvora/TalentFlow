@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {deflateSync} from 'node:zlib';
 import {campaignShareHtml,campaignShareImage} from './campaign-share.mjs';
+import {withRouteStyles,legacyStyleEntries,campaignStyleEntries} from './route-styles.mjs';
 import {loadEnv} from 'vite';
 import {additionalSectors,additionalSectorSchema} from '../src/lib/additionalSectorSeo.mjs';
 import {prerenderHome} from './prerender-home.mjs';
@@ -131,12 +132,15 @@ async function writeRoute(route,html){
 }
 
 const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
-await fs.writeFile(path.join(dist,'spa.html'),template.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
+const manifest=JSON.parse(await fs.readFile(path.join(dist,'.vite','manifest.json'),'utf8'));
+const spaTemplate=withRouteStyles(template,manifest,legacyStyleEntries);
+const campaignTemplate=withRouteStyles(template,manifest,campaignStyleEntries);
+await fs.writeFile(path.join(dist,'spa.html'),spaTemplate.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
 // These files use the same built SPA bundle; only the initial head differs.
 await fs.mkdir(path.join(dist,'social'),{recursive:true});
 await fs.writeFile(path.join(dist,campaignShareImage.slice(1)),makeReferralLogoPng());
-await fs.writeFile(path.join(dist,'campaign-share.html'),campaignShareHtml(template));
-await fs.writeFile(path.join(dist,'hgv-campaign-share.html'),campaignShareHtml(template,{hgv:true}));
+await fs.writeFile(path.join(dist,'campaign-share.html'),campaignShareHtml(campaignTemplate));
+await fs.writeFile(path.join(dist,'hgv-campaign-share.html'),campaignShareHtml(campaignTemplate,{hgv:true}));
 const rows=await jobs();
 const organization={'@id':`${base}/#organization`};
 const service=(name,route,description,area='United Kingdom')=>({
