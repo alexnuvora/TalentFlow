@@ -1,0 +1,4 @@
+/* Employer-first hero actions. Kept separate so vorlen-home-reference.css is untouched. */
+.vorlen-home .vh-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.vorlen-home .vh-hero-actions .vh-btn{min-height:48px}
+@media (max-width:850px){.vorlen-home .vh-hero-actions{margin-top:18px}.vorlen-home .vh-hero-actions .vh-btn{flex:1 1 220px;justify-content:center}}
