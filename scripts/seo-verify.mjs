@@ -64,6 +64,20 @@ for (const route of publicRoutes) {
   assert.ok(html.includes('application/ld+json'), 'Missing structured data: '+route);
   assert.ok(!/<meta name="robots" content="noindex/i.test(html), 'Public route noindexed: ' + route);
 }
+// Campaign previews must remain separate from indexable pages and retain the SPA bundle.
+const referralLogo=await readFile(new URL('social/vorlen-referral-logo.png',root));
+assert.equal(referralLogo.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Referral logo must be a valid PNG');
+assert.equal(referralLogo.readUInt32BE(16),1200);
+assert.equal(referralLogo.readUInt32BE(20),630);
+const spaShell=await read('spa.html');
+for(const file of ['campaign-share.html','hgv-campaign-share.html']){
+ const html=await read(file);
+ assert.match(html,/<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"/);
+ assert.ok(html.includes('property="og:image" content="'+base+'/social/vorlen-referral-logo.png"'));
+ assert.equal((html.match(/property="og:image"/g)||[]).length,1);
+ assert.equal(html.split('</head>')[1],spaShell.split('</head>')[1],'Campaign must boot the unchanged SPA');
+}
+assert.ok(!urls.some(url=>/\/(campaign|r)\//.test(new URL(url).pathname)),'Campaign/referral routes must stay out of the sitemap');
 const socialAssets=new Set();
 for (const url of urls) {
   assert.ok(url.startsWith(base + '/'), 'External URL in sitemap: ' + url);
