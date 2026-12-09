@@ -10,6 +10,23 @@ async function assertNoOverflow(page,label){
  const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
  assert.ok(sizes.content<=sizes.viewport+2,label+' horizontal overflow '+JSON.stringify(sizes));
 }
+async function assertApplicationSpacing(page,width,step){
+ const layout=await page.locator('.job-application-form').evaluate(form=>{
+  const card=form.closest('.job-apply-card').getBoundingClientRect(),intro=form.querySelector('.job-apply-intro h2').getBoundingClientRect(),progress=form.querySelector('.application-progress-v2').getBoundingClientRect(),fieldset=form.querySelector('.form-step'),heading=fieldset.querySelector('.job-step-heading').getBoundingClientRect();
+  const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height}};
+  return {card:{left:card.left,right:card.right},introLeft:intro.left,headingLeft:heading.left,headingGap:heading.top-progress.bottom,padding:parseFloat(getComputedStyle(fieldset).paddingLeft),fields:[...fieldset.querySelectorAll('input:not([type=checkbox]),textarea,select,.review-box')].map(rect),actions:[...form.querySelectorAll('.job-form-actions .btn')].map(rect),alerts:[...form.querySelectorAll(':scope > .alert')].map(rect),checkboxes:[...fieldset.querySelectorAll('input[type=checkbox]')].map(rect)};
+ });
+ const inset=width<=560?20:24;
+ assert.equal(layout.padding,inset,'Step '+step+' inner padding '+width);
+ assert.ok(Math.abs(layout.headingLeft-layout.introLeft)<=1,'Step heading aligns with card intro '+width);
+ assert.ok(layout.headingGap>=16,'Step heading spaced from progress '+width);
+ for(const field of [...layout.fields,...layout.actions,...layout.alerts]){
+  assert.ok(field.left>=layout.card.left+inset-1&&field.right<=layout.card.right-inset+1,'Control stays in padded card '+JSON.stringify(field));
+ }
+ if(width<=560)for(const button of layout.actions)assert.ok(Math.abs(button.width-(layout.card.right-layout.card.left-2*inset-2))<=2,'Mobile action full width');
+ for(const box of layout.checkboxes)assert.ok(box.height<=22&&box.width<=22,'Checkbox stays compact');
+ await assertNoOverflow(page,'application step '+step+' '+width);
+}
 async function setup(width,height){
  const context=await browser.newContext({viewport:{width,height},isMobile:width<=430,hasTouch:width<=430,deviceScaleFactor:1});
  const page=await context.newPage(),errors=[],homepageRequests=[];
@@ -288,12 +305,14 @@ try{
     assert.match(await page.locator('.vs-job h1').textContent(),/Electrical Engineer/);
     await assertNoOverflow(page,'job detail '+width);
     assert.equal(await page.locator('.job-application-form').count(),1);
+    await assertApplicationSpacing(page,width,1);
     assert.equal(await page.locator('.vh-footer-shell').count(),1);
     assert.equal(await page.locator('.cookie-settings-floating').count(),0);
     await page.locator('.job-application-form').getByRole('button',{name:'Continue'}).click();
     await page.locator('.job-application-form [role="alert"]').waitFor();
+    await assertApplicationSpacing(page,width,1);
     await page.screenshot({path:'homepage-qa/public-job-'+width+'.png',fullPage:true,animations:'disabled'});
-    if(width===390){
+    if(width===390||width===1440){
      let applicationRequests=0;
      await page.route('https://vorlen-test.invalid/functions/v1/submit-application',async route=>{
       const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','content-type':'application/json'};
@@ -309,9 +328,16 @@ try{
      await application.getByLabel(/Postal address/).fill('Synthetic address for fixture only');
      await application.getByLabel(/Age record/).selectOption('22_or_over');
      await application.getByRole('button',{name:'Continue'}).click();
+     await application.getByRole('heading',{name:'Your experience'}).waitFor();
+     await assertApplicationSpacing(page,width,2);
      await application.locator('input[type=file]').setInputFiles({name:'qa-cv.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic browser fixture')});
      await application.getByRole('button',{name:'Continue'}).click();
+     await application.getByRole('heading',{name:'Role questions'}).waitFor();
+     await assertApplicationSpacing(page,width,3);
      await application.getByRole('button',{name:'Continue'}).click();
+     await application.getByRole('heading',{name:'Review and submit'}).waitFor();
+     await assertApplicationSpacing(page,width,4);
+     await page.screenshot({path:'homepage-qa/application-review-'+width+'.png',fullPage:true,animations:'disabled'});
      await application.getByRole('checkbox').nth(0).check();
      await application.getByRole('checkbox').nth(1).check();
      await application.getByRole('button',{name:'Submit application'}).click();
