@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {deflateSync} from 'node:zlib';
+import {campaignShareHtml,campaignShareImage} from './campaign-share.mjs';
 import {loadEnv} from 'vite';
 import {additionalSectors,additionalSectorSchema} from '../src/lib/additionalSectorSeo.mjs';
 import {prerenderHome} from './prerender-home.mjs';
@@ -66,6 +67,31 @@ function makeSocialPng(title){
   const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=6;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk('IHDR',ihdr),pngChunk('IDAT',deflateSync(raw)),pngChunk('IEND',Buffer.alloc(0))]);
 }
+// Rasterise the official VorlenMark geometry (VorlenBrand.tsx) on a clean
+// cream background. Keep the mark in the central square for cropped previews.
+function makeReferralLogoPng(){
+  const w=1200,h=630,raw=Buffer.alloc((w*4+1)*h);
+  const primary=[[5,7],[14.3,7],[24,30.7],[33.7,7],[43,7],[28.2,41],[19.8,41]];
+  const accent=[[24,30.7],[28.2,41],[19.8,41]];
+  const inside=(x,y,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)hit=!hit}return hit};
+  const background=[246,245,239],green=[21,59,50],lime=[184,227,75],scale=10;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*(w*4+1)+1+x*4;
+    let color=background;
+    if(x>=400&&x<800&&y>=130&&y<500){
+      const totals=[0,0,0];
+      for(const dy of [.25,.75])for(const dx of [.25,.75]){
+        const sx=(x+dx-w/2)/scale+24,sy=(y+dy-h/2)/scale+24;
+        const c=inside(sx,sy,accent)?lime:inside(sx,sy,primary)?green:background;
+        for(let k=0;k<3;k++)totals[k]+=c[k];
+      }
+      color=totals.map(v=>Math.round(v/4));
+    }
+    raw[i]=color[0];raw[i+1]=color[1];raw[i+2]=color[2];raw[i+3]=255;
+  }
+  const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=6;
+  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk('IHDR',ihdr),pngChunk('IDAT',deflateSync(raw)),pngChunk('IEND',Buffer.alloc(0))]);
+}
 async function writeSocialCard(route,title){
   const slug=(route==='/'?'home':route.replace(/^\//,'').replace(/[^a-z0-9]+/gi,'-').replace(/-$/,'')).slice(0,90);
   const dir=path.join(dist,'social');await fs.mkdir(dir,{recursive:true});
@@ -106,6 +132,11 @@ async function writeRoute(route,html){
 
 const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
 await fs.writeFile(path.join(dist,'spa.html'),template.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
+// These files use the same built SPA bundle; only the initial head differs.
+await fs.mkdir(path.join(dist,'social'),{recursive:true});
+await fs.writeFile(path.join(dist,campaignShareImage.slice(1)),makeReferralLogoPng());
+await fs.writeFile(path.join(dist,'campaign-share.html'),campaignShareHtml(template));
+await fs.writeFile(path.join(dist,'hgv-campaign-share.html'),campaignShareHtml(template,{hgv:true}));
 const rows=await jobs();
 const organization={'@id':`${base}/#organization`};
 const service=(name,route,description,area='United Kingdom')=>({
