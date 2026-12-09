@@ -99,7 +99,7 @@ return <div className="customer-public job-page-v2 vs-job">
             <div className="application-progress application-progress-v2">{progressLabels.map((x,i)=><div className={step>=i+1?'active':''} key={x}><span>{step>i+1?<Check size={12}/>:i+1}</span><small>{x}</small></div>)}</div>
             {interest&&job.opportunity_notice&&<div className="alert">{job.opportunity_notice}</div>}
 
-            {step===1&&<fieldset className="form-step" disabled={previewBlocked} style={{border:0,padding:0,margin:0,minWidth:0}}>
+            {step===1&&<fieldset className="form-step" disabled={previewBlocked}>
               <div className="job-step-heading"><span>Step 1 of 4</span><h3>Your details</h3></div>
               <label>First name<input required autoComplete="given-name" value={form.first_name} onChange={e=>update('first_name',e.target.value)}/></label>
               <label>Last name<input required autoComplete="family-name" value={form.last_name} onChange={e=>update('last_name',e.target.value)}/></label>
@@ -126,9 +126,9 @@ return <div className="customer-public job-page-v2 vs-job">
             {step===4&&<div className="form-step">
               <div className="job-step-heading"><span>Step 4 of 4</span><h3>Review and submit</h3></div>
               <div className="review-box"><strong>{form.first_name} {form.last_name}</strong><span>{form.email}</span><span>{file?.name}</span></div>
-              <label className="check"><input type="checkbox" checked={form.consent} onChange={e=>update('consent',e.target.checked)}/>I have read the <Link to="/privacy" target="_blank" rel="noreferrer">candidate privacy notice</Link>, including the section explaining AI-assisted screening, human review and my right to challenge an automated outcome.</label>
-              <label className="check"><input type="checkbox" checked={form.terms_agreed} onChange={e=>update('terms_agreed',e.target.checked)}/>I agree to the <Link to="/candidate-terms" target="_blank" rel="noreferrer">Vorlen work-seeker terms</Link> for permanent recruitment services.</label>
-              <label className="check"><input type="checkbox" checked={form.marketing_opt_in} onChange={e=>update('marketing_opt_in',e.target.checked)}/>Keep me informed about other relevant opportunities.</label>
+              <label className="check"><input type="checkbox" checked={form.consent} onChange={e=>update('consent',e.target.checked)}/><span>I have read the <Link to="/privacy" target="_blank" rel="noreferrer">candidate privacy notice</Link>, including the section explaining AI-assisted screening, human review and my right to challenge an automated outcome.</span></label>
+              <label className="check"><input type="checkbox" checked={form.terms_agreed} onChange={e=>update('terms_agreed',e.target.checked)}/><span>I agree to the <Link to="/candidate-terms" target="_blank" rel="noreferrer">Vorlen work-seeker terms</Link> for permanent recruitment services.</span></label>
+              <label className="check"><input type="checkbox" checked={form.marketing_opt_in} onChange={e=>update('marketing_opt_in',e.target.checked)}/><span>Keep me informed about other relevant opportunities.</span></label>
             </div>}
 
             {error&&<div className="alert error" role="alert">{error}</div>}

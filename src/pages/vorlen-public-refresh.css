@@ -132,3 +132,100 @@
 @media(max-width:560px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 32px)}}
 
 .vs-job-state.customer-public{background:#f8f6f1;color:#17241a;min-height:100vh}.vs-job-state .vs-state{width:min(900px,calc(100% - 40px));margin:0 auto;padding:40px 0;min-height:40vh}.vs-job-state .vs-state h1{font-size:clamp(28px,4vw,45px);color:#073b2a;line-height:1.15}.vs-job-state .vs-state a{color:#124936;text-decoration:underline}
+
+
+/* Shared application wizard: align every step with the card header.
+   Do not put padding on the outer card: the intro and divider are full bleed. */
+.vs-job .job-application-form{
+  --job-form-inset:24px;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+.vs-job .job-application-form .job-apply-intro{
+  padding-inline:var(--job-form-inset);
+}
+.vs-job .job-application-form .application-progress-v2{
+  padding:18px var(--job-form-inset) 8px;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+.vs-job .job-application-form .form-step{
+  border:0;
+  margin:0;
+  min-width:0;
+  padding:20px var(--job-form-inset) 10px;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+}
+.vs-job .job-application-form .job-step-heading{margin:0 0 4px}
+.vs-job .job-application-form .form-step>label{
+  min-width:0;
+  font-size:13px!important;
+  line-height:1.45;
+  gap:7px!important;
+}
+.vs-job .job-application-form .form-step>label>small{
+  display:block;
+  font-weight:500;
+  line-height:1.45;
+}
+.vs-job .job-application-form .form-step input:not([type="checkbox"]),
+.vs-job .job-application-form .form-step textarea,
+.vs-job .job-application-form .form-step select{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:44px;
+  font-size:16px;
+}
+.vs-job .job-application-form .form-step>label.check{
+  display:flex!important;
+  align-items:flex-start;
+  gap:10px!important;
+  font-size:12px!important;
+  line-height:1.55;
+  font-weight:500!important;
+}
+.vs-job .job-application-form .form-step>label.check input[type="checkbox"]{
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  min-height:0;
+  min-width:0;
+  margin:2px 0 0;
+  padding:0!important;
+  accent-color:#073b2a;
+}
+.vs-job .job-application-form .form-step>label.check>span,
+.vs-job .job-application-form .review-box{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.vs-job .job-application-form>.alert{
+  margin:8px var(--job-form-inset);
+  overflow-wrap:anywhere;
+}
+.vs-job .job-application-form .job-form-actions{
+  padding:14px var(--job-form-inset) 10px;
+}
+.vs-job .job-application-form .job-form-actions .btn{
+  min-height:44px;
+}
+.vs-job .job-application-form .job-form-trust{
+  padding-inline:var(--job-form-inset);
+}
+@media(max-width:560px){
+  .vs-job .job-application-form{--job-form-inset:20px}
+  .vs-job .job-application-form .job-form-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .vs-job .job-application-form .job-form-actions .btn{
+    width:100%;
+    min-width:0;
+  }
+  .vs-job .job-application-form .application-progress-v2>div small{
+    font-size:9px;
+  }
+}
