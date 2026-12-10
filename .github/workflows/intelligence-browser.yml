@@ -1,0 +1,44 @@
+name: Recruitment intelligence browser smoke
+on:
+  push:
+    branches:
+      - feat/recruitment-intelligence
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'e2e/**'
+      - 'package*.json'
+      - '.github/workflows/intelligence-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: mkdir -p /tmp/vorlen-playwright && npm install --prefix /tmp/vorlen-playwright --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+      - run: /tmp/vorlen-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run synthetic desktop and mobile browser smoke
+        env:
+          VITE_SUPABASE_URL: https://fixture.supabase.co
+          VITE_SUPABASE_ANON_KEY: synthetic-browser-fixture
+        run: |
+          set -eu
+          npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/intelligence-vite.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          ln -s /tmp/vorlen-playwright/node_modules/playwright node_modules/playwright
+          node e2e/intelligence-smoke.mjs

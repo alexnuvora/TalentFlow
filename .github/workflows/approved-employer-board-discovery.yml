@@ -1,0 +1,30 @@
+name: Approved search employer board discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: vorlen-board-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: vars.VORLEN_BOARD_DISCOVERY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Discover unverified employer board candidates
+        env:
+          VORLEN_BOARD_DISCOVERY_ENABLED: ${{ vars.VORLEN_BOARD_DISCOVERY_ENABLED }}
+          VORLEN_BOARD_DISCOVERY_CONFIG: ${{ secrets.VORLEN_BOARD_DISCOVERY_CONFIG }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          VORLEN_BOARD_DISCOVERY_SECRET: ${{ secrets.VORLEN_BOARD_DISCOVERY_SECRET }}
+          VORLEN_DISCOVERY_QUEUE_ENDPOINT: ${{ vars.VORLEN_DISCOVERY_QUEUE_ENDPOINT }}
+        run: node scripts/discover-employer-boards.mjs
