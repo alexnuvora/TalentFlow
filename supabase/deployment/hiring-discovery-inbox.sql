@@ -75,7 +75,7 @@ create table public.hiring_board_candidates (
  id uuid primary key default gen_random_uuid(),
  company_id uuid not null references public.companies(id) on delete cascade,
  provider text not null check (provider in ('greenhouse','lever','lever_eu')),
- board_token text not null check (board_token ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}),
+ board_token text not null check (board_token ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$'),
  board_key text generated always as (lower(board_token)) stored,
  source_url text not null check (char_length(source_url) between 1 and 2000),
  first_seen_at timestamptz not null,
