@@ -1,3 +1,4 @@
+import './vorlen-public-refresh.css';
 import {CookieSettingsLink} from '../components/WebsitePrivacy';
 import MarketingHeader from '../components/MarketingHeader';
 import {useEffect} from 'react';
@@ -15,7 +16,7 @@ export default function Privacy(){
   path:'/privacy'
  }),[]);
  useEffect(()=>{const id=hash.slice(1);if(contents.some(([key])=>key===id))document.getElementById(id)?.scrollIntoView({block:'start'})},[hash]);
- return <div className="legal-public privacy-notice-page">
+ return <div className="legal-public privacy-notice-page vs-legal">
   <MarketingHeader/>
   <main id="privacy-top">
    <div className="privacy-intro">

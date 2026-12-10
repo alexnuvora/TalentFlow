@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {publicJobSlug} from '../src/lib/publicJobSlug.mjs';
+import {routeStyles,legacyStyleEntries,campaignStyleEntries} from './route-styles.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 const base = 'https://www.vorlen.co.uk';
 const publicRoutes = ["/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment",'/sectors/hgv-driver-recruitment', '/', '/about', '/our-approach', '/guides/employer-recruitment-questions', '/guides/choosing-a-recruitment-agency', '/employers', '/contact', '/careers', '/services/permanent-recruitment',
   '/services/candidate-sourcing', '/services/recruitment-for-smes', '/sectors/technology',
-  '/sectors/engineering', '/sectors/finance-accounting', '/sectors/sales-business-development',
+  '/sectors/engineering', '/sectors/office-support', '/sectors/industrial', '/sectors/finance-accounting', '/sectors/sales-business-development',
   '/locations/manchester', '/locations/greater-manchester', '/partners', '/candidates', '/privacy', '/candidate-terms', '/accessibility'];
 const privateRoutes = ['/dashboard', '/login', '/client', '/review'];
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -34,8 +35,9 @@ for (const route of publicRoutes) {
   const canonical = base + route;
   assert.ok(urls.includes(canonical), 'Missing sitemap URL: '+canonical);
   const html = await read(route === '/' ? 'index.html' : route.slice(1) + '/index.html');
+  if(route!=='/')assert.match(html,/data-public-prerender="true"/,'Expected real React prerender: '+route);
   assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"'), 'Missing canonical: ' + route);
-  assert.match(html, /<h1[^>]*>[^<]+<\/h1>/, 'Missing crawlable H1: ' + route);
+  assert.match(html, /<h1\b[^>]*>[\s\S]+?<\/h1>/, 'Missing crawlable H1: ' + route);
   assert.equal((html.match(/property="og:url"/g) || []).length, 1, 'Expected exactly one Open Graph URL: ' + route);
   assert.ok(html.includes('property="og:url" content="' + canonical + '"'), 'Incorrect Open Graph URL: ' + route);
   const metaDescriptionTag=html.match(/<meta name="description" content="([^"]*)"/);
@@ -54,15 +56,41 @@ for (const route of publicRoutes) {
   await stat(new URL(socialImage.replace(base + '/', ''), root));
   assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Expected exactly one H1: ' + route);
   if (route.startsWith('/sectors/')) {
-    const words=(html.match(/<main>[\s\S]*?<\/main>/)?.[0]||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
+    const words=(html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0]||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
     assert.ok(words >= 220, 'Sector page needs substantive crawlable copy (' + words + ' words): ' + route);
   }
   assert.equal((html.match(/name="twitter:title"/g) || []).length, 1, 'Expected exactly one Twitter title: ' + route);
   assert.ok(html.includes('<title>' + (route === '/' ? 'Vorlen | UK Permanent Recruitment Agency for Employers' : html.match(/<title>(.*?)<\/title>/)?.[1]) + '</title>'), 'Missing route title: ' + route);
-  assert.match(html, /<main>/, 'Missing crawlable main: ' + route);
+  assert.match(html, /<main\b[^>]*>/, 'Missing crawlable main: ' + route);
   assert.ok(html.includes('application/ld+json'), 'Missing structured data: '+route);
   assert.ok(!/<meta name="robots" content="noindex/i.test(html), 'Public route noindexed: ' + route);
 }
+// Campaign previews must remain separate from indexable pages and retain the SPA bundle.
+const referralLogo=await readFile(new URL('social/vorlen-referral-logo.png',root));
+assert.equal(referralLogo.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Referral logo must be a valid PNG');
+assert.equal(referralLogo.readUInt32BE(16),1200);
+assert.equal(referralLogo.readUInt32BE(20),630);
+const spaShell=await read('spa.html');
+const manifest=JSON.parse(await read('.vite/manifest.json'));
+const legacyStyles=routeStyles(manifest,legacyStyleEntries);
+const campaignStyles=routeStyles(manifest,campaignStyleEntries);
+assert.ok(legacyStyles.length>0,'Expected compiled legacy styles');
+async function verifyStyles(html,files){
+ for(const file of files){
+  assert.equal(html.split('href="/'+file+'"').length-1,1,'Expected one stylesheet link: '+file);
+  assert.ok((await stat(new URL(file,root))).size>0,'Empty stylesheet '+file);
+ }
+}
+await verifyStyles(spaShell,legacyStyles);
+for(const file of ['campaign-share.html','hgv-campaign-share.html']){
+ const html=await read(file);
+ await verifyStyles(html,campaignStyles);
+ assert.match(html,/<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"/);
+ assert.ok(html.includes('property="og:image" content="'+base+'/social/vorlen-referral-logo.png"'));
+ assert.equal((html.match(/property="og:image"/g)||[]).length,1);
+ assert.equal(html.split('</head>')[1],spaShell.split('</head>')[1],'Campaign must boot the unchanged SPA');
+}
+assert.ok(!urls.some(url=>/\/(campaign|r)\//.test(new URL(url).pathname)),'Campaign/referral routes must stay out of the sitemap');
 const socialAssets=new Set();
 for (const url of urls) {
   assert.ok(url.startsWith(base + '/'), 'External URL in sitemap: ' + url);
@@ -77,21 +105,49 @@ for (const url of urls) {
 }
 assert.ok(urls.includes(base + '/our-approach'), 'Missing methodology page in sitemap');
 const homeHtml = await read('index.html');
+assert.match(homeHtml,/data-home-prerender="true"/);
+assert.match(homeHtml,/id="home-title"/);
+assert.match(homeHtml,/class="vh-hero-photo"/);
+const decodedHome=homeHtml.replace(/&#x27;|&#39;|&apos;/g,"'").replace(/&amp;/g,'&');
+const homeAnchors=[...decodedHome.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(m=>[m[1],m[2].replace(/<[^>]+>/g,'').trim()]);
+const hasHomeLink=(route,label)=>homeAnchors.some(([href,text])=>href===route&&text===label);
+
+const homeJson=JSON.parse(homeHtml.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+assert.ok(homeJson.some(node=>node['@type']==='FAQPage'&&node.mainEntity.length>=8),'Homepage must retain crawlable FAQ schema');
+assert.ok(homeJson.some(node=>node['@type']==='Service'&&node.serviceType==='Permanent recruitment'),'Homepage must retain recruitment Service schema');
+const homeOrg=homeJson.find(node=>Array.isArray(node['@type'])&&node['@type'].includes('EmploymentAgency'));
+assert.equal(homeOrg.address.postalCode,'M12 6AE');
+assert.ok(homeOrg.sameAs.some(url=>url.includes('company/17387520')));
+assert.match(homeHtml,/How much does permanent recruitment cost\?/);
+assert.match(homeHtml,/15% of the agreed first-year salary/);
 for (const [route,label] of [
   ['/guides/employer-recruitment-questions','Recruitment fees and employer FAQs'],
   ['/sectors/engineering','Engineering recruitment'],
+  ['/sectors/office-support','Office support recruitment'],
+  ['/sectors/industrial','Industrial recruitment'],
   ['/sectors/technology','Technology recruitment'],
   ['/sectors/finance-accounting','Finance and accounting recruitment'],
   ['/sectors/sales-business-development','Sales recruitment'],
   ['/locations/manchester','Recruitment in Manchester'],
   ['/locations/greater-manchester','Recruitment across Greater Manchester']
 ]) {
-  assert.ok(homeHtml.includes('href="'+route+'">'+label+'</a>'), 'Homepage must link directly to '+route);
+  assert.ok(hasHomeLink(route,label), 'Homepage must link directly to '+route);
+}
+for(const [route,role,search] of [['office-support','executive assistants','office'],['industrial','warehouse operatives','industrial']]){
+ const html=await read('sectors/'+route+'/index.html');
+ const schema=JSON.parse(html.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.ok(schema.some(node=>node['@type']==='Service'));
+ assert.ok(schema.some(node=>node['@type']==='FAQPage'&&node.mainEntity.length>=4));
+ assert.ok(schema.some(node=>node['@type']==='BreadcrumbList'));
+ assert.ok(html.toLowerCase().includes(role));
+ assert.ok(html.includes('/contact?reason=employer'));
+ assert.ok(html.includes('/careers?q='+search+'#opportunities'));
+ assert.ok(llms.includes('/sectors/'+route));
 }
 const feeHtml=await read('tools/recruitment-fee-calculator/index.html');
 assert.match(feeHtml,/£40,000 salary at 15% gives a £6,000 placement fee/);
 assert.match(feeHtml,/£2,000 before any applicable VAT/);
-assert.ok(homeHtml.includes('href="/tools/recruitment-fee-calculator">Recruitment fee calculator</a>'));
+assert.ok(hasHomeLink("/tools/recruitment-fee-calculator","Recruitment fee calculator"));
 const electricalHtml=await read('sectors/electrical-design-engineer-recruitment/index.html');
 assert.match(electricalHtml,/EPLAN/);
 assert.match(electricalHtml,/technical interviews/);
@@ -102,30 +158,30 @@ const residentialHtml=await read('sectors/childrens-residential-care-recruitment
 assert.match(residentialHtml,/Schedule 2/);
 assert.ok(residentialHtml.includes('https://www.gov.uk/guidance/childrens-homes-recruiting-staff'));
 assert.match(residentialHtml,/registered provider remains responsible/);
-assert.ok(homeHtml.includes('href="/sectors/telesales-recruitment">Telesales recruitment</a>'));
-assert.ok(homeHtml.includes('href="/sectors/childrens-residential-care-recruitment">Children&#39;s residential care recruitment</a>'));
+assert.ok(hasHomeLink("/sectors/telesales-recruitment","Telesales recruitment"));
+assert.ok(hasHomeLink("/sectors/childrens-residential-care-recruitment","Children's residential care recruitment"));
 const hgvGuideHtml=await read('guides/how-to-hire-hgv-drivers/index.html');
 assert.match(hgvGuideHtml,/operator remains responsible/i);
 assert.ok(hgvGuideHtml.includes('https://www.gov.uk/being-a-goods-vehicle-operator/employing-or-using-drivers'));
 const briefHtml=await read('tools/recruitment-brief-template/index.html');
 assert.match(briefHtml,/essential skills/i);
 assert.match(briefHtml,/does not submit your entries/i);
-assert.ok(homeHtml.includes('href="/guides/how-to-hire-hgv-drivers">How to hire HGV drivers</a>'));
-assert.ok(homeHtml.includes('href="/tools/recruitment-brief-template">Recruitment brief template</a>'));
+assert.ok(hasHomeLink("/guides/how-to-hire-hgv-drivers","How to hire HGV drivers"));
+assert.ok(hasHomeLink("/tools/recruitment-brief-template","Recruitment brief template"));
 const transportHtml=await read('sectors/transport-logistics-recruitment-cheshire/index.html');
 assert.match(transportHtml,/fleet coordinator/i);
 assert.match(transportHtml,/Warrington, Widnes/i);
-assert.ok(homeHtml.includes('href="/sectors/transport-logistics-recruitment-cheshire">Transport and logistics recruitment in Cheshire</a>'));
+assert.ok(hasHomeLink("/sectors/transport-logistics-recruitment-cheshire","Transport and logistics recruitment in Cheshire"));
 const driverHtml=await read('sectors/hgv-driver-recruitment/index.html');
 assert.match(driverHtml,/Class 1 and Class 2/);
 assert.match(driverHtml,/15%/);
 assert.match(driverHtml,/temporary shift cover/);
-assert.ok(homeHtml.includes('href="/sectors/hgv-driver-recruitment">HGV driver recruitment</a>'),'Homepage must link to permanent HGV recruitment');
+assert.ok(hasHomeLink("/sectors/hgv-driver-recruitment","HGV driver recruitment"),'Homepage must link to permanent HGV recruitment');
 const serviceHtml = await read('services/permanent-recruitment/index.html');
 const articleHtml = await read('guides/choosing-a-recruitment-agency/index.html');
 const employerGuideHtml=await read('guides/employer-recruitment-questions/index.html');
-assert.match(employerGuideHtml,/<h3>How much does a recruitment agency charge in the UK\?<\/h3>/,'Employer guide must expose specific fee FAQs in crawlable HTML');
-assert.match(employerGuideHtml,/<h3>What should I include in a recruitment brief\?<\/h3>/,'Employer guide must expose vacancy-brief FAQs');
+assert.match(employerGuideHtml,/<summary>How much does a recruitment agency charge in the UK\?[\s\S]*?<\/summary>/,'Employer guide must expose specific fee FAQs in crawlable HTML');
+assert.match(employerGuideHtml,/<summary>What should I include in a recruitment brief\?[\s\S]*?<\/summary>/,'Employer guide must expose vacancy-brief FAQs');
 assert.match(homeHtml, /"@type":\["Organization","EmploymentAgency"\]/, 'Homepage must describe the agency entity');
 assert.match(serviceHtml, /"@type":"Service"/, 'Permanent recruitment page must expose Service schema');
 assert.match(articleHtml, /"@type":"Article"/, 'Recruitment guide must expose Article schema');

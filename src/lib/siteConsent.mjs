@@ -6,7 +6,7 @@ export const CONSENT_EVENT = 'vorlen:privacy-change';
 export const OPEN_SETTINGS = 'vorlen:privacy-open';
 const paths = new Set(['/', '/about', '/employers', '/our-approach', '/contact', '/candidates', '/partners', '/careers',
  '/services/permanent-recruitment', '/services/candidate-sourcing', '/services/recruitment-for-smes',
- '/sectors/technology','/sectors/sales-business-development','/sectors/finance-accounting','/sectors/engineering',
+ '/sectors/technology','/sectors/sales-business-development','/sectors/finance-accounting','/sectors/engineering','/sectors/office-support','/sectors/industrial',
  '/sectors/hgv-driver-recruitment','/sectors/transport-logistics-recruitment-cheshire','/sectors/telesales-recruitment',
  '/sectors/childrens-residential-care-recruitment','/sectors/electrical-design-engineer-recruitment',
  '/locations/manchester','/locations/greater-manchester','/guides/employer-recruitment-questions',
@@ -69,7 +69,7 @@ export function validAnalyticsEvent(body) {
  const {event,page,source}=body;
  if (!['page_view','employer_enquiry','candidate_application','interest_registered'].includes(event) ||
    !SOURCE_VALUES.includes(source) || !analyticsPath(page) || analyticsPath(page)!==page) return false;
- if(event==='employer_enquiry') return page==='/contact';
+ if(event==='employer_enquiry') return page==='/contact'||page==='/employers';
  if(event==='candidate_application'||event==='interest_registered') return page==='/careers/opportunity';
  return true;
 }

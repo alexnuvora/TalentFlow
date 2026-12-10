@@ -9,7 +9,7 @@
         },
         {
           "key": "Referrer-Policy",
-          "value": "no-referrer"
+          "value": "strict-origin-when-cross-origin"
         },
         {
           "key": "X-Frame-Options",
@@ -88,8 +88,20 @@
       "destination": "https://mzkaodoruhklzluikagy.supabase.co/functions/v1/provider-oauth/callback"
     },
     {
-      "source": "/((?!api/|assets/|.*\\.[a-zA-Z0-9]+$).*)",
-      "destination": "/index.html"
+      "source": "/campaign/hgv-class-1-drivers-widnes-54k",
+      "destination": "/hgv-campaign-share.html"
+    },
+    {
+      "source": "/campaign/:slug",
+      "destination": "/campaign-share.html"
+    },
+    {
+      "source": "/r/:code",
+      "destination": "/campaign-share.html"
+    },
+    {
+      "source": "/((?!api/|assets/|.*\\.[a-zA-Z0-9]+$).+)",
+      "destination": "/spa.html"
     }
   ],
   "redirects": [

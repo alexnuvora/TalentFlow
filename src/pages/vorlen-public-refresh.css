@@ -1,0 +1,231 @@
+/* Public marketing templates share the approved Vorlen employer design. */
+.ve-page .vs-photo{background-size:cover;background-position:60% center}
+.ve-page .vs-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#061814bb,transparent 42%);pointer-events:none}
+.ve-page .vs-hero-text{min-height:0;padding-bottom:35px}
+.ve-page .vs-hero-text:before{clip-path:none;background:var(--ve-green)}
+.ve-page .vs-hero-text .ve-hero-copy{width:90%;max-width:850px}
+.ve-page .vs-hero-text .ve-hero-copy>p:not(.ve-eyebrow){max-width:720px}
+.ve-page .vs-audience{background:#f0efe8;padding:18px 0;border-bottom:1px solid var(--ve-line)}
+.ve-page .vs-audience-inner{display:grid;grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:center}
+.ve-page .vs-audience-inner>svg{width:30px;height:30px;color:var(--ve-green)}
+.ve-page .vs-audience h2{font-size:16px;font-weight:750;color:var(--ve-green);margin-bottom:3px}
+.ve-page .vs-audience p,.ve-page .vs-audience-proof{font-size:14px;line-height:1.5;color:#354339}
+.ve-page .vs-audience-proof{display:grid;gap:4px}
+.ve-page .vs-audience-proof span{display:flex;align-items:center;gap:8px}
+.ve-page .vs-audience-proof svg{width:18px;height:18px;flex:none;color:var(--ve-green)}
+.ve-page .vs-editorial{background:#f0efe8;border-block:1px solid var(--ve-line)}
+.ve-page .vs-copy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.ve-page .vs-copy-grid article{border-top:1px solid var(--ve-line);padding:16px 0;min-width:0}
+.ve-page .vs-copy-grid h3,.ve-page .vs-supplement h2,.ve-page .vs-brief h2{font-size:clamp(19px,1.8vw,25px);line-height:1.2;letter-spacing:-.025em;color:var(--ve-green);margin-bottom:8px}
+.ve-page .vs-copy-grid p,.ve-page .vs-supplement p,.ve-page .vs-brief p{font-size:15px;line-height:1.55;color:#354339}
+.ve-page .vs-supplement{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:20px}
+.ve-page .vs-supplement:empty{display:none}
+.ve-page .vs-supplement .seo-copy-grid{display:contents}
+.ve-page .vs-supplement article,.ve-page .vs-brief article{padding:18px;border:1px solid var(--ve-line);border-radius:7px;background:#fff;min-width:0}
+.ve-page .vs-supplement article a,.ve-page .vs-brief article>a,.ve-page .vs-related a{display:inline-flex;align-items:center;gap:8px;color:#124936;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:14px;line-height:1.4;margin-top:8px}
+.ve-page .vs-supplement a svg,.ve-page .vs-related a svg{flex:none}
+.ve-page .vs-related .ve-wrap>div{display:flex;flex-wrap:wrap;gap:6px 22px}
+.ve-page .vs-faq{padding-top:16px}
+.ve-page .vs-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:24px}
+.ve-page .vs-brief label{font-size:14px;font-weight:700;display:block;margin-top:12px}
+.ve-page .vs-brief textarea{font:16px/1.5 Arial,Helvetica,sans-serif;resize:vertical;min-width:0;background:#fff;color:#17241a}
+.ve-page .vs-brief-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ve-page .vs-secondary{background:#fff;border-color:#789081;color:var(--ve-green)}
+.ve-page .vs-brief button:disabled{opacity:.6;cursor:not-allowed}
+.ve-page .fee-calculator{max-width:1440px;width:calc(100% - 80px);padding:30px 0 20px}
+.ve-page .fee-layout article{border-radius:7px}
+.ve-page .fee-cta{background:var(--ve-lime);color:#10200c;border-radius:7px;min-height:46px;padding:12px;font-size:14px;font-weight:700}
+.ve-page .fee-intro h1{color:var(--ve-green);font-size:clamp(32px,4vw,54px)}
+.ve-page .fee-kicker{color:var(--ve-green)}
+.ve-page .fee-bar-vorlen{background:var(--ve-green)}
+.ve-page .fee-presets button[aria-pressed=true]{background:var(--ve-green)}
+@media(max-width:850px){.ve-page .vs-audience-inner{grid-template-columns:30px minmax(0,1fr)}.ve-page .vs-audience-inner>:last-child{grid-column:2}.ve-page .fee-calculator{width:calc(100% - 40px)}}
+@media(max-width:560px){.ve-page .vs-copy-grid,.ve-page .vs-supplement,.ve-page .vs-brief{grid-template-columns:1fr;gap:10px}.ve-page .fee-calculator{width:calc(100% - 32px)}.ve-page .vs-hero-text .ve-hero-copy{width:100%}.ve-page .vs-hero .ve-hero-copy{max-width:100%}}
+
+.vs-about .about-section{padding:28px 0}
+.vs-about .about-values{background:#f0efe8}
+.vs-about .about-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:center}
+.vs-about .about-heading{font-size:clamp(26px,3vw,41px);font-weight:750;letter-spacing:-.045em;line-height:1.1;color:var(--ve-green);margin-bottom:12px}
+.vs-about .about-copy{font-size:15px;line-height:1.6;color:#354339}.vs-about .about-copy p{margin-bottom:10px}
+.vs-about .about-quote{border-left:3px solid #95ac54;padding:16px 22px;color:var(--ve-green);background:#eeefe6}
+.vs-about .about-quote-mark{font-size:38px;line-height:1}.vs-about .about-quote p{font-size:19px;font-weight:700;line-height:1.4}.vs-about .about-quote span{display:block;font-size:12px;margin-top:12px}
+.vs-about .about-cards,.vs-about .about-process{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.vs-about .about-process{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vs-about .about-card,.vs-about .about-step{padding:16px;border-top:1px solid var(--ve-line);min-width:0}
+.vs-about .about-card-icon,.vs-about .about-step strong{color:var(--ve-green);display:block;margin-bottom:8px}
+.vs-about .about-card h3,.vs-about .about-step h3{font-size:18px;line-height:1.25;margin-bottom:6px}
+.vs-about .about-card p,.vs-about .about-step p{font-size:14px;line-height:1.5}
+.vs-about .about-fee{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px;background:var(--ve-green);color:white}
+.vs-about .about-fee h2{font-size:26px;line-height:1.2;margin-bottom:8px;color:white}
+.vs-about .about-fee-number{font-size:clamp(40px,5vw,72px);color:var(--ve-lime);font-weight:750}
+.vs-about .about-local{display:flex;gap:9px;align-items:center;padding-block:20px;font-size:15px}
+.vs-about .about-local svg{flex:none}
+.vs-careers .ce-opportunities{padding-block:26px 36px}
+.vs-careers .ce-opportunities-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:14px}
+.vs-careers .ce-opportunities-head h2{font-size:clamp(28px,3vw,41px);line-height:1.1;color:var(--ve-green);letter-spacing:-.04em}
+.vs-careers .ce-opportunities-head p{font-size:14px}
+.vs-careers .ce-filter{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;padding:15px;background:#fff;border:1px solid var(--ve-line);border-radius:7px}
+.vs-careers .ce-filter label{min-width:0;display:grid;gap:5px;font-size:14px;font-weight:700}
+.vs-careers .ce-filter label>div{display:flex;align-items:center;gap:8px;border:1px solid #bfc9bd;border-radius:4px;padding:0 10px;min-width:0}
+.vs-careers .ce-filter label svg{flex:none;color:var(--ve-green)}
+.vs-careers .ce-filter input,.vs-careers .ce-filter select{min-width:0;width:100%;min-height:44px;background:#fff;font-size:16px;color:#17241a}
+.vs-careers .ce-filter input{border:0}.vs-careers .ce-filter select{border:1px solid #bfc9bd;border-radius:4px;padding:8px}
+.vs-careers .ce-list{display:grid;gap:10px;margin-top:14px}
+.vs-careers .ce-job{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.38fr) 44px;align-items:center;gap:16px;background:#fff;border:1px solid var(--ve-line);border-radius:7px;padding:18px;min-width:0}
+.vs-careers .ce-job-index{display:none}
+.vs-careers .ce-job-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#354339}
+.vs-careers .ce-job-main,.vs-careers .ce-job-terms{min-width:0;overflow-wrap:anywhere}
+.vs-careers .ce-job-main h3{font-size:22px;line-height:1.2;color:var(--ve-green);margin:6px 0}
+.vs-careers .ce-job-main p,.vs-careers .ce-job-terms p{font-size:14px;line-height:1.5}
+.vs-careers .ce-job-terms>span{font-size:11px;font-weight:700;color:var(--ve-green)}
+.vs-careers .ce-job-link{background:var(--ve-lime);color:var(--ve-green);width:44px;height:44px;display:grid;place-items:center;border-radius:5px}
+.vs-careers .careers-state{padding:26px;text-align:center;background:#fff;border-radius:7px}
+.vs-careers .careers-state button{background:var(--ve-lime);color:var(--ve-green);padding:10px 16px;border-radius:5px;font-weight:700;margin-top:10px}
+.vs-careers .ve-cta h2{margin-bottom:14px}
+@media(max-width:850px){.vs-about .about-grid{grid-template-columns:1fr;gap:14px}.vs-about .about-process{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.vs-about .about-cards{grid-template-columns:1fr}.vs-about .about-fee{align-items:flex-start;flex-direction:column}.vs-careers .ce-opportunities-head{align-items:flex-start;flex-direction:column}.vs-careers .ce-filter{grid-template-columns:1fr}.vs-careers .ce-job{grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:13px}.vs-careers .ce-job-main{grid-column:1}.vs-careers .ce-job-terms{grid-column:1}.vs-careers .ce-job-link{grid-column:2;grid-row:1/3}.vs-careers .ce-job-main h3{font-size:19px}}
+
+/* Job application and legal documents preserve their existing workflow and text. */
+.vs-job.customer-public{background:#f8f6f1;color:#17241a;font-family:Arial,Helvetica,sans-serif}
+.vs-job.customer-public .job-public-wrap{max-width:none;padding:0;width:100%;margin:0}
+.vs-job .job-hero-v2{background:#073b2a!important;color:#fff!important;border-radius:0!important;margin:0!important;padding:32px max(20px,5vw)!important;box-shadow:none!important}
+.vs-job .job-hero-v2 h1{color:white!important;font-size:clamp(30px,4vw,52px);line-height:1.1;overflow-wrap:anywhere}
+.vs-job .job-hero-summary,.vs-job .job-reference{color:white!important}
+.vs-job .job-hero-v2 .public-pill{background:#c4ef43;color:#073b2a}
+.vs-job .job-hero-v2 .job-meta-chips span,.vs-job .job-agency-note{color:white;background:#ffffff10;border-color:#ffffff44}
+.vs-job .job-layout-v2{width:min(1440px,calc(100% - 64px));margin-inline:auto;min-width:0}
+.vs-job .job-section,.vs-job .job-apply-card,.vs-job .job-detail-card{border-radius:7px;box-shadow:none}
+.vs-job .job-form-actions .btn:not(.ghost),.vs-job .mobile-apply-cta,.vs-job .job-success .btn{background:#c4ef43!important;color:#073b2a!important;border-radius:7px}
+.vs-job .application-progress-v2 .active span{background:#073b2a}
+.vs-job .job-apply-column{scroll-margin-top:100px;min-width:0}
+.legal-public.vs-legal{padding:0;background:#f8f6f1;font-family:Arial,Helvetica,sans-serif;color:#17241a}
+.legal-public.vs-legal .vh-header-shell header{max-width:none;margin:0;border:0;height:auto}
+.legal-public.vs-legal:not(.privacy-notice-page)>main{max-width:850px;margin:0 auto;padding:36px 24px 48px}
+.legal-public.vs-legal h1{font-size:clamp(32px,4vw,52px);line-height:1.1;color:#073b2a;letter-spacing:-.04em}
+.legal-public.vs-legal .legal-lead{font-size:17px;line-height:1.65}
+.legal-public.vs-legal:not(.privacy-notice-page)>main section{display:block;padding:20px 0;border-top:1px solid #dedfd6}
+.legal-public.vs-legal:not(.privacy-notice-page)>main section h2{font-size:22px;line-height:1.25;margin:0 0 10px;color:#073b2a}
+.legal-public.vs-legal:not(.privacy-notice-page)>main section p,.legal-public.vs-legal:not(.privacy-notice-page)>main section li{font-size:16px;line-height:1.65;color:#354339;margin:0 0 12px;overflow-wrap:anywhere}
+.legal-public.vs-legal main a{color:#124936;text-decoration:underline}
+.legal-public.vs-legal .privacy-document,.legal-public.vs-legal .privacy-contents{border-radius:7px;box-shadow:none}
+@media(max-width:850px){.vs-job .job-layout-v2{width:calc(100% - 40px)}}
+@media(max-width:560px){.vs-job .job-layout-v2{width:calc(100% - 32px)}.legal-public.vs-legal:not(.privacy-notice-page)>main{padding:24px 16px 36px}}
+
+.vs-campaign.customer-public{background:#f8f6f1;color:#17241a;font-family:Arial,Helvetica,sans-serif}
+.vs-campaign.customer-public>.public{max-width:none;padding:0;width:100%;margin:0}
+.vs-campaign .campaign-hero{background:#073b2a!important;color:#fff!important;border-radius:0!important;margin:0!important;padding:32px max(20px,5vw)!important;box-shadow:none!important}
+.vs-campaign .campaign-hero h1{color:white!important;font-size:clamp(30px,4vw,52px);line-height:1.1;overflow-wrap:anywhere}
+.vs-campaign .campaign-hero p{color:white!important}
+.vs-campaign .campaign-hero .public-pill{background:#c4ef43;color:#073b2a}
+.vs-campaign .public-jobs .card{border-radius:7px;box-shadow:none}
+.vs-campaign .public-trust,.vs-campaign .public-jobs{width:min(1440px,calc(100% - 64px));margin-inline:auto}
+.vs-campaign .public-jobs{padding-bottom:30px}
+.vs-campaign .text-link{color:#124936;text-decoration:underline}
+.vs-auth.customer-auth{background:#f8f6f1;font-family:Arial,Helvetica,sans-serif}
+.vs-auth .auth-story{background:#073b2a}.vs-auth .auth-heading>small{color:#073b2a}
+.vs-auth .auth-story-copy>small{color:#c4ef43}
+.vs-auth .auth-panel button[type=submit]{background:#c4ef43;color:#073b2a;border-radius:7px}
+.vs-notfound .vs-error{padding-block:48px 64px;min-height:45vh}
+.vs-notfound .vs-error h1{font-size:clamp(32px,4vw,52px);line-height:1.15;color:var(--ve-green);margin-bottom:12px}
+.vs-notfound .vs-error p{margin-bottom:12px}.vs-notfound .vs-error a{color:#124936;text-decoration:underline}
+@media(max-width:850px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 40px)}}
+@media(max-width:560px){.vs-campaign .public-trust,.vs-campaign .public-jobs{width:calc(100% - 32px)}}
+
+.vs-job-state.customer-public{background:#f8f6f1;color:#17241a;min-height:100vh}.vs-job-state .vs-state{width:min(900px,calc(100% - 40px));margin:0 auto;padding:40px 0;min-height:40vh}.vs-job-state .vs-state h1{font-size:clamp(28px,4vw,45px);color:#073b2a;line-height:1.15}.vs-job-state .vs-state a{color:#124936;text-decoration:underline}
+
+
+/* Shared application wizard: align every step with the card header.
+   Do not put padding on the outer card: the intro and divider are full bleed. */
+.vs-job .job-application-form{
+  --job-form-inset:24px;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+.vs-job .job-application-form .job-apply-intro{
+  padding-inline:var(--job-form-inset);
+}
+.vs-job .job-application-form .application-progress-v2{
+  padding:18px var(--job-form-inset) 8px;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+.vs-job .job-application-form .form-step{
+  border:0;
+  margin:0;
+  min-width:0;
+  padding:20px var(--job-form-inset) 10px;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+}
+.vs-job .job-application-form .job-step-heading{margin:0 0 4px}
+.vs-job .job-application-form .form-step>label{
+  min-width:0;
+  font-size:13px!important;
+  line-height:1.45;
+  gap:7px!important;
+}
+.vs-job .job-application-form .form-step>label>small{
+  display:block;
+  font-weight:500;
+  line-height:1.45;
+}
+.vs-job .job-application-form .form-step input:not([type="checkbox"]),
+.vs-job .job-application-form .form-step textarea,
+.vs-job .job-application-form .form-step select{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:44px;
+  font-size:16px;
+}
+.vs-job .job-application-form .form-step>label.check{
+  display:flex!important;
+  align-items:flex-start;
+  gap:10px!important;
+  font-size:12px!important;
+  line-height:1.55;
+  font-weight:500!important;
+}
+.vs-job .job-application-form .form-step>label.check input[type="checkbox"]{
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  min-height:0;
+  min-width:0;
+  margin:2px 0 0;
+  padding:0!important;
+  accent-color:#073b2a;
+}
+.vs-job .job-application-form .form-step>label.check>span,
+.vs-job .job-application-form .review-box{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.vs-job .job-application-form>.alert{
+  margin:8px var(--job-form-inset);
+  overflow-wrap:anywhere;
+}
+.vs-job .job-application-form .job-form-actions{
+  padding:14px var(--job-form-inset) 10px;
+}
+.vs-job .job-application-form .job-form-actions .btn{
+  min-height:44px;
+}
+.vs-job .job-application-form .job-form-trust{
+  padding-inline:var(--job-form-inset);
+}
+@media(max-width:560px){
+  .vs-job .job-application-form{--job-form-inset:20px}
+  .vs-job .job-application-form .job-form-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .vs-job .job-application-form .job-form-actions .btn{
+    width:100%;
+    min-width:0;
+  }
+  .vs-job .job-application-form .application-progress-v2>div small{
+    font-size:9px;
+  }
+}

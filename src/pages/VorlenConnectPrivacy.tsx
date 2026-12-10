@@ -1,3 +1,6 @@
+import './vorlen-public-refresh.css';
+import MarketingFooter from '../components/MarketingFooter';
+import MarketingHeader from '../components/MarketingHeader';
 import {useEffect} from 'react';
 import {Link} from 'react-router-dom';
 import {setSeo} from '../lib/seo';
@@ -6,8 +9,8 @@ import VorlenBrand from '../components/VorlenBrand';
 const email='privacy@vorlen.co.uk';
 export default function VorlenConnectPrivacy(){
  useEffect(()=>setSeo({title:'Vorlen Connect privacy policy | Vorlen',description:'Privacy policy for Vorlen Connect, including LinkedIn integrations, data processing, retention and individual rights.',path:'/vorlen-connect/privacy'}),[]);
- return <div className="legal-public">
- <header><VorlenBrand/><Link to="/contact">Contact</Link></header>
+ return <div className="legal-public vs-legal">
+ <MarketingHeader/>
  <main>
  <div className="legal-kicker">VORLEN CONNECT · PRIVACY POLICY · 11 OCTOBER 2026</div>
  <h1>Vorlen Connect privacy policy</h1>
@@ -26,6 +29,6 @@ export default function VorlenConnectPrivacy(){
  <section><h2>12. Your rights</h2><p>Depending on the circumstances, you may have rights to access, correct, delete, restrict or receive your information, object to processing (including direct marketing), withdraw consent and challenge qualifying automated decisions. Contact <a href="mailto:privacy@vorlen.co.uk">{email}</a>. We may need to verify identity and may have lawful reasons not to fulfil part of a request. You can complain to the UK Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noreferrer">ico.org.uk</a>.</p></section>
  <section><h2>13. Changes to this policy</h2><p>We may revise this notice to reflect service changes, approved integration permissions or legal requirements. Material updates will be communicated where appropriate. The date at the top indicates the latest published version.</p></section>
  <p>For Vorlen's wider recruitment operations, also read our <Link to="/privacy">general privacy notice</Link>.</p>
- </main><footer><Link to="/">Vorlen home</Link> · <Link to="/privacy">General privacy notice</Link> · <Link to="/contact">Contact</Link></footer>
+ </main><MarketingFooter/>
  </div>;
 }

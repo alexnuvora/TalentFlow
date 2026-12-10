@@ -1,8 +1,17 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {deflateSync} from 'node:zlib';
+import {campaignShareHtml,campaignShareImage} from './campaign-share.mjs';
+import {withRouteStyles,legacyStyleEntries,campaignStyleEntries} from './route-styles.mjs';
 import {loadEnv} from 'vite';
+import {additionalSectors,additionalSectorSchema} from '../src/lib/additionalSectorSeo.mjs';
+import {prerenderHome} from './prerender-home.mjs';
+import {createPublicPrerenderer} from './prerender-public.mjs';
 import {crawlLinks,crawlDetails,crawlFaqs,guideSlug,guideIntro,guideQuestions,guideChecklist,homeMeta} from './seo-content.mjs';
+import {homeSchema,homeFaqs,homeEmployerDetails} from '../src/lib/homeSeo.mjs';
+import {employerSchema} from '../src/lib/employerSeo.mjs';
+import {permanentSchema,permanentTitle,permanentDescription} from '../src/lib/permanentRecruitmentSeo.mjs';
+crawlFaqs['/']=homeFaqs.map(([q,a])=>({q,a}));
 import {publicJobSlug} from '../src/lib/publicJobSlug.mjs';
 
 const env={...loadEnv('production',process.cwd(),''),...process.env};
@@ -10,27 +19,28 @@ const dist=path.resolve('dist');
 const base='https://www.vorlen.co.uk';
 const sb=env.VITE_SUPABASE_URL;
 const key=env.VITE_SUPABASE_ANON_KEY;
-const RELEASE_LASTMOD='2026-11-19';
+const requireLiveJobs=env.VERCEL_ENV==='production'||env.SEO_REQUIRE_LIVE_JOBS==='1';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const xml=s=>esc(s);
 const strip=s=>String(s??'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
 async function jobs(){
-  if(!sb||!key)return[];
-  const fields='id,slug,title,description,location,employment_type,commission_text,salary_min,salary_max,application_mode,created_at,requirements,start_date_text,duration_text,duties,work_days_hours,required_qualifications,expenses_text,minimum_remuneration_text,pay_interval,notice_period';
+  if(!sb||!key){if(requireLiveJobs)throw new Error('Missing public vacancy configuration');return[];}
+  const fields='id,slug,title,description,location,employment_type,commission_text,salary_min,salary_max,application_mode,created_at,requirements,start_date,start_date_text,duration_text,duties,work_days_hours,health_safety_risks,health_safety_measures,required_qualifications,expenses_text,minimum_remuneration_text,pay_interval,notice_period';
   const url=`${sb}/rest/v1/jobs?select=${encodeURIComponent(fields)}&status=eq.published&order=created_at.desc`;
   for(let attempt=1;attempt<=3;attempt++){
     try{
       const r=await fetch(url,{headers:{apikey:key,Authorization:`Bearer ${key}`},signal:AbortSignal.timeout(8000)});
-      if(r.ok)return await r.json();
+      if(r.ok){const data=await r.json();if(Array.isArray(data))return data;throw new Error('Invalid public jobs response');}
       console.warn('SEO build: public jobs unavailable',r.status,`attempt ${attempt}/3`);
     }catch(e){
       console.warn('SEO build: public jobs fetch failed',e instanceof Error?e.message:String(e),`attempt ${attempt}/3`);
     }
     if(attempt<3)await new Promise(resolve=>setTimeout(resolve,attempt*500));
   }
-  console.warn('SEO build: continuing without dynamic job pages; runtime careers remain available.');
+  if(requireLiveJobs)throw new Error('Public jobs unavailable; refusing to deploy an empty vacancy sitemap');
+  console.warn('SEO preview build: continuing without dynamic job pages; runtime careers remain available.');
   return[];
 }
 
@@ -58,6 +68,31 @@ function makeSocialPng(title){
   const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=6;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk('IHDR',ihdr),pngChunk('IDAT',deflateSync(raw)),pngChunk('IEND',Buffer.alloc(0))]);
 }
+// Rasterise the official VorlenMark geometry (VorlenBrand.tsx) on a clean
+// cream background. Keep the mark in the central square for cropped previews.
+function makeReferralLogoPng(){
+  const w=1200,h=630,raw=Buffer.alloc((w*4+1)*h);
+  const primary=[[5,7],[14.3,7],[24,30.7],[33.7,7],[43,7],[28.2,41],[19.8,41]];
+  const accent=[[24,30.7],[28.2,41],[19.8,41]];
+  const inside=(x,y,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)hit=!hit}return hit};
+  const background=[246,245,239],green=[21,59,50],lime=[184,227,75],scale=10;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*(w*4+1)+1+x*4;
+    let color=background;
+    if(x>=400&&x<800&&y>=130&&y<500){
+      const totals=[0,0,0];
+      for(const dy of [.25,.75])for(const dx of [.25,.75]){
+        const sx=(x+dx-w/2)/scale+24,sy=(y+dy-h/2)/scale+24;
+        const c=inside(sx,sy,accent)?lime:inside(sx,sy,primary)?green:background;
+        for(let k=0;k<3;k++)totals[k]+=c[k];
+      }
+      color=totals.map(v=>Math.round(v/4));
+    }
+    raw[i]=color[0];raw[i+1]=color[1];raw[i+2]=color[2];raw[i+3]=255;
+  }
+  const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=6;
+  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk('IHDR',ihdr),pngChunk('IDAT',deflateSync(raw)),pngChunk('IEND',Buffer.alloc(0))]);
+}
 async function writeSocialCard(route,title){
   const slug=(route==='/'?'home':route.replace(/^\//,'').replace(/[^a-z0-9]+/gi,'-').replace(/-$/,'')).slice(0,90);
   const dir=path.join(dist,'social');await fs.mkdir(dir,{recursive:true});
@@ -72,58 +107,6 @@ function metaDescription(value,max=155){
   const cut=(boundary>=110?candidate.slice(0,boundary):candidate.slice(0,max-1)).replace(/[,:;—-]+$/,'').trim();
   return /[.!?]$/.test(cut)?cut:cut+'…';
 }
-
-function crawlBody(title,description,canonical,bodyDetails,job){
-  const route=new URL(canonical).pathname.replace(/\/$/,'')||'/';
-  const details=bodyDetails?.length?bodyDetails:(crawlDetails[route]||[]);
-  const safeDetails=details.length?details:[
-    'Vorlen is a UK permanent recruitment agency. We take a clear vacancy brief, source candidates and review relevant evidence before making introductions.',
-    'Commercial terms are agreed in writing before a search begins. Employers retain responsibility for the final hiring decision.'
-  ];
-  const related=[...({
-"/sectors/transport-logistics-recruitment-cheshire":[["/sectors/hgv-driver-recruitment","HGV driver recruitment"],["/guides/how-to-hire-hgv-drivers","HGV employer hiring guide"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss a logistics vacancy"]],
-"/guides/how-to-hire-hgv-drivers":[["/sectors/hgv-driver-recruitment","Permanent HGV driver recruitment"],["/tools/recruitment-brief-template","Recruitment brief template"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss driver recruitment"]],
-"/tools/recruitment-brief-template":[["/employers","Recruitment for employers"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss your vacancy"]],
-"/sectors/telesales-recruitment":[["/sectors/sales-business-development","Sales recruitment"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss a telesales vacancy"]],
-"/sectors/childrens-residential-care-recruitment":[["/our-approach","Candidate assessment methodology"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss a care vacancy"]],
-"/tools/recruitment-fee-calculator":[["/guides/employer-recruitment-questions","Recruitment fees and employer FAQs"],["/services/permanent-recruitment","Permanent recruitment"],["/contact","Request a recruitment quote"]],
-"/sectors/electrical-design-engineer-recruitment":[["/sectors/engineering","Engineering recruitment"],["/locations/manchester","Manchester recruitment"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss a vacancy"]],
-    "/sectors/hgv-driver-recruitment":[["/services/permanent-recruitment","Permanent recruitment"],["/guides/employer-recruitment-questions","Recruitment fees and hiring FAQs"],["/contact","Discuss your driver vacancy"]],
-    '/employers':[['/services/permanent-recruitment','Permanent recruitment'],['/guides/employer-recruitment-questions','Employer hiring FAQs'],['/contact','Discuss a vacancy']],
-    '/guides/employer-recruitment-questions':[['/employers','Recruitment for employers'],['/services/recruitment-for-smes','Recruitment for SMEs'],['/contact','Discuss your vacancy']],
-    '/sectors/engineering':[['/services/permanent-recruitment','Permanent recruitment'],['/locations/manchester','Manchester recruitment'],['/contact','Discuss an engineering vacancy']],
-    '/sectors/technology':[['/services/permanent-recruitment','Permanent recruitment'],['/locations/manchester','Manchester recruitment'],['/contact','Discuss a technology vacancy']],
-    '/sectors/finance-accounting':[['/services/permanent-recruitment','Permanent recruitment'],['/sectors/sales-business-development','Sales recruitment'],['/contact','Discuss a finance vacancy']],
-    '/sectors/sales-business-development':[['/services/permanent-recruitment','Permanent recruitment'],['/sectors/finance-accounting','Finance recruitment'],['/contact','Discuss a sales vacancy']],
-    '/locations/manchester':[['/locations/greater-manchester','Greater Manchester recruitment'],['/sectors/engineering','Engineering recruitment'],['/contact','Discuss a Manchester vacancy']],
-    '/locations/greater-manchester':[['/locations/manchester','Manchester recruitment'],['/sectors/engineering','Engineering recruitment'],['/contact','Discuss a local vacancy']]
-  }[route]||crawlLinks)];
-  if (route.startsWith('/sectors/')||route.startsWith('/services/')||route.startsWith('/guides/')||route==='/employers') {
-    if (!related.some(([href])=>href==='/tools/recruitment-fee-calculator')) related.push(['/tools/recruitment-fee-calculator','Recruitment fee calculator']);
-  }
-  if(route==='/sectors/engineering'&&!related.some(([href])=>href==='/sectors/electrical-design-engineer-recruitment')) related.push(['/sectors/electrical-design-engineer-recruitment','Electrical design engineer recruitment']);
-  if(route==='/sectors/sales-business-development') related.push(['/sectors/telesales-recruitment','Permanent telesales recruitment']);
-  if(route==='/sectors/childrens-residential-care-recruitment') related.push(['https://www.gov.uk/guidance/childrens-homes-recruiting-staff','Ofsted: Children’s homes — recruiting staff']);
-  if(route==='/guides/how-to-hire-hgv-drivers') related.push(['https://www.gov.uk/being-a-goods-vehicle-operator/employing-or-using-drivers','GOV.UK: employing or using drivers']);
-  if(route==='/sectors/hgv-driver-recruitment') related.push(['/guides/how-to-hire-hgv-drivers','How to hire HGV drivers']);
-  if(['/employers','/services/permanent-recruitment','/guides/employer-recruitment-questions'].includes(route)) related.push(['/tools/recruitment-brief-template','Recruitment brief template']);
-  if(route==='/sectors/hgv-driver-recruitment') related.push(['/sectors/transport-logistics-recruitment-cheshire','Transport and logistics recruitment in Cheshire']);
-  const links=related.map(([href,label])=>`<a href="${href}">${esc(label)}</a>`).join(' · ');
-  const heading=route.startsWith('/sectors/')?'How we approach this specialism':route.startsWith('/services/')?'What the service includes':route.startsWith('/locations/')?'Recruitment in this area':route.startsWith('/careers/')?'Role information':route===guideSlug?'Choosing a recruitment agency':route==='/our-approach'?'How candidate assessment works':'How Vorlen works';
-  const paragraphs=safeDetails.map(x=>`<p>${esc(x)}</p>`).join('');
-  const vacancy=route.startsWith('/careers/');
-  const requirements=Array.isArray(job?.requirements)?job.requirements.filter(Boolean):[];
-  const vacancySections=vacancy?[
-    job?.duties?`<section><h2>Responsibilities</h2><p>${esc(job.duties)}</p></section>`:'',
-    requirements.length?`<section><h2>Candidate requirements</h2><ul>${requirements.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:'',
-    job?.work_days_hours?`<section><h2>Working pattern</h2><p>${esc(job.work_days_hours)}</p></section>`:'',
-    job?.required_qualifications?`<section><h2>Qualifications</h2><p>${esc(job.required_qualifications)}</p></section>`:'',
-    job?.minimum_remuneration_text?`<section><h2>Pay and benefits</h2><p>${esc(job.minimum_remuneration_text)}</p></section>`:''
-  ].filter(Boolean).join(''):'';
-  const faq=(crawlFaqs[route]||[]).map(({q,a})=>`<section><h3>${esc(q)}</h3><p>${esc(a)}</p></section>`).join('');
-  const status=vacancy?(job?.application_mode==='register_interest'?'This is a register-interest opportunity. Submit your details to express interest.':'Applications are being accepted for this published vacancy. Use the application form below.'):'';
-  return `<main><h1>${esc(title.replace(/\s*\|\s*Vorlen.*$/i,''))}</h1><p>${esc(metaDescription(description))}</p><section><h2>${esc(heading)}</h2>${paragraphs}</section>${vacancySections}${status?`<p><strong>${esc(status)}</strong></p>`:''}${faq?'<section><h2>Employer questions</h2>'+faq+'</section>':''}<h2>Explore more from Vorlen</h2><nav aria-label="Related recruitment pages">${links}</nav></main>`;
-}
 function inject(html,{title,description,canonical,jsonLd,image,bodyDetails,job}){
   const socialImage=`${base}${image||'/social/home.svg'}`;
   const tags=`<meta name="description" content="${esc(metaDescription(description))}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><link rel="canonical" href="${esc(canonical)}"/><link rel="alternate" hreflang="en-GB" href="${esc(canonical)}"/><link rel="alternate" hreflang="x-default" href="${esc(canonical)}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Vorlen"/><meta property="og:locale" content="en_GB"/><meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(metaDescription(description))}"/><meta property="og:url" content="${esc(canonical)}"/><meta property="og:image" content="${esc(socialImage)}"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${esc(title)} — Vorlen UK recruitment"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${esc(title)}"/><meta name="twitter:description" content="${esc(metaDescription(description))}"/><meta name="twitter:image" content="${esc(socialImage)}"/>${jsonLd?`<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>`:''}`;
@@ -134,8 +117,7 @@ function inject(html,{title,description,canonical,jsonLd,image,bodyDetails,job})
     .replace(/<link rel="canonical"[^>]*>/g,'')
     .replace(/<link rel="alternate" hreflang="(?:en-GB|x-default)"[^>]*>/g,'')
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'')
-    .replace('</head>',`${tags}</head>`)
-    .replace('<div id="root"></div>',`<div id="root">${crawlBody(title,description,canonical,bodyDetails,job)}</div>`);
+    .replace('</head>',()=>`${tags}</head>`);
 }
 
 async function writeRoute(route,html){
@@ -150,6 +132,15 @@ async function writeRoute(route,html){
 }
 
 const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
+const manifest=JSON.parse(await fs.readFile(path.join(dist,'.vite','manifest.json'),'utf8'));
+const spaTemplate=withRouteStyles(template,manifest,legacyStyleEntries);
+const campaignTemplate=withRouteStyles(template,manifest,campaignStyleEntries);
+await fs.writeFile(path.join(dist,'spa.html'),spaTemplate.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
+// These files use the same built SPA bundle; only the initial head differs.
+await fs.mkdir(path.join(dist,'social'),{recursive:true});
+await fs.writeFile(path.join(dist,campaignShareImage.slice(1)),makeReferralLogoPng());
+await fs.writeFile(path.join(dist,'campaign-share.html'),campaignShareHtml(campaignTemplate));
+await fs.writeFile(path.join(dist,'hgv-campaign-share.html'),campaignShareHtml(campaignTemplate,{hgv:true}));
 const rows=await jobs();
 const organization={'@id':`${base}/#organization`};
 const service=(name,route,description,area='United Kingdom')=>({
@@ -157,49 +148,55 @@ const service=(name,route,description,area='United Kingdom')=>({
   areaServed:{'@type':'AdministrativeArea',name:area},url:`${base}${route}`,description
 });
 
-const homePage={title:homeMeta.title,description:homeMeta.description,jsonLd:[{'@context':'https://schema.org','@type':['Organization','EmploymentAgency'],'@id':`${base}/#organization`,name:'Vorlen',legalName:homeMeta.legalName,url:`${base}/`,logo:`${base}/vorlen-logo.svg`,email:'contact@vorlen.co.uk',areaServed:{'@type':'Country',name:'United Kingdom'},identifier:{'@type':'PropertyValue',propertyID:'UK Company Number',value:'17387520'},address:{'@type':'PostalAddress',streetAddress:'Piccadilly Business Centre, Unit C Aldow Enterprise Park, Blackett Street',addressLocality:'Manchester',postalCode:'M12 6AE',addressCountry:'GB'},sameAs:['https://www.linkedin.com/company/vorlen/','https://find-and-update.company-information.service.gov.uk/company/17387520'],description:homeMeta.orgDescription},{'@context':'https://schema.org','@type':'WebSite','@id':`${base}/#website`,name:'Vorlen',url:`${base}/`,publisher:{'@id':`${base}/#organization`}}]};
+const homePage={title:homeMeta.title,description:homeMeta.description,jsonLd:homeSchema(base)};
 
 const guideJsonLd={'@context':'https://schema.org','@graph':[{'@type':'Article','@id':`${base}${guideSlug}#article`,headline:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask',description:'A practical guide to choosing a UK recruitment agency, comparing fees, candidate assessment, shortlists and replacement terms.',mainEntityOfPage:`${base}${guideSlug}`,publisher:organization,author:{'@id':`${base}/#organization`}},{'@type':'FAQPage',mainEntity:guideQuestions.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
 
 const staticPages=[
-{route:"/sectors/transport-logistics-recruitment-cheshire",title:"Transport & Logistics Recruitment Cheshire | Vorlen",description:"Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.",lastmod:'2026-11-27',jsonLd:service("Permanent transport and logistics recruitment in Cheshire","/sectors/transport-logistics-recruitment-cheshire","Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.","Cheshire, United Kingdom")},
-{route:"/guides/how-to-hire-hgv-drivers",title:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",description:"A practical guide to recruiting permanent HGV drivers, from defining Class 1 or Class 2 roles to interview planning and pre-start checks.",lastmod:'2026-11-27',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",url:base+"/guides/how-to-hire-hgv-drivers",about:organization}},
-{route:"/tools/recruitment-brief-template",title:"Free Recruitment Brief Template for Employers | Vorlen",description:"Create a free recruitment brief for a permanent vacancy. Set out salary, duties, location, essential skills and interview stages before sourcing.",lastmod:'2026-11-27',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"Free Recruitment Brief Template for Employers | Vorlen",url:base+"/tools/recruitment-brief-template",about:organization}},
-{route:"/sectors/telesales-recruitment",title:"Permanent Telesales Recruitment Agency | Vorlen",description:"Hire permanent telesales executives and appointment setters in Manchester, Lancashire and across the UK. Discuss your sales recruitment brief with Vorlen.",lastmod:'2026-11-27',jsonLd:service("Permanent telesales recruitment","/sectors/telesales-recruitment","Hire permanent telesales executives and appointment setters in Manchester, Lancashire and across the UK. Discuss your sales recruitment brief with Vorlen.","United Kingdom")},
-{route:"/sectors/childrens-residential-care-recruitment",title:"Children's Residential Care Recruitment Agency | Vorlen",description:"Permanent residential childcare and senior support worker recruitment for children's homes in England. Discuss your vacancy with Vorlen.",lastmod:'2026-11-27',jsonLd:service("Permanent children's residential care recruitment","/sectors/childrens-residential-care-recruitment","Permanent residential childcare and senior support worker recruitment for children's homes in England. Discuss your vacancy with Vorlen.","England, United Kingdom")},
-{route:"/tools/recruitment-fee-calculator",title:"Recruitment Agency Fee Calculator UK | Vorlen",description:"Calculate a permanent recruitment agency fee using salary and percentage. Compare a quote with Vorlen's standard 15% fee, subject to written terms.",lastmod:'2026-11-27',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"Recruitment Agency Fee Calculator UK | Vorlen",url:base+"/tools/recruitment-fee-calculator",about:organization}},
-{route:"/sectors/electrical-design-engineer-recruitment",title:"Electrical Design Engineer Recruitment Agency | Vorlen",description:"Permanent electrical design engineer recruitment for employers in Manchester, the North West and across the UK. Discuss your technical vacancy with Vorlen.",lastmod:'2026-11-27',jsonLd:service("Permanent electrical design engineer recruitment","/sectors/electrical-design-engineer-recruitment","Permanent electrical design engineer recruitment for employers in Manchester, the North West and across the UK. Discuss your technical vacancy with Vorlen.")},
-  {route:"/sectors/hgv-driver-recruitment",title:"Permanent HGV Driver Recruitment Agency | Vorlen",description:"Permanent HGV Class 1 and Class 2 driver recruitment for transport employers in Cheshire, Greater Manchester and across the UK.",lastmod:'2026-11-27',jsonLd:service('Permanent HGV driver recruitment',"/sectors/hgv-driver-recruitment",'Permanent Class 1 and Class 2 driver recruitment for transport employers.')},
-  {route:'/about',title:'About Vorlen | People-first UK Recruitment',description:'Meet Vorlen, a Greater Manchester-based permanent recruitment company supporting UK employers with human-reviewed shortlists, clear terms and thoughtful hiring.',lastmod:'2026-11-22',jsonLd:{'@context':'https://schema.org','@type':'AboutPage',name:'About Vorlen',url:`${base}/about`,about:organization}},
-  {route:'/our-approach',title:'How Vorlen Assesses Candidates | Recruitment Methodology',description:'How Vorlen defines a vacancy, sources candidates, reviews job-related evidence, records recruiter judgement and shares candidate information with permission.',lastmod:RELEASE_LASTMOD,jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen candidate assessment methodology',url:`${base}/our-approach`,about:organization}},
-  {route:'/careers',title:'Open recruitment opportunities | Vorlen Careers',description:'Browse current permanent recruitment opportunities and apply securely through Vorlen Careers.',lastmod:RELEASE_LASTMOD,jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'Vorlen Careers',url:`${base}/careers`,description:'Current permanent recruitment opportunities published through Vorlen.',isPartOf:{'@id':`${base}/#website`},mainEntity:{'@type':'ItemList',itemListElement:rows.slice(0,50).map((j,i)=>({'@type':'ListItem',position:i+1,url:`${base}/careers/${encodeURIComponent(publicJobSlug(j))}`,name:j.title}))}}},
-  {route:guideSlug,title:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask | Vorlen',description:'A practical guide to choosing a UK recruitment agency: what fees should look like, what to ask about shortlists, screening and replacement terms, and the answers that separate good agencies from the rest.',lastmod:RELEASE_LASTMOD,jsonLd:guideJsonLd},
-  {route:'/guides/employer-recruitment-questions',title:'Recruitment Agency Fees and Hiring FAQs UK | Vorlen',description:'Plain-English answers for UK employers about recruitment agency fees, hiring timelines, vacancy briefs and choosing a permanent recruitment partner.',lastmod:RELEASE_LASTMOD,jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'UK employer recruitment questions',url:`${base}/guides/employer-recruitment-questions`,about:organization}},
-  {route:'/contact',title:'Contact Vorlen | UK Permanent Recruitment',description:'Talk to Vorlen about a permanent vacancy, candidate query or recruitment partnership.',lastmod:RELEASE_LASTMOD,jsonLd:{'@context':'https://schema.org','@type':'ContactPage',name:'Contact Vorlen',url:`${base}/contact`,about:organization}},
-  {route:'/employers',title:'Recruitment Agency for Employers UK | Vorlen',description:'UK recruitment agency for permanent hiring: we take your brief, source the market, screen every candidate ourselves and introduce the people worth your time.',lastmod:RELEASE_LASTMOD,jsonLd:service('Permanent recruitment for employers','/employers','Permanent recruitment for UK employers: brief-led sourcing, human-reviewed introductions and interview coordination through to offer.')},
-  {route:'/candidates',title:'For Candidates | Vorlen Recruitment',description:'Browse permanent opportunities, read what the job actually involves, and apply online. Your application goes to a recruiter, not a queue.',lastmod:RELEASE_LASTMOD,jsonLd:service('Candidate recruitment services','/candidates','Recruitment services for people exploring permanent opportunities in the United Kingdom.')},
-  {route:'/services/permanent-recruitment',title:'UK Permanent Recruitment Agency | Vorlen',description:'Permanent recruitment, brief to placement: sourcing, screening, introductions with reasoning, and interview coordination through to offer.',lastmod:RELEASE_LASTMOD,jsonLd:service('Permanent recruitment','/services/permanent-recruitment','Permanent recruitment covering vacancy briefing, sourcing, assessment, introductions, interviews and placement support.')},
-  {route:'/services/candidate-sourcing',title:'Candidate Sourcing Services UK | Vorlen',description:'Proactive candidate sourcing for defined permanent vacancies. We go out and find people, including the ones not actively applying anywhere, then screen before you see them.',lastmod:RELEASE_LASTMOD,jsonLd:service('Candidate sourcing','/services/candidate-sourcing','Proactive candidate sourcing for defined permanent vacancies, with human screening before client introduction.')},
-  {route:'/services/recruitment-for-smes',title:'SME Recruitment Agency UK | Vorlen',description:'External recruitment capacity for UK SMEs: one good hire at a time, written fee terms, human-reviewed introductions, no fixed overhead.',lastmod:RELEASE_LASTMOD,jsonLd:service('Recruitment for small and medium-sized businesses','/services/recruitment-for-smes','Permanent recruitment support for small and medium-sized UK employers.')},
-  {route:'/sectors/technology',title:'Technology Recruitment Agency UK & Manchester | Vorlen',description:'Permanent technology recruitment for UK and Manchester employers: software, data, cloud, infrastructure, product and technology leadership roles.',lastmod:RELEASE_LASTMOD,jsonLd:service('Technology recruitment','/sectors/technology','Permanent technology recruitment for employers hiring software, data, cloud, infrastructure, product and technology leadership talent.')},
-  {route:'/sectors/sales-business-development',title:'Sales Recruitment Agency Manchester & UK | Vorlen',description:'Permanent sales and business development recruitment, built around your buyer, deal cycle, territory and package structure.',lastmod:RELEASE_LASTMOD,jsonLd:service('Sales and business development recruitment','/sectors/sales-business-development','Permanent sales and business development recruitment for UK employers.')},
-  {route:'/sectors/finance-accounting',title:'Finance & Accounting Recruitment Agency UK | Vorlen',description:'Permanent finance and accounting recruitment UK-wide, from transactional finance through qualified accountants to finance leadership.',lastmod:RELEASE_LASTMOD,jsonLd:service('Finance and accounting recruitment','/sectors/finance-accounting','Permanent finance and accounting recruitment for UK employers.')},
-  {route:'/sectors/engineering',title:'Engineering Recruitment Agency Manchester & UK | Vorlen',description:'Permanent engineering recruitment for UK and Greater Manchester employers, with briefs grounded in discipline, systems and site reality.',lastmod:RELEASE_LASTMOD,jsonLd:service('Engineering recruitment','/sectors/engineering','Permanent engineering recruitment for UK employers.')},
-  {route:'/partners',title:'Vorlen Recruitment Partner Network',description:'Vorlen runs a selective partner network for experienced recruiters and business developers. Formal terms, onboarding and approval before anyone works a client.',lastmod:RELEASE_LASTMOD,jsonLd:service('Recruitment partner network','/partners','Selective recruitment partner network for experienced recruitment and business-development professionals.')},
-  {route:'/locations/manchester',title:'Permanent Recruitment Agency Manchester | Vorlen',description:'Manchester-based recruitment agency for permanent vacancies: local market knowledge, honest advice on when to widen the search, human-reviewed shortlists.',lastmod:RELEASE_LASTMOD,jsonLd:service('Permanent recruitment in Manchester','/locations/manchester','Permanent recruitment support for employers hiring in Manchester.','Manchester, United Kingdom')},
-  {route:'/locations/greater-manchester',title:'Recruitment Agency Greater Manchester | Vorlen',description:'Permanent recruitment across Greater Manchester, shaped around workplace location and commute rather than the borough on the envelope.',lastmod:RELEASE_LASTMOD,jsonLd:service('Permanent recruitment in Greater Manchester','/locations/greater-manchester','Permanent recruitment support for employers across Greater Manchester.','Greater Manchester, United Kingdom')},
+  ...Object.entries(additionalSectors).map(([route,page])=>({route,title:page.metaTitle,description:page.metaDescription,lastmod:'',jsonLd:additionalSectorSchema(route,base)})),
+{route:"/sectors/transport-logistics-recruitment-cheshire",title:"Transport & Logistics Recruitment Cheshire | Vorlen",description:"Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.",lastmod:'',jsonLd:service("Permanent transport and logistics recruitment in Cheshire","/sectors/transport-logistics-recruitment-cheshire","Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.","Cheshire, United Kingdom")},
+{route:"/guides/how-to-hire-hgv-drivers",title:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",description:"A practical guide to recruiting permanent HGV drivers, from defining Class 1 or Class 2 roles to interview planning and pre-start checks.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",url:base+"/guides/how-to-hire-hgv-drivers",about:organization}},
+{route:"/tools/recruitment-brief-template",title:"Free Recruitment Brief Template for Employers | Vorlen",description:"Create a free recruitment brief for a permanent vacancy. Set out salary, duties, location, essential skills and interview stages before sourcing.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"Free Recruitment Brief Template for Employers | Vorlen",url:base+"/tools/recruitment-brief-template",about:organization}},
+{route:"/sectors/telesales-recruitment",title:"Permanent Telesales Recruitment Agency | Vorlen",description:"Hire permanent telesales executives and appointment setters in Manchester, Lancashire and across the UK. Discuss your sales recruitment brief with Vorlen.",lastmod:'',jsonLd:service("Permanent telesales recruitment","/sectors/telesales-recruitment","Hire permanent telesales executives and appointment setters in Manchester, Lancashire and across the UK. Discuss your sales recruitment brief with Vorlen.","United Kingdom")},
+{route:"/sectors/childrens-residential-care-recruitment",title:"Children's Residential Care Recruitment Agency | Vorlen",description:"Permanent residential childcare and senior support worker recruitment for children's homes in England. Discuss your vacancy with Vorlen.",lastmod:'',jsonLd:service("Permanent children's residential care recruitment","/sectors/childrens-residential-care-recruitment","Permanent residential childcare and senior support worker recruitment for children's homes in England. Discuss your vacancy with Vorlen.","England, United Kingdom")},
+{route:"/tools/recruitment-fee-calculator",title:"Recruitment Agency Fee Calculator UK | Vorlen",description:"Calculate a permanent recruitment agency fee using salary and percentage. Compare a quote with Vorlen's standard 15% fee, subject to written terms.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"Recruitment Agency Fee Calculator UK | Vorlen",url:base+"/tools/recruitment-fee-calculator",about:organization}},
+{route:"/sectors/electrical-design-engineer-recruitment",title:"Electrical Design Engineer Recruitment Agency | Vorlen",description:"Permanent electrical design engineer recruitment for employers in Manchester, the North West and across the UK. Discuss your technical vacancy with Vorlen.",lastmod:'',jsonLd:service("Permanent electrical design engineer recruitment","/sectors/electrical-design-engineer-recruitment","Permanent electrical design engineer recruitment for employers in Manchester, the North West and across the UK. Discuss your technical vacancy with Vorlen.")},
+  {route:"/sectors/hgv-driver-recruitment",title:"Permanent HGV Driver Recruitment Agency | Vorlen",description:"Permanent HGV Class 1 and Class 2 driver recruitment for transport employers in Cheshire, Greater Manchester and across the UK.",lastmod:'',jsonLd:service('Permanent HGV driver recruitment',"/sectors/hgv-driver-recruitment",'Permanent Class 1 and Class 2 driver recruitment for transport employers.')},
+  {route:'/about',title:'About Vorlen | People-first UK Recruitment',description:'Meet Vorlen, a Greater Manchester-based permanent recruitment company supporting UK employers with human-reviewed shortlists, clear terms and thoughtful hiring.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'AboutPage',name:'About Vorlen',url:`${base}/about`,about:organization}},
+  {route:'/our-approach',title:'How Vorlen Assesses Candidates | Recruitment Methodology',description:'How Vorlen defines a vacancy, sources candidates, reviews job-related evidence, records recruiter judgement and shares candidate information with permission.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen candidate assessment methodology',url:`${base}/our-approach`,about:organization}},
+  {route:'/careers',title:'Open recruitment opportunities | Vorlen Careers',description:'Browse current permanent recruitment opportunities and apply securely through Vorlen Careers.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'Vorlen Careers',url:`${base}/careers`,description:'Current permanent recruitment opportunities published through Vorlen.',isPartOf:{'@id':`${base}/#website`},mainEntity:{'@type':'ItemList',itemListElement:rows.slice(0,50).map((j,i)=>({'@type':'ListItem',position:i+1,url:`${base}/careers/${encodeURIComponent(publicJobSlug(j))}`,name:j.title}))}}},
+  {route:guideSlug,title:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask | Vorlen',description:'A practical guide to choosing a UK recruitment agency: what fees should look like, what to ask about shortlists, screening and replacement terms, and the answers that separate good agencies from the rest.',lastmod:'',jsonLd:guideJsonLd},
+  {route:'/guides/employer-recruitment-questions',title:'Recruitment Agency Fees and Hiring FAQs UK | Vorlen',description:'Plain-English answers for UK employers about recruitment agency fees, hiring timelines, vacancy briefs and choosing a permanent recruitment partner.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'UK employer recruitment questions',url:`${base}/guides/employer-recruitment-questions`,about:organization}},
+  {route:'/contact',title:'Contact Vorlen | UK Permanent Recruitment',description:'Talk to Vorlen about a permanent vacancy, candidate query or recruitment partnership.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'ContactPage',name:'Contact Vorlen',url:`${base}/contact`,about:organization}},
+  {route:'/employers',title:'Recruitment Agency for Employers UK | Vorlen',description:'UK recruitment agency for permanent hiring: we take your brief, source the market, screen every candidate ourselves and introduce the people worth your time.',lastmod:'',jsonLd:employerSchema(base)},
+  {route:'/candidates',title:'For Candidates | Vorlen Recruitment',description:'Browse permanent opportunities, read what the job actually involves, and apply online. Your application goes to a recruiter, not a queue.',lastmod:'',jsonLd:service('Candidate recruitment services','/candidates','Recruitment services for people exploring permanent opportunities in the United Kingdom.')},
+  {route:'/services/permanent-recruitment',title:permanentTitle,description:permanentDescription,lastmod:'',jsonLd:permanentSchema(base)},
+  {route:'/services/candidate-sourcing',title:'Candidate Sourcing Services UK | Vorlen',description:'Proactive candidate sourcing for defined permanent vacancies. We go out and find people, including the ones not actively applying anywhere, then screen before you see them.',lastmod:'',jsonLd:service('Candidate sourcing','/services/candidate-sourcing','Proactive candidate sourcing for defined permanent vacancies, with human screening before client introduction.')},
+  {route:'/services/recruitment-for-smes',title:'SME Recruitment Agency UK | Vorlen',description:'External recruitment capacity for UK SMEs: one good hire at a time, written fee terms, human-reviewed introductions, no fixed overhead.',lastmod:'',jsonLd:service('Recruitment for small and medium-sized businesses','/services/recruitment-for-smes','Permanent recruitment support for small and medium-sized UK employers.')},
+  {route:'/sectors/technology',title:'Technology Recruitment Agency UK & Manchester | Vorlen',description:'Permanent technology recruitment for UK and Manchester employers: software, data, cloud, infrastructure, product and technology leadership roles.',lastmod:'',jsonLd:service('Technology recruitment','/sectors/technology','Permanent technology recruitment for employers hiring software, data, cloud, infrastructure, product and technology leadership talent.')},
+  {route:'/sectors/sales-business-development',title:'Sales Recruitment Agency Manchester & UK | Vorlen',description:'Permanent sales and business development recruitment, built around your buyer, deal cycle, territory and package structure.',lastmod:'',jsonLd:service('Sales and business development recruitment','/sectors/sales-business-development','Permanent sales and business development recruitment for UK employers.')},
+  {route:'/sectors/finance-accounting',title:'Finance & Accounting Recruitment Agency UK | Vorlen',description:'Permanent finance and accounting recruitment UK-wide, from transactional finance through qualified accountants to finance leadership.',lastmod:'',jsonLd:service('Finance and accounting recruitment','/sectors/finance-accounting','Permanent finance and accounting recruitment for UK employers.')},
+  {route:'/sectors/engineering',title:'Engineering Recruitment Agency Manchester & UK | Vorlen',description:'Permanent engineering recruitment for UK and Greater Manchester employers, with briefs grounded in discipline, systems and site reality.',lastmod:'',jsonLd:service('Engineering recruitment','/sectors/engineering','Permanent engineering recruitment for UK employers.')},
+  {route:'/partners',title:'Vorlen Recruitment Partner Network',description:'Vorlen runs a selective partner network for experienced recruiters and business developers. Formal terms, onboarding and approval before anyone works a client.',lastmod:'',jsonLd:service('Recruitment partner network','/partners','Selective recruitment partner network for experienced recruitment and business-development professionals.')},
+  {route:'/locations/manchester',title:'Permanent Recruitment Agency Manchester | Vorlen',description:'Manchester-based recruitment agency for permanent vacancies: local market knowledge, honest advice on when to widen the search, human-reviewed shortlists.',lastmod:'',jsonLd:service('Permanent recruitment in Manchester','/locations/manchester','Permanent recruitment support for employers hiring in Manchester.','Manchester, United Kingdom')},
+  {route:'/locations/greater-manchester',title:'Recruitment Agency Greater Manchester | Vorlen',description:'Permanent recruitment across Greater Manchester, shaped around workplace location and commute rather than the borough on the envelope.',lastmod:'',jsonLd:service('Permanent recruitment in Greater Manchester','/locations/greater-manchester','Permanent recruitment support for employers across Greater Manchester.','Greater Manchester, United Kingdom')},
   {route:'/privacy',title:'Privacy notice | Vorlen',description:'How Vorlen handles personal information across recruitment, client and partner activity.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen privacy notice',url:`${base}/privacy`,about:organization}},
   {route:'/candidate-terms',title:'Work-seeker terms | Vorlen',description:'Terms on which Vorlen provides permanent recruitment work-finding services to candidates.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen work-seeker terms',url:`${base}/candidate-terms`,about:organization}},
   {route:'/accessibility',title:'Accessibility | Vorlen',description:'Vorlen accessibility information for candidates, clients and recruitment workspace users.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen accessibility information',url:`${base}/accessibility`,about:organization}}
 ];
 
 const homeImage=await writeSocialCard('/',homePage.title);
-const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage});
-await fs.writeFile(path.join(dist,'index.html'),homeHtml);
+const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails}).replace('</head>','<link rel="preload" as="image" media="(max-width: 850px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="480px" fetchpriority="high"><link rel="preload" as="image" media="(min-width: 850.01px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="100vw" fetchpriority="high"></head>');
+const homeJobs=rows.filter(j=>j.application_mode!=='register_interest').slice(0,3).map(({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,commission_text,pay_interval})=>({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,pay_text:commission_text,pay_interval}));
+const renderedHome=await prerenderHome(homeHtml,homeJobs);
+if(!renderedHome.includes('data-home-prerender="true"'))throw new Error('Homepage prerender injection failed');
+await fs.writeFile(path.join(dist,'index.html'),renderedHome);
 
+const publicRenderer=await createPublicPrerenderer();
+try{
 for(const page of staticPages){
   const image=await writeSocialCard(page.route,page.title);
-  await writeRoute(page.route,inject(template,{title:page.title,description:page.description,canonical:`${base}${page.route}`,jsonLd:page.jsonLd,image}));
+  await writeRoute(page.route,publicRenderer.render(inject(template,{title:page.title,description:page.description,canonical:`${base}${page.route}`,jsonLd:page.jsonLd,image}),page.route,rows));
 }
 
 for(const j of rows){
@@ -215,17 +212,19 @@ for(const j of rows){
   }
   const image=await writeSocialCard(`/careers/${publicSlug}`,pageTitle);
   const bodyDetails=strip(j.description||'').split(/\n{2,}|(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
-  await writeRoute(`/careers/${publicSlug}`,inject(template,{title:pageTitle,description,canonical,jsonLd:schema,image,bodyDetails,job:j}));
+  await writeRoute(`/careers/${publicSlug}`,publicRenderer.render(inject(template,{title:pageTitle,description,canonical,jsonLd:schema,image}),`/careers/${publicSlug}`,rows,j));
   if(j.slug&&j.slug!==publicSlug){
     const legacy=`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${esc(canonical)}"><meta http-equiv="refresh" content="0;url=${esc(canonical)}"><title>Vacancy moved | Vorlen Careers</title></head><body><p>This vacancy has a new address. <a href="${esc(canonical)}">Continue to the anonymised vacancy page</a>.</p></body></html>`;
     await writeRoute(`/careers/${j.slug}`,legacy);
   }
 }
 
+}finally{await publicRenderer.close()}
+
 const urls=[
-  ['/',RELEASE_LASTMOD],
+  ['/',''],
   ...staticPages.map(p=>[p.route,p.lastmod]),
-  ...rows.map(j=>[`/careers/${publicJobSlug(j)}`,j.created_at||''])
+  ...rows.map(j=>[`/careers/${publicJobSlug(j)}`,''])
 ];
 const sitemap=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u,d])=>`  <url><loc>${xml(base+u)}</loc>${d?`<lastmod>${xml(new Date(d).toISOString())}</lastmod>`:''}</url>`).join('\n')}\n</urlset>\n`;
 await fs.writeFile(path.join(dist,'sitemap.xml'),sitemap);
@@ -249,6 +248,8 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - [Recruitment for SMEs](${base}/services/recruitment-for-smes): permanent hiring support for small and medium-sized businesses.
 - [Technology recruitment](${base}/sectors/technology): permanent technology roles.
 - [Engineering recruitment](${base}/sectors/engineering): permanent engineering roles.
+- [Office support recruitment](${base}/sectors/office-support): permanent administration and office support roles.
+- [Industrial recruitment](${base}/sectors/industrial): permanent warehouse, production and manufacturing roles.
 - [HGV driver recruitment](${base}/sectors/hgv-driver-recruitment): permanent driver recruitment for transport employers.
 - [Finance and accounting recruitment](${base}/sectors/finance-accounting): permanent finance roles.
 - [Sales and business development recruitment](${base}/sectors/sales-business-development): permanent commercial roles.

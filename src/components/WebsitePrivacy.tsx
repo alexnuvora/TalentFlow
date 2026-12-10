@@ -5,12 +5,15 @@ import {resetSiteVisit,trackSitePage} from '../lib/siteAnalytics';
 import '../website-privacy.css';
 
 export function CookieSettingsLink(){
+ const {pathname}=useLocation();
+ if(!isPublicPrivacyPage(pathname))return <Link className="cookie-settings-link" to="/privacy#cookies">Cookie settings</Link>;
  return <button type="button" className="cookie-settings-link" onClick={()=>window.dispatchEvent(new Event(OPEN_SETTINGS))}>Cookie settings</button>;
 }
 export default function WebsitePrivacy(){
  const location=useLocation();
  const publicPage=isPublicPrivacyPage(location.pathname);
- const [choice,setChoice]=useState(()=>publicPage?readConsent():null);
+ // Match static markup during hydration; consent is read in the existing effect before any optional tracking.
+ const [choice,setChoice]=useState<ReturnType<typeof readConsent>>(null);
  const [open,setOpen]=useState(false),[custom,setCustom]=useState(false),[analytics,setAnalytics]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null);
  const returnFocus=useRef<HTMLElement|null>(null);
@@ -41,7 +44,8 @@ export default function WebsitePrivacy(){
  // Some public pages have no footer; keep a settings control available there too.
  const hasFooter=location.pathname==='/'||location.pathname==='/about'||location.pathname==='/careers'||location.pathname==='/privacy'||
   /^\/(services|sectors|locations|guides|tools)\//.test(location.pathname)||
-  ['/employers','/our-approach','/candidates','/partners'].includes(location.pathname);
+  /^\/(careers|campaign)\/[a-z0-9-]+$/.test(location.pathname)||
+  ['/employers','/our-approach','/candidates','/partners','/contact','/candidate-terms','/accessibility'].includes(location.pathname);
  if(!publicPage)return null;
  if(!visible)return hasFooter?null:<div className="cookie-settings-floating"><CookieSettingsLink/></div>;
  return <section className="website-privacy" aria-labelledby="website-privacy-heading">

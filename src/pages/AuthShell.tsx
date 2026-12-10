@@ -1,8 +1,9 @@
+import './vorlen-public-refresh.css';
 import {Link} from 'react-router-dom';
 import VorlenBrand from '../components/VorlenBrand';
 
 export default function AuthShell({eyebrow,title,copy,children,footer}:{eyebrow:string;title:string;copy:string;children:React.ReactNode;footer?:React.ReactNode}){
-  return <div className="customer-auth vorlen-auth">
+  return <div className="customer-auth vorlen-auth vs-auth">
     <aside className="auth-story">
       <VorlenBrand className="auth-logo"/>
       <div className="auth-story-copy">

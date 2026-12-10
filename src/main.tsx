@@ -1,15 +1,20 @@
 import React from 'react';
-import {createRoot} from 'react-dom/client';
-import App from './App';import {ToastProvider} from './components/Ui';
+import {createRoot,hydrateRoot} from 'react-dom/client';
+import './base.css';
+import App from './AppShell';
+import {ToastProvider} from './components/Ui';
 import {ErrorBoundary} from './components/ErrorBoundary';
-import './styles.css';
-import './marketing.css';
-import './careers.css';
-import './customer.css';
-import './v9.css';
-import './dashboard-fixes.css';
-import './vorlen-brand.css';
-
-createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><ToastProvider><App/></ToastProvider></ErrorBoundary></React.StrictMode>);
-
-import './partner-notifications.css';
+const root=document.getElementById('root')!;
+function tree(Landing?:React.ComponentType){return <React.StrictMode><ErrorBoundary><ToastProvider><App landing={Landing}/></ToastProvider></ErrorBoundary></React.StrictMode>}
+async function start(){
+ if(root.dataset.homePrerender==='true'&&window.location.pathname==='/'){
+  try{const {default:Landing}=await import('./pages/Landing');
+   const mobileHeroSrc=root.querySelector('source[data-inline-mobile-hero]')?.getAttribute('srcset')||undefined;
+   const initialJobs=JSON.parse(document.getElementById('home-public-jobs')?.textContent||'[]');
+   const Home=()=> <Landing mobileHeroSrc={mobileHeroSrc} initialJobs={initialJobs}/>;
+   hydrateRoot(root,tree(Home));return}
+  catch(error){console.error('Homepage hydration setup failed',error)}
+ }
+ createRoot(root).render(tree());
+}
+void start();

@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import {publicPreviewRouting} from './scripts/preview-routing.mjs';
 export default defineConfig({
-  plugins:[react()],
+  plugins:[react(),publicPreviewRouting()],
   server:{port:5173},
-  build:{rollupOptions:{output:{manualChunks:{react:['react','react-dom','react-router-dom'],supabase:['@supabase/supabase-js'],icons:['lucide-react']}}}},
+  build:{manifest:true},
 });

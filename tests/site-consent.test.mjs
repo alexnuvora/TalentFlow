@@ -27,5 +27,7 @@ test('server accepts only fixed shape, bounded public page and approved events',
  assert.equal(validAnalyticsEvent(valid),true);
  for(const bad of [{...valid,email:'test@example.test'},{...valid,page:'/dashboard'},{...valid,source:'private-value'},{...valid,page:'/careers/raw-job-id'},{...valid,event:'employer_enquiry'},{...valid,event:'candidate_application',page:'/contact'},null,[]])assert.equal(validAnalyticsEvent(bad),false);
  assert.equal(validAnalyticsEvent({event:'employer_enquiry',page:'/contact',source:'direct-or-unknown'}),true);
+ assert.equal(validAnalyticsEvent({event:'employer_enquiry',page:'/employers',source:'linkedin'}),true);
+ assert.equal(validAnalyticsEvent({event:'employer_enquiry',page:'/careers',source:'linkedin'}),false);
  assert.equal(validAnalyticsEvent({event:'candidate_application',page:'/careers/opportunity',source:'facebook'}),true);
 });
