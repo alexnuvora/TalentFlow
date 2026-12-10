@@ -93,7 +93,7 @@ grant select on public.hiring_board_candidates to authenticated;
 grant select,insert,update,delete on public.hiring_board_candidates to service_role;
 create policy hiring_board_manager_select on public.hiring_board_candidates for select to authenticated using(company_id=(select public.current_company_id()) and (select public.is_manager()));
 create function public.ingest_hiring_board_candidates(p_company uuid,p_observed_at timestamptz,p_records jsonb)
-returns integer language plpgsql security invoker set search_path='' as $
+returns integer language plpgsql security invoker set search_path='' as $board_ingest$
 declare affected integer;
 begin
  if p_company is null or p_observed_at is null or p_observed_at>now()+interval '5 minutes' or p_observed_at<now()-interval '24 hours' then raise exception 'Invalid observation';end if;
@@ -106,7 +106,7 @@ begin
  get diagnostics affected=row_count;
  return affected;
 end;
-$;
+$board_ingest$;
 revoke all on function public.ingest_hiring_board_candidates(uuid,timestamptz,jsonb) from public,anon,authenticated;
 grant execute on function public.ingest_hiring_board_candidates(uuid,timestamptz,jsonb) to service_role;
 commit;
