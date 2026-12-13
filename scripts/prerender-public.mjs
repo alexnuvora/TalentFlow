@@ -1,6 +1,10 @@
 import {createServer} from 'vite';
 import {readFile} from 'node:fs/promises';
 export async function createPublicPrerenderer(){
+ // Vite's dev server defaults NODE_ENV to "development" when it is unset, which makes
+ // import.meta.env.DEV true during prerender. That bakes the "Preview only" notice and disabled
+ // forms into the production HTML of /contact and every job page. Prerender as production.
+ process.env.NODE_ENV='production';
  const server=await createServer({configFile:false,mode:'production',appType:'custom',server:{middlewareMode:true,watch:null}});
  try {
   const {renderPublicRoute}=await server.ssrLoadModule('/src/entry-public-ssr.tsx');
