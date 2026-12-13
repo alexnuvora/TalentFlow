@@ -328,15 +328,11 @@ try{
      await application.getByLabel(/Postal address/).fill('Synthetic address for fixture only');
      await application.getByLabel(/Age record/).selectOption('22_or_over');
      await application.getByRole('button',{name:'Continue'}).click();
-     await application.getByRole('heading',{name:'Your experience'}).waitFor();
+     await application.getByRole('heading',{name:'Finish and submit'}).waitFor();
      await assertApplicationSpacing(page,width,2);
+     assert.equal(await application.locator('input[type=file]').getAttribute('required'),null,'CV is optional');
+     assert.equal(await application.getByText('No CV attached').count(),1,'review shows when no CV is attached');
      await application.locator('input[type=file]').setInputFiles({name:'qa-cv.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic browser fixture')});
-     await application.getByRole('button',{name:'Continue'}).click();
-     await application.getByRole('heading',{name:'Role questions'}).waitFor();
-     await assertApplicationSpacing(page,width,3);
-     await application.getByRole('button',{name:'Continue'}).click();
-     await application.getByRole('heading',{name:'Review and submit'}).waitFor();
-     await assertApplicationSpacing(page,width,4);
      await page.screenshot({path:'homepage-qa/application-review-'+width+'.png',fullPage:true,animations:'disabled'});
      await application.getByRole('checkbox').nth(0).check();
      await application.getByRole('checkbox').nth(1).check();
