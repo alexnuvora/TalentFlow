@@ -1,5 +1,5 @@
 import {analyticsAllowed,analyticsPath,trafficSource} from './siteConsent.mjs';
-type EventName='page_view'|'employer_enquiry'|'candidate_application'|'interest_registered';
+type EventName='page_view'|'employer_enquiry'|'candidate_application'|'interest_registered'|'application_details_completed'|'application_submit_attempted'|'application_submit_failed';
 let source='',lastPage='';
 export function resetSiteVisit(){source='';lastPage=''}
 export function trackSiteEvent(event:EventName){

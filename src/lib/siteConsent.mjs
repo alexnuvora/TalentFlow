@@ -64,12 +64,14 @@ export function trafficSource(search='', referrer='') {
   return 'other';
  } catch { return 'direct-or-unknown'; }
 }
+// Steps of the public application form, counted as anonymous daily aggregates on the vacancy page only.
+export const APPLICATION_FUNNEL_EVENTS=['application_details_completed','application_submit_attempted','application_submit_failed'];
 export function validAnalyticsEvent(body) {
  if(!body || typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='event,page,source') return false;
  const {event,page,source}=body;
- if (!['page_view','employer_enquiry','candidate_application','interest_registered'].includes(event) ||
+ if (!['page_view','employer_enquiry','candidate_application','interest_registered',...APPLICATION_FUNNEL_EVENTS].includes(event) ||
    !SOURCE_VALUES.includes(source) || !analyticsPath(page) || analyticsPath(page)!==page) return false;
  if(event==='employer_enquiry') return page==='/contact'||page==='/employers';
- if(event==='candidate_application'||event==='interest_registered') return page==='/careers/opportunity';
+ if(event==='candidate_application'||event==='interest_registered'||APPLICATION_FUNNEL_EVENTS.includes(event)) return page==='/careers/opportunity';
  return true;
 }

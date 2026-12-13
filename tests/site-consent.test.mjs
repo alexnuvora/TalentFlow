@@ -31,3 +31,11 @@ test('server accepts only fixed shape, bounded public page and approved events',
  assert.equal(validAnalyticsEvent({event:'employer_enquiry',page:'/careers',source:'linkedin'}),false);
  assert.equal(validAnalyticsEvent({event:'candidate_application',page:'/careers/opportunity',source:'facebook'}),true);
 });
+test('application funnel events are accepted only for the vacancy page',()=>{
+ for(const event of ['application_details_completed','application_submit_attempted','application_submit_failed']){
+  assert.equal(validAnalyticsEvent({event,page:'/careers/opportunity',source:'facebook'}),true,event);
+  for(const page of ['/careers','/contact','/','/campaign/opportunity'])assert.equal(validAnalyticsEvent({event,page,source:'facebook'}),false,event+' '+page);
+  assert.equal(validAnalyticsEvent({event,page:'/careers/opportunity',source:'facebook',email:'x@example.test'}),false);
+ }
+ assert.equal(validAnalyticsEvent({event:'application_unknown',page:'/careers/opportunity',source:'facebook'}),false);
+});
