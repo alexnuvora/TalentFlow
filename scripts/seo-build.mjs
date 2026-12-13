@@ -12,7 +12,7 @@ import {homeSchema,homeFaqs,homeEmployerDetails} from '../src/lib/homeSeo.mjs';
 import {employerSchema} from '../src/lib/employerSeo.mjs';
 import {permanentSchema,permanentTitle,permanentDescription} from '../src/lib/permanentRecruitmentSeo.mjs';
 crawlFaqs['/']=homeFaqs.map(([q,a])=>({q,a}));
-import {publicJobSlug} from '../src/lib/publicJobSlug.mjs';
+import {publicJobSlug,publicJobLocation} from '../src/lib/publicJobSlug.mjs';
 
 const env={...loadEnv('production',process.cwd(),''),...process.env};
 const dist=path.resolve('dist');
@@ -32,7 +32,7 @@ async function jobs(){
   for(let attempt=1;attempt<=3;attempt++){
     try{
       const r=await fetch(url,{headers:{apikey:key,Authorization:`Bearer ${key}`},signal:AbortSignal.timeout(8000)});
-      if(r.ok){const data=await r.json();if(Array.isArray(data))return data;throw new Error('Invalid public jobs response');}
+      if(r.ok){const data=await r.json();if(Array.isArray(data))return data.map(j=>({...j,location:publicJobLocation(j.location)||null}));throw new Error('Invalid public jobs response');}
       console.warn('SEO build: public jobs unavailable',r.status,`attempt ${attempt}/3`);
     }catch(e){
       console.warn('SEO build: public jobs fetch failed',e instanceof Error?e.message:String(e),`attempt ${attempt}/3`);

@@ -8,9 +8,16 @@ import {Link,useSearchParams} from 'react-router-dom';
 import {ArrowRight,BriefcaseBusiness,ChevronDown,MapPin,Search} from 'lucide-react';
 import {publicSupabase} from '../lib/supabase';
 import {setSeo} from '../lib/seo';
-import {publicJobSlug} from '../lib/publicJobSlug.mjs';
+import {publicJobSlug,publicJobLocation} from '../lib/publicJobSlug.mjs';
+import {publicPay} from '../lib/publicPay.mjs';
 
 type Opportunity={id:string;slug:string;title:string;location:string|null;employment_type:string;description:string|null;commission_text:string|null;minimum_remuneration_text:string|null;salary_min:number|null;salary_max:number|null;pay_interval:string|null;application_mode?:string};
+
+// Vacancies are published for confidential clients, so street addresses, units and postcodes are
+// reduced to a town before they reach the listing, the location filter or search.
+const clean=(j:Opportunity):Opportunity=>({...j,location:publicJobLocation(j.location)||null});
+// Employment type is free text in the database ("Full-time, Permanent"), so filter on its parts.
+const employmentTypes=(value:string|null|undefined)=>String(value||'').split(',').map(t=>t.trim()).filter(Boolean);
 
 export function CareersHeader(){return <MarketingHeader/>}
 
@@ -18,17 +25,17 @@ export function CareersFooter(){return <MarketingFooter/>}
 
 export default function CareersHome({initialJobs}:{initialJobs?:Opportunity[]}={}){
   const [params]=useSearchParams();
-  const [jobs,setJobs]=useState<Opportunity[]>(initialJobs||[]),[loading,setLoading]=useState(initialJobs===undefined),[error,setError]=useState(false),[query,setQuery]=useState(params.get('q')||''),[place,setPlace]=useState(params.get('location')||''),[type,setType]=useState(params.get('type')||'');
+  const [jobs,setJobs]=useState<Opportunity[]>(initialJobs?initialJobs.map(clean):[]),[loading,setLoading]=useState(initialJobs===undefined),[error,setError]=useState(false),[query,setQuery]=useState(params.get('q')||''),[place,setPlace]=useState(params.get('location')||''),[type,setType]=useState(params.get('type')||'');
   useEffect(()=>{setQuery(params.get('q')||'');setPlace(params.get('location')||'');setType(params.get('type')||'')},[params]);
   useEffect(()=>{if(window.location.hash==='#opportunities')document.getElementById('opportunities')?.scrollIntoView()},[params]);
-  async function loadJobs(){setLoading(true);setError(false);const r=await publicSupabase.from('jobs').select('id,slug,title,location,employment_type,description,commission_text,minimum_remuneration_text,salary_min,salary_max,pay_interval,application_mode').eq('status','published').order('created_at',{ascending:false});setJobs(r.data||[]);setError(!!r.error);setLoading(false)}
+  async function loadJobs(){setLoading(true);setError(false);const r=await publicSupabase.from('jobs').select('id,slug,title,location,employment_type,description,commission_text,minimum_remuneration_text,salary_min,salary_max,pay_interval,application_mode').eq('status','published').order('created_at',{ascending:false});setJobs(((r.data||[]) as Opportunity[]).map(clean));setError(!!r.error);setLoading(false)}
   useEffect(()=>{setSeo({title:'Recruitment opportunities | Vorlen Careers',description:'Explore current vacancies and register interest in future opportunities through Vorlen.',path:'/careers'});void loadJobs()},[]);
   const [sort,setSort]=useState('relevant');
-  const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();
+  const types=[...new Set(jobs.flatMap(j=>employmentTypes(j.employment_type)))].sort();
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean).map(term=>term.length>3&&term.endsWith('s')?term.slice(0,-1):term);
-  const filtered=jobs.filter(j=>terms.every(term=>(j.title+' '+(j.description||'')).toLowerCase().includes(term))&&String(j.location||'').toLowerCase().includes(place.trim().toLowerCase())&&(!type||j.employment_type===type));
+  const filtered=jobs.filter(j=>terms.every(term=>(j.title+' '+(j.description||'')).toLowerCase().includes(term))&&String(j.location||'').toLowerCase().includes(place.trim().toLowerCase())&&(!type||employmentTypes(j.employment_type).includes(type)));
   const ordered=[...filtered].sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'en-GB'):sort==='recent'?0:terms.reduce((score,term)=>score+Number(b.title.toLowerCase().includes(term))-Number(a.title.toLowerCase().includes(term)),0));
-  const pay=(j:Opportunity)=>j.minimum_remuneration_text||((j.salary_min||j.salary_max)?([j.salary_min!=null?'£'+Number(j.salary_min).toLocaleString('en-GB'):null,j.salary_max!=null&&j.salary_max!==j.salary_min?'£'+Number(j.salary_max).toLocaleString('en-GB'):null].filter(Boolean).join(' – ')+(j.pay_interval?' per '+j.pay_interval:'')):j.commission_text||'Not specified');
+  const pay=(j:Opportunity)=>publicPay(j)||'Not specified';
   const payParts=(j:Opportunity)=>{const value=pay(j);const match=value.match(/^(£[\d,.]+(?:\s*[–—-]\s*£?[\d,.]+)?)/);return match?[match[0],value.slice(match[0].length)]:['',value]};
   const locations=[...new Set(jobs.map(j=>j.location).filter((value):value is string=>Boolean(value)))].sort();
   const excerpt=(s:string|null)=>{const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length>185?clean.slice(0,182)+'…':clean};
