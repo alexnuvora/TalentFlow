@@ -319,14 +319,15 @@ try{
       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
       applicationRequests++;const payload=route.request().postData()||'';
       assert.ok(payload.includes('qa-candidate@example.test'));assert.ok(payload.includes('qa-cv.pdf'));assert.ok(payload.includes('bfaa55f4-e1c0-4f5a-a603-6837a94f66cb'));
-      return route.fulfill({status:200,headers,json:applicationRequests===1?{ok:true}:{ok:true,application_id:'fixture-application',mode:'apply'}});
+      assert.ok(!payload.includes('postal_address')&&!payload.includes('age_band'),'the application no longer sends the postal address or age record');
+      return route.fulfill({status:200,headers,json:applicationRequests===1?{ok:true}:{ok:true,application_id:'fixture-application',mode:'apply',portal_url:'https://www.vorlen.co.uk/candidate?token=fixture'}});
      });
      const application=page.locator('.job-application-form');
+     assert.equal(await application.getByLabel(/Postal address/).count(),0,'step 1 no longer asks for a postal address');
+     assert.equal(await application.getByLabel(/Age record/).count(),0,'step 1 no longer asks for an age record');
      await application.getByLabel('First name',{exact:true}).fill('QA');
      await application.getByLabel('Last name',{exact:true}).fill('Candidate');
      await application.getByLabel('Email',{exact:true}).fill('qa-candidate@example.test');
-     await application.getByLabel(/Postal address/).fill('Synthetic address for fixture only');
-     await application.getByLabel(/Age record/).selectOption('22_or_over');
      await application.getByRole('button',{name:'Continue'}).click();
      await application.getByRole('heading',{name:'Finish and submit'}).waitFor();
      await assertApplicationSpacing(page,width,2);
@@ -342,6 +343,7 @@ try{
      await application.getByRole('button',{name:'Submit application'}).click();
      await page.getByRole('heading',{name:'Application received'}).waitFor();
      assert.equal(applicationRequests,2);
+     assert.equal(await page.getByRole('link',{name:'Complete my record'}).count(),1,'success offers the secure link to complete the record');
     }
     await page.route('https://vorlen-test.invalid/rest/v1/campaigns*',route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},json:{id:'test-campaign',name:'Test campaign',slug:'test-campaign',status:'active',headline:'Find your next engineering role',subheadline:'Test vacancy campaign',cta_text:'View opportunity',job_id:null}}));
     await page.goto(base+'/campaign/test-campaign?utm_source=facebook',{waitUntil:'domcontentloaded'});
