@@ -89,7 +89,9 @@ export default function Privacy(){
    </section>
 
    <section id="transfers"><h2>International transfers</h2>
-    <p>If personal information is processed outside the UK, Vorlen will use an applicable UK adequacy regulation or appropriate transfer safeguards and supplementary measures where required. Transfer arrangements are reviewed as part of provider governance.</p>
+    <p>Vorlen works with recruitment partners, some of whom are based outside the UK, currently including Pakistan. A partner outside the UK can access candidate information only where that is needed for an authorised recruitment purpose, and only after Vorlen has put in place a transfer mechanism that applies under UK data-protection law, such as the ICO's International Data Transfer Agreement or Addendum, and recorded a transfer risk assessment where one is required.</p>
+    <p>That access is limited by role and protected by measures such as private document storage, short-lived download links and multi-factor authentication where available. It is withdrawn when the engagement ends or if there is a security incident. Candidate information is not shared with a hirer through this route without the introduction authority described above.</p>
+    <p>If other personal information is processed outside the UK, Vorlen uses an applicable UK adequacy regulation or appropriate transfer safeguards and supplementary measures where required. Transfer arrangements are reviewed as part of provider governance. To ask which safeguards apply to your information, contact <a href="mailto:privacy@vorlen.co.uk">privacy@vorlen.co.uk</a>.</p>
    </section>
 
    <section id="retention"><h2>Retention</h2>
