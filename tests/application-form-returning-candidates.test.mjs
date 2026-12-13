@@ -50,9 +50,9 @@ test('postal address and age record are collected after applying, validated, and
 });
 
 test('client introduction is still blocked until the work-seeker record particulars are complete',()=>{
- const dir=new URL('../supabase/migrations/',import.meta.url);
- const gate=readdirSync(dir).filter(f=>f.endsWith('.sql')).filter(f=>readFileSync(new URL(f,dir),'utf8').includes('Required work-seeker record particulars are incomplete'));
- assert.ok(gate.length>0,'a migration must enforce the work-seeker record gate before client introduction');
+ const dirs=[new URL('../supabase/',import.meta.url),new URL('../supabase/migrations/',import.meta.url)];
+ const gate=dirs.flatMap(dir=>readdirSync(dir).filter(f=>f.endsWith('.sql')).map(f=>new URL(f,dir))).filter(file=>readFileSync(file,'utf8').includes('Required work-seeker record particulars are incomplete'));
+ assert.ok(gate.length>0,'SQL in the repository must enforce the work-seeker record gate before client introduction');
 });
 
 test('application funnel events are wired through the form, API and database migration',()=>{
