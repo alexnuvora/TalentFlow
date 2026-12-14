@@ -179,7 +179,8 @@ function searchSnippet(value:string,max=155){
   return cut+'…';
 }
 const relatedByPath:Record<string,[string,string][]>= {
-  '/services/recruitment-for-smes':[['/guides/hiring-your-first-employee','Hiring your first employee'],['/guides/find-employees-for-your-business','How to find employees'],['/guides/hiring-for-business-growth','Hiring for business growth'],['/tools/recruitment-fee-calculator','Recruitment fee calculator']],
+  '/services/candidate-sourcing':[['/guides/indeed-linkedin-recruitment-alternatives','Job board alternatives and hiring platforms'],['/guides/find-employees-for-your-business','How to find employees'],['/services/recruitment-for-smes','Recruitment outsourcing for small businesses'],['/contact?reason=employer','Discuss a candidate search']],
+  '/services/recruitment-for-smes':[['/guides/hiring-your-first-employee','Hiring your first employee'],['/guides/find-employees-for-your-business','How to find employees'],['/guides/hiring-for-business-growth','Hiring for business growth'],['/guides/indeed-linkedin-recruitment-alternatives','Job advertising and recruitment alternatives'],['/tools/recruitment-fee-calculator','Recruitment fee calculator']],
   "/sectors/transport-logistics-recruitment-cheshire":[["/sectors/hgv-driver-recruitment","HGV driver recruitment"],["/guides/how-to-hire-hgv-drivers","HGV employer hiring guide"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss a logistics vacancy"]],
   "/guides/how-to-hire-hgv-drivers":[["/sectors/hgv-driver-recruitment","Permanent HGV driver recruitment"],["/tools/recruitment-brief-template","Recruitment brief template"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss driver recruitment"]],
   "/tools/recruitment-brief-template":[["/employers","Recruitment for employers"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss your vacancy"]],
