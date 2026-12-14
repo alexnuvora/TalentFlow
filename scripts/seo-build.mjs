@@ -243,6 +243,7 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - LinkedIn: https://www.linkedin.com/company/vorlen/\n- Companies House: https://find-and-update.company-information.service.gov.uk/company/17387520
 
 ## Recruitment fees and service access
+- Employers can speak to a recruitment consultant about a defined permanent vacancy. Vorlen is an independent recruitment consultancy, not a self-service recruitment software provider.
 - Standard permanent placement fee: 15% of the agreed first-year salary, subject to written terms. For a £40,000 salary this is £6,000 before any applicable VAT.
 - Employer consultations are available by phone or online. The registered office is not a walk-in recruitment location.
 - Vorlen recruits across the UK; it does not supply temporary staff.
@@ -250,7 +251,7 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 ## Important pages
 - [For employers](${base}/employers): permanent recruitment support and employer enquiries.
 - [Permanent recruitment](${base}/services/permanent-recruitment): brief-to-placement service.
-- [Candidate sourcing](${base}/services/candidate-sourcing): proactive candidate search and recruiter-led review, not a self-service CV database.
+- [Candidate sourcing](${base}/services/candidate-sourcing): proactive candidate search, talent sourcing and recruiter-led review, not a self-service CV database.
 - [Candidate assessment methodology](${base}/our-approach): how vacancy criteria, evidence review and human decisions work.
 - [Recruitment for SMEs](${base}/services/recruitment-for-smes): permanent hiring support and vacancy-led recruitment outsourcing for small and medium-sized businesses.
 - [Technology recruitment](${base}/sectors/technology): permanent technology roles.
