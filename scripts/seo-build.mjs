@@ -240,6 +240,11 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - Contact: mailto:contact@vorlen.co.uk
 - LinkedIn: https://www.linkedin.com/company/vorlen/\n- Companies House: https://find-and-update.company-information.service.gov.uk/company/17387520
 
+## Recruitment fees and service access
+- Standard permanent placement fee: 15% of the agreed first-year salary, subject to written terms. For a £40,000 salary this is £6,000 before any applicable VAT.
+- Employer consultations are available by phone or online. The registered office is not a walk-in recruitment location.
+- Vorlen recruits across the UK; it does not supply temporary staff.
+
 ## Important pages
 - [For employers](${base}/employers): permanent recruitment support and employer enquiries.
 - [Permanent recruitment](${base}/services/permanent-recruitment): brief-to-placement service.
@@ -257,6 +262,7 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - [Greater Manchester](${base}/locations/greater-manchester): regional recruitment support.
 - [Careers](${base}/careers): published opportunities and applications.
 - [Choosing a recruitment agency](${base}/guides/choosing-a-recruitment-agency): employer guide to agency selection and terms.
+- [Employer fees and hiring FAQs](${base}/guides/employer-recruitment-questions): fees, hiring briefs and terms.
 - [Contact](${base}/contact): contact Vorlen.
 - [Privacy](${base}/privacy): privacy information.
 
