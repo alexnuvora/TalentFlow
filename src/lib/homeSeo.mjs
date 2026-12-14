@@ -27,6 +27,7 @@ export const homeEmployerDetails=[
     "If you are considering an external recruiter, start with one vacancy. Tell us the job title, location, salary range and the experience that matters most. We will discuss whether Vorlen can help and confirm any fee and terms in writing before work starts."
 ];
 export const homeResourceLinks=[
+  ['/guides/indeed-linkedin-recruitment-alternatives','Indeed and LinkedIn recruitment alternatives'],
   ['/guides/hiring-your-first-employee','Hiring your first employee in the UK'],
   ['/guides/find-employees-for-your-business','How to find employees and hire staff'],
   ['/guides/hiring-for-business-growth','Hiring for business growth and expansion'],
