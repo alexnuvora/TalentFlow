@@ -1,12 +1,13 @@
 // Public page copy for Vorlen. Plain language, concrete claims, no filler.
 // Consumed by scripts/seo-build.mjs (crawl HTML + JSON-LD are generated from this data).
 
-export {homeResourceLinks as crawlLinks} from '../src/lib/homeSeo.mjs';
+import {homeEmployerDetails} from '../src/lib/homeSeo.mjs';
+export {homeResourceLinks as crawlLinks,homeMeta} from '../src/lib/homeSeo.mjs';
 
 export const guideSlug='/guides/choosing-a-recruitment-agency';
 
-import {employerFaqs} from '../src/lib/employerSeo.mjs';
-import {permanentFaqs} from '../src/lib/permanentRecruitmentSeo.mjs';
+import {employerFaqs,employerGuidance} from '../src/lib/employerSeo.mjs';
+import {permanentFaqs,permanentGuidance} from '../src/lib/permanentRecruitmentSeo.mjs';
 export const crawlFaqs={
   '/services/permanent-recruitment':permanentFaqs.map(([q,a])=>({q,a})),
   '/employers':employerFaqs.map(([q,a])=>({q,a})),
@@ -108,12 +109,7 @@ export const crawlDetails={
   ]
 };
 
-export const homeMeta={
-  title:'Vorlen | UK Permanent Recruitment Agency for Employers',
-  description:'UK permanent recruitment for employers. Vorlen sources and screens candidates against your brief, with fees agreed in writing before the search begins.',
-  orgDescription:'UK permanent recruitment agency. Brief-led searches, human-reviewed introductions, written fee terms.',
-  legalName:'VORLEN LTD'
-};
+
 
 
 // Expanded, route-specific crawl copy. Keep every statement factual and tied to
@@ -151,13 +147,7 @@ Object.assign(crawlDetails, {
     "For leadership vacancies, the brief may include team size, coaching responsibilities, forecasting, CRM discipline, pipeline governance, recruitment and performance management. For account management, retention, renewal, expansion and stakeholder relationships may matter more than cold prospecting.",
     "Vorlen agrees the essential evidence and interview questions with the employer before sourcing. No candidate should be described as a proven top performer solely because of a job title or an unverified number; gaps and context should be made clear for the hiring team to explore."
   ],
-  '/services/permanent-recruitment': [
-    "A permanent search starts with a vacancy briefing. Vorlen asks about the reason for the hire, the outcomes expected, essential experience, qualifications where relevant, salary, location, working pattern, reporting line and interview process. The brief is confirmed before sourcing begins.",
-    "The recruiter then agrees the search approach and commercial terms in writing. The sourcing plan may combine relevant applications, direct research and professional networks. The aim is to reach people whose experience matches the agreed requirements, not to maximise the number of CVs sent.",
-    "Candidates are reviewed against job-related criteria. The recruiter checks the evidence available, clarifies material gaps where possible and explains why an introduction is being recommended. The employer receives context to support its own interview and selection decision.",
-    "Vorlen can coordinate interview arrangements, feedback and communication through the process. Timelines depend on the role, candidate availability, employer response times and the market; no fixed hiring date is promised before those factors are understood.",
-    "Fees, payment timing, rebate or replacement provisions and any exclusivity are set out in the agreed terms before work starts. Employers should have a written record of the terms that apply to their vacancy."
-  ],
+  '/services/permanent-recruitment': permanentGuidance,
   '/services/candidate-sourcing': [
     "Candidate sourcing is the work of finding relevant people for a defined vacancy, including people who may not be actively applying. It is most effective when the employer can explain the role, salary, location and essential experience clearly.",
     "Vorlen can use the agreed criteria to research relevant candidate pools and assess whether a person's background appears aligned. Public profile information is not treated as verified proof; important details are checked with the candidate before an introduction is presented as confirmed.",
@@ -172,13 +162,7 @@ Object.assign(crawlDetails, {
     "Vorlen can help coordinate interviews and feedback, while the employer remains responsible for the final selection, references and employment decision. The process and division of responsibilities are agreed at the start.",
     "Fees and any rebate, replacement or exclusivity terms are confirmed in writing before sourcing begins. There is no assumed fixed fee or obligation beyond the terms agreed for the individual assignment."
   ],
-  '/employers': [
-    "An employer enquiry should include the job title, workplace, salary range, employment type and the reason the vacancy exists. A short conversation can then establish whether the role is suitable for an external permanent search and what information is still missing.",
-    "Vorlen works with the hiring contact to separate essential criteria from preferences. This includes the work the person will own, the experience needed on day one, qualifications or licences where required, team context and how success will be judged.",
-    "Before work starts, the employer receives written commercial terms. These should explain the fee, VAT treatment, payment timing and any rebate, replacement or exclusivity conditions that apply. The search begins once the terms and vacancy brief are agreed.",
-    "Candidate introductions are reviewed by a recruiter and include context about the match. Employers should expect a clear explanation of the evidence and any areas to test at interview, not an unsupported guarantee that a candidate is right for the job.",
-    "Vorlen can coordinate interviews and feedback, but the employer retains control of the hiring decision and employment checks. A responsive process depends on timely feedback and an agreed point of contact."
-  ],
+  '/employers': employerGuidance,
   '/locations/manchester': [
     "Manchester hiring decisions are shaped by the actual workplace, commute and working pattern. A role in the city centre, Trafford Park, the airport corridor or an outlying business park can draw from different practical candidate pools even when the job title is identical.",
     "Vorlen starts with the location candidates must attend, how often they need to be on site and whether travel between sites is part of the job. Hybrid arrangements should be described accurately, including any fixed office days or customer visits.",
@@ -218,14 +202,7 @@ Object.assign(crawlDetails, {
 // Additional high-intent landing-page copy so the pre-rendered HTML contains
 // useful answers before client-side application code loads.
 Object.assign(crawlDetails, {
-  '/': [
-    "Vorlen is a UK permanent recruitment agency for employers who need help filling a defined vacancy. We work from the requirements of the job, not a generic database search, and agree the commercial terms before sourcing begins.",
-    "The process starts with a conversation about the role, workplace, salary, working pattern, essential experience and the outcomes expected from the new hire. We help separate requirements that are genuinely necessary from preferences that can unnecessarily narrow the search.",
-    "Once the brief and terms are agreed, the recruiter researches the market, reviews relevant applications and speaks with suitable candidates. An introduction should explain the person's relevant experience, the evidence reviewed and any questions the employer should explore at interview.",
-    "Vorlen supports permanent recruitment across the UK, with a Manchester base and searches shaped around the actual workplace and commute. We can discuss engineering, technology, finance, sales, administration and other permanent vacancies where the requirements can be clearly defined.",
-    "Employers retain the final hiring decision. Candidate information is handled through the recruitment process and shared with clients only where there is an appropriate basis and candidate authority.",
-    "If you are considering an external recruiter, start with one vacancy. Tell us the job title, location, salary range and the experience that matters most. We will discuss whether Vorlen can help and confirm any fee and terms in writing before work starts."
-  ],
+  '/': homeEmployerDetails,
   '/guides/employer-recruitment-questions': [
     "Choosing a recruitment agency is a commercial decision. Before agreeing to a search, ask who will manage the vacancy, how candidates will be sourced, who reviews the evidence and what information will accompany each introduction. Clear answers make it easier to compare agencies on delivery rather than sales language.",
     "A useful vacancy brief identifies the job's purpose, essential outcomes, salary range, location, working pattern, reporting line and interview process. Add qualifications, licences, systems or technical requirements only where they are genuinely needed to perform the role.",
