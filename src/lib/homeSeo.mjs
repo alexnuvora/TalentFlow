@@ -14,7 +14,8 @@ export const homeFaqs=[
   ['What happens after I enquire?','We will read through the details, get in touch to understand what you need and explain how we could help.']
 ];
 homeFaqs.push(
-  ['How much does permanent recruitment cost?','Our standard fee is 15% of the agreed first-year salary, subject to written terms. We agree the fee and payment terms with you before starting.'],
+  ['How much does permanent recruitment cost?','Our standard fee is 15% of the agreed first-year salary, subject to written terms. For example, a £40,000 agreed first-year salary gives a £6,000 standard placement fee before any applicable VAT. We agree the fee and payment terms with you before starting.'],
+  ['Can I discuss a vacancy online or by phone?','Yes. Vorlen works with employers by phone and online across the UK. Contact us with the job title, workplace location, salary range and essential experience to discuss your vacancy.'],
   ['Who makes the final hiring decision?','A recruiter reviews each introduction against the agreed vacancy brief. Candidate details are shared only with an appropriate basis and permission. The employer retains the final hiring decision.']
 );
 export const homeEmployerDetails=[
