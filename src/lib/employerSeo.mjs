@@ -10,7 +10,7 @@ export const employerFaqs=[
   ],
   [
     "How much does permanent recruitment cost?",
-    "Our standard permanent placement fee is 15% of the agreed first-year salary, subject to written terms. We agree the fee, payment trigger and applicable terms before sourcing begins."
+    "Our standard permanent placement fee is 15% of the agreed first-year salary, subject to written terms. For example, a £40,000 agreed first-year salary gives a £6,000 standard placement fee before any applicable VAT. We agree the fee, payment trigger and applicable terms before sourcing begins."
   ],
   [
     "Does Vorlen send CVs without reviewing candidates?",
@@ -19,6 +19,10 @@ export const employerFaqs=[
   [
     "Can we talk before formally engaging?",
     "Yes. The first conversation costs nothing: tell us the role and we'll say whether we can help and what it would cost."
+  ],
+  [
+    "Do we need to visit an office to instruct Vorlen?",
+    "No. Employers can discuss a vacancy and agree the recruitment brief and written terms by phone or online. We recruit across the UK; the registered office is not a walk-in recruitment location."
   ],
   [
     "Who makes the final hiring decision?",
