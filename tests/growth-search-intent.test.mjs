@@ -21,3 +21,13 @@ test('employer growth pages have unique metadata, crawlable entry points and rea
  }
  assert.equal(titles.size,5);
 });
+
+test('employer keyword intent is represented in relevant public content',()=>{
+ const jobBoards=JSON.stringify(growthPages['/guides/indeed-linkedin-recruitment-alternatives']).toLowerCase();
+ for(const phrase of ['advertise jobs','post a vacancy','free job posting','job advertising','recruitment websites','hiring platforms','job board alternatives'])assert.ok(jobBoards.includes(phrase),phrase);
+ const source=read('src/pages/SeoLanding.tsx');
+ const sourcing=source.slice(source.indexOf("'/services/candidate-sourcing':{"),source.indexOf("'/services/recruitment-for-smes':{")).toLowerCase();
+ const sme=source.slice(source.indexOf("'/services/recruitment-for-smes':{"),source.indexOf("'/sectors/technology':{")).toLowerCase();
+ for(const phrase of ['find cvs','cv database','candidate search'])assert.ok(sourcing.includes(phrase),phrase);
+ for(const phrase of ['recruitment outsourcing','recruitment software'])assert.ok(sme.includes(phrase),phrase);
+});
