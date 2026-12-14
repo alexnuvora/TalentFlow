@@ -71,12 +71,12 @@ function makeSocialPng(title){
 }
 // Rasterise the official VorlenMark geometry (VorlenBrand.tsx) on a clean
 // cream background. Keep the mark in the central square for cropped previews.
-function makeReferralLogoPng(){
+function makeReferralLogoPng({dark=false}={}){
   const w=1200,h=630,raw=Buffer.alloc((w*4+1)*h);
   const primary=[[5,7],[14.3,7],[24,30.7],[33.7,7],[43,7],[28.2,41],[19.8,41]];
   const accent=[[24,30.7],[28.2,41],[19.8,41]];
   const inside=(x,y,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)hit=!hit}return hit};
-  const background=[246,245,239],green=[21,59,50],lime=[184,227,75],scale=10;
+  const background=dark?[21,59,50]:[246,245,239],green=dark?[246,245,239]:[21,59,50],lime=[184,227,75],scale=10;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const i=y*(w*4+1)+1+x*4;
     let color=background;
@@ -110,7 +110,7 @@ function metaDescription(value,max=155){
 }
 function inject(html,{title,description,canonical,jsonLd,image,bodyDetails,job}){
   const socialImage=`${base}${image||'/social/home.svg'}`;
-  const tags=`<meta name="description" content="${esc(metaDescription(description))}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><link rel="canonical" href="${esc(canonical)}"/><link rel="alternate" hreflang="en-GB" href="${esc(canonical)}"/><link rel="alternate" hreflang="x-default" href="${esc(canonical)}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Vorlen"/><meta property="og:locale" content="en_GB"/><meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(metaDescription(description))}"/><meta property="og:url" content="${esc(canonical)}"/><meta property="og:image" content="${esc(socialImage)}"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${esc(title)} — Vorlen UK recruitment"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${esc(title)}"/><meta name="twitter:description" content="${esc(metaDescription(description))}"/><meta name="twitter:image" content="${esc(socialImage)}"/>${jsonLd?`<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>`:''}`;
+  const tags=`<meta name="description" content="${esc(metaDescription(description))}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><link rel="canonical" href="${esc(canonical)}"/><link rel="alternate" hreflang="en-GB" href="${esc(canonical)}"/><link rel="alternate" hreflang="x-default" href="${esc(canonical)}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Vorlen"/><meta property="og:locale" content="en_GB"/><meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(metaDescription(description))}"/><meta property="og:url" content="${esc(canonical)}"/><meta property="og:image" content="${esc(socialImage)}"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${esc(image==='/social/vorlen-home-logo.png'?'Vorlen logo':title+' — Vorlen UK recruitment')}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${esc(title)}"/><meta name="twitter:description" content="${esc(metaDescription(description))}"/><meta name="twitter:image" content="${esc(socialImage)}"/>${jsonLd?`<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>`:''}`;
   return html
     .replace(/<title>.*?<\/title>/s,`<title>${esc(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/g,'')
@@ -187,7 +187,8 @@ const staticPages=[
   {route:'/accessibility',title:'Accessibility | Vorlen',description:'Vorlen accessibility information for candidates, clients and recruitment workspace users.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen accessibility information',url:`${base}/accessibility`,about:organization}}
 ];
 
-const homeImage=await writeSocialCard('/',homePage.title);
+const homeImage='/social/vorlen-home-logo.png';
+await fs.writeFile(path.join(dist,homeImage.slice(1)),makeReferralLogoPng({dark:true}));
 const homeHtml=inject(template,{title:homePage.title,description:homePage.description,canonical:`${base}/`,jsonLd:homePage.jsonLd,image:homeImage,bodyDetails:homeEmployerDetails}).replace('</head>','<link rel="preload" as="image" media="(max-width: 850px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="480px" fetchpriority="high"><link rel="preload" as="image" media="(min-width: 850.01px)" imagesrcset="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" imagesizes="100vw" fetchpriority="high"></head>');
 const homeJobs=rows.filter(j=>j.application_mode!=='register_interest').slice(0,3).map(({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,commission_text,pay_interval})=>({id,title,location,employment_type,application_mode,salary_min,salary_max,minimum_remuneration_text,pay_text:commission_text,pay_interval}));
 const renderedHome=await prerenderHome(homeHtml,homeJobs);
