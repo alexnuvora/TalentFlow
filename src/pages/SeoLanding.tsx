@@ -279,7 +279,7 @@ export default function SeoLanding(){
       {(pathname==="/employers"||pathname==="/services/permanent-recruitment"||pathname==="/guides/employer-recruitment-questions")&&<section className="seo-copy-grid"><article><h2>Prepare your vacancy brief</h2><Link to="/tools/recruitment-brief-template">Free recruitment brief template <ArrowRight size={16}/></Link></article></section>}
       {pathname==="/sectors/hgv-driver-recruitment"&&<section className="seo-copy-grid"><article><h2>Hiring transport office or fleet staff as well?</h2><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport and logistics recruitment in Cheshire <ArrowRight size={16}/></Link></article></section>}
       </div>
-      {growth?.sources?.length>0&&<section className="ve-section"><div className="ve-wrap"><h2>Further guidance for employers</h2>{growth.sources.map(([label,url]:[string,string])=><p key={url}><a href={url}>{label} <ArrowRight size={14}/></a></p>)}</div></section>}
+      {growth&&growth.sources.length>0&&<section className="ve-section"><div className="ve-wrap"><h2>Further guidance for employers</h2>{growth.sources.map(([label,url]:[string,string])=><p key={url}><a href={url}>{label} <ArrowRight size={14}/></a></p>)}</div></section>}
       <section className="ve-section vs-related" data-nav-theme="light"><div className="ve-wrap">
         <p className="ve-eyebrow">Explore Vorlen</p>
         <div>
