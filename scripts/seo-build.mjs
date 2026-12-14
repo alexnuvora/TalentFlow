@@ -135,7 +135,7 @@ const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
 const manifest=JSON.parse(await fs.readFile(path.join(dist,'.vite','manifest.json'),'utf8'));
 const spaTemplate=withRouteStyles(template,manifest,legacyStyleEntries);
 const campaignTemplate=withRouteStyles(template,manifest,campaignStyleEntries);
-await fs.writeFile(path.join(dist,'spa.html'),spaTemplate.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
+await fs.writeFile(path.join(dist,'spa.html'),spaTemplate.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,''));
 // These files use the same built SPA bundle; only the initial head differs.
 await fs.mkdir(path.join(dist,'social'),{recursive:true});
 await fs.writeFile(path.join(dist,campaignShareImage.slice(1)),makeReferralLogoPng());
