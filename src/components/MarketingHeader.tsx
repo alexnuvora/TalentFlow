@@ -1,4 +1,3 @@
-
 import {memo,useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {ArrowRight,ChevronDown} from 'lucide-react';
@@ -75,8 +74,8 @@ function MarketingHeader(){
  },[location.pathname,location.search]);
  const navLink=(to:string,label:string)=><Link className={[location.pathname===to?'vh-active':'',to==='/login'?'vh-workspace-link':''].filter(Boolean).join(' ')||undefined} aria-current={location.pathname===to?'page':undefined} to={to}>{label}</Link>;
  return <div className={'vorlen-home vh-header-shell'+(overlay?' vh-header-overlay':'')+(dark&&!open?' vh-header-dark':'')+(dark&&blend&&!open?' vh-header-blended':'')} ref={host} data-nav-tone={dark&&!open?'dark':'light'} data-nav-blended={dark&&blend&&!open?'true':'false'}><header className="vh-header"><div className="vh-wrap"><VorlenBrand/><nav id="home-navigation" className={'vh-nav'+(open?' vh-open':'')} aria-label="Primary navigation" onClick={e=>{if((e.target as HTMLElement).closest('a')){setOpen(false);closeDropdowns()}}}>
- {navLink('/','Home')}
- <details><summary>Employers <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/employers">For employers</Link><Link to="/services/permanent-recruitment">Permanent recruitment</Link><Link to="/services/candidate-sourcing">Candidate sourcing</Link><Link to="/services/recruitment-for-smes">Recruitment for SMEs</Link><Link to="/tools/recruitment-fee-calculator">Fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/partners">Partner network</Link></div></details>
+ {navLink('/employers','Employers')}
+ <details><summary>Services <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/services/permanent-recruitment">Permanent recruitment</Link><Link to="/services/candidate-sourcing">Candidate sourcing</Link><Link to="/services/recruitment-for-smes">Recruitment for SMEs</Link><Link to="/tools/recruitment-fee-calculator">Fee calculator</Link><Link to="/tools/recruitment-brief-template">Recruitment brief</Link><Link to="/partners">Partner network</Link></div></details>
  <details><summary>Candidates <ChevronDown {...iconProps}/></summary><div className="vh-dropdown"><Link to="/candidates">Candidate guide</Link><Link to="/careers">Find jobs</Link><Link to="/candidate-terms">Candidate terms</Link></div></details>
  <details><summary>Specialisms <ChevronDown {...iconProps}/></summary><div className="vh-dropdown">{specialisms.map(([to,label])=><Link key={to} to={to}>{label}</Link>)}</div></details>
  {navLink('/careers','Jobs')}{navLink('/about','About')}{navLink('/contact','Contact')}{navLink('/login',signedIn?'My workspace':'Sign in')}
