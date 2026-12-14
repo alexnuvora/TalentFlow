@@ -6,7 +6,7 @@ export const growthPages={
   "eyebrow": "JOB ADVERTISING & RECRUITMENT",
   "title": "Indeed or LinkedIn hiring?",
   "accent": "Find the right route to recruit.",
-  "intro": "If you are hiring on Indeed, posting a job on LinkedIn or comparing recruitment websites, choose the channel that fits your vacancy, budget and time to screen candidates.",
+  "intro": "Need to advertise jobs, post a vacancy or compare hiring platforms? If you are hiring on Indeed or LinkedIn, choose a channel that fits your budget, role and screening capacity.",
   "audience": "UK employers posting vacancies, comparing job advertising costs or looking for alternatives when their own recruitment search is not working.",
   "points": [
     [
@@ -28,6 +28,10 @@ export const growthPages={
   ],
   "sections": [
     {
+      "title": "Where to advertise jobs and post a vacancy in the UK",
+      "copy": "Compare recruitment websites by the roles and locations they reach, the available screening tools and their pricing. General job boards can reach active applicants; specialist boards and professional networks may suit particular occupations. If you need free job posting, check each platform’s eligibility and limits before publishing. Free advertising can still involve significant staff time to assess applications and arrange interviews."
+    },
+    {
       "title": "How to hire on Indeed or LinkedIn",
       "copy": "Start with a clear job title, salary range, workplace, working hours and essential requirements. Indeed offers direct job posting and sponsored options. LinkedIn offers job posting and professional recruitment tools. Check the current eligibility, limits and pricing directly with each platform before choosing a package."
     },
@@ -44,11 +48,15 @@ export const growthPages={
       "copy": "A job advertising budget pays for access or promotion under the platform's terms, not a guaranteed hire. Compare the cost of adverts, repeat campaigns, recruiter tools and internal screening time with a permanent placement fee. Vorlen's standard fee is 15% of the agreed first-year salary, subject to written terms: £6,000 on a £40,000 salary before any applicable VAT. Check the agreed payment and rebate conditions."
     },
     {
-      "title": "Alternatives to Indeed and LinkedIn for employers",
+      "title": "Job board alternatives: hiring platforms or a recruitment agency?",
       "copy": "Consider specialist job boards, referrals, your own careers page, direct outreach and an independent recruitment agency. For example, transport employers may benefit from driver-focused channels, whereas engineering searches may need targeted sourcing. Vorlen is an independent recruitment agency, not Indeed or LinkedIn, and does not sell their advertising packages."
     }
   ],
   "faq": [
+    [
+      "Can I post a vacancy for free?",
+      "Some recruitment websites offer free job posting subject to eligibility, limits and their current terms. Check the platform directly. Vorlen does not operate a free job board; we agree written terms for permanent recruitment."
+    ],
     [
       "How do I post a job on Indeed?",
       "Visit Indeed for Employers, create or sign into your employer account and follow its current job posting steps. Check whether free or sponsored posting is available for your vacancy."
