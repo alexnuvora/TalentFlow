@@ -19,5 +19,5 @@ test('employer growth pages have unique metadata, crawlable entry points and rea
   assert.deepEqual(growthSchema(route)[1].mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),page.faq);
   assert.ok(growthSchema(route).some(s=>s['@type']==='BreadcrumbList'));
  }
- assert.equal(titles.size,4);
+ assert.equal(titles.size,5);
 });
