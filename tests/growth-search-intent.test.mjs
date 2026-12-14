@@ -31,3 +31,24 @@ test('employer keyword intent is represented in relevant public content',()=>{
  for(const phrase of ['find cvs','cv database','candidate search'])assert.ok(sourcing.includes(phrase),phrase);
  for(const phrase of ['recruitment outsourcing','recruitment software'])assert.ok(sme.includes(phrase),phrase);
 });
+
+const wordCount=text=>String(text).match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)?.length||0;
+test('new guides provide substantial unique editorial copy, excluding metadata and navigation',()=>{
+ const passages=new Set();
+ for(const [route,page] of Object.entries(growthPages)){
+  const body=[page.title,page.accent,page.intro,page.audience,...page.points.flat(),...page.sections.flatMap(section=>[section.title,section.copy]),...page.faq.flat()].join(' ');
+  const count=wordCount(body),editorial=wordCount(page.sections.map(section=>section.copy).join(' '));
+  // Editorial guardrails for these specific five resources, not Google ranking thresholds.
+  assert.ok(count>=(route.startsWith('/guides/')?600:500),route+' has only '+count+' substantive words');
+  assert.ok(editorial>=350,route+' needs more original editorial guidance');
+  assert.ok(page.sources.length>=2,route+' lacks supporting resources');
+  for(const section of page.sections){
+   const normal=section.copy.toLowerCase().replace(/\s+/g,' ').trim();
+   assert.ok(!passages.has(normal),route+' duplicates another editorial passage');
+   passages.add(normal);
+   assert.doesNotMatch(section.copy,/\b(?:in today's fast-paced world|in the ever-evolving landscape|unlock your potential|seamlessly navigate|game-changing solution|revolutionise your hiring)\b/i);
+  }
+  for(const [,url] of page.sources)assert.equal(new URL(url).protocol,'https:');
+  console.log(route+': '+count+' main-copy words, '+editorial+' editorial words');
+ }
+});
