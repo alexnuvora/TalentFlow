@@ -126,7 +126,7 @@ try{
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.ve-step').count(),4);
    assert.equal(await page.locator('.ve-resource').count(),2);
-   assert.equal(await page.locator('.ve-faq-list details').count(),6);
+   assert.equal(await page.locator('.ve-faq-list details').count(),7);
    assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-fee-calculator"]').count(),1);
    assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-brief-template"]').count(),1);
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
