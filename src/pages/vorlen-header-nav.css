@@ -1,0 +1,5 @@
+/* Employers is now a direct link and the other hiring pages sit in a Services dropdown. Tighten the desktop menu
+   spacing on laptops and tablets so the extra item never pushes the header wider than the viewport. */
+@media (min-width:851px) and (max-width:1100px){
+  .vorlen-home.vh-header-shell .vh-nav{gap:10px}
+}
