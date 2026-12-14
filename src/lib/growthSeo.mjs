@@ -1,5 +1,116 @@
 // Employer-intent content: one source for real pages, metadata, schema and resource links.
 export const growthPages={
+ "/guides/indeed-linkedin-recruitment-alternatives":{
+  "metaTitle": "Indeed vs LinkedIn vs Recruitment Agencies UK | Vorlen",
+  "metaDescription": "Hiring on Indeed or LinkedIn? Compare job boards, direct sourcing and recruitment agencies, and find help when adverts do not attract suitable candidates.",
+  "eyebrow": "JOB ADVERTISING & RECRUITMENT",
+  "title": "Indeed or LinkedIn hiring?",
+  "accent": "Find the right route to recruit.",
+  "intro": "If you are hiring on Indeed, posting a job on LinkedIn or comparing recruitment websites, choose the channel that fits your vacancy, budget and time to screen candidates.",
+  "audience": "UK employers posting vacancies, comparing job advertising costs or looking for alternatives when their own recruitment search is not working.",
+  "points": [
+    [
+      "Indeed hiring",
+      "Reach active jobseekers through job adverts and available employer tools."
+    ],
+    [
+      "LinkedIn recruitment",
+      "Advertise professional roles or use networking and candidate sourcing tools."
+    ],
+    [
+      "Other recruitment websites",
+      "Compare Reed, Totaljobs, CV-Library, Jobsite and role-specific boards against your vacancy."
+    ],
+    [
+      "Permanent recruitment agency",
+      "Agree a vacancy brief and written placement terms for focused sourcing, recruiter-led assessment and introductions."
+    ]
+  ],
+  "sections": [
+    {
+      "title": "How to hire on Indeed or LinkedIn",
+      "copy": "Start with a clear job title, salary range, workplace, working hours and essential requirements. Indeed offers direct job posting and sponsored options. LinkedIn offers job posting and professional recruitment tools. Check the current eligibility, limits and pricing directly with each platform before choosing a package."
+    },
+    {
+      "title": "Indeed vs LinkedIn: which is better for employers?",
+      "copy": "Indeed can be useful when you need to attract active applicants across different occupations. LinkedIn may suit professional, technical and commercial roles, especially when relevant candidates are already employed. Neither channel guarantees suitable applicants. Your team remains responsible for assessing candidates and managing the hiring process."
+    },
+    {
+      "title": "Not getting suitable applicants on Indeed or LinkedIn?",
+      "copy": "Check whether the salary, job title, commuting requirements, qualifications and working pattern match the market. Separate genuine essentials from preferences, improve the advert and simplify the application process. If the people you need are not actively applying, consider proactive sourcing instead of simply paying for more advert visibility."
+    },
+    {
+      "title": "Job advertising costs versus recruitment agency fees",
+      "copy": "A job advertising budget pays for access or promotion under the platform's terms, not a guaranteed hire. Compare the cost of adverts, repeat campaigns, recruiter tools and internal screening time with a permanent placement fee. Vorlen's standard fee is 15% of the agreed first-year salary, subject to written terms: £6,000 on a £40,000 salary before any applicable VAT. Check the agreed payment and rebate conditions."
+    },
+    {
+      "title": "Alternatives to Indeed and LinkedIn for employers",
+      "copy": "Consider specialist job boards, referrals, your own careers page, direct outreach and an independent recruitment agency. For example, transport employers may benefit from driver-focused channels, whereas engineering searches may need targeted sourcing. Vorlen is an independent recruitment agency, not Indeed or LinkedIn, and does not sell their advertising packages."
+    }
+  ],
+  "faq": [
+    [
+      "How do I post a job on Indeed?",
+      "Visit Indeed for Employers, create or sign into your employer account and follow its current job posting steps. Check whether free or sponsored posting is available for your vacancy."
+    ],
+    [
+      "How do I advertise a job on LinkedIn?",
+      "Use LinkedIn's official job posting tools, specify your company and role details, and check the available posting and promotion options."
+    ],
+    [
+      "Why am I not getting applicants on Indeed?",
+      "Review the advert visibility, salary, location and essential criteria. If applications remain unsuitable, a recruiter can discuss alternative sourcing approaches."
+    ],
+    [
+      "What are alternatives to LinkedIn Recruiter?",
+      "Depending on the role, consider direct adverts, referrals, specialist job boards or a recruitment agency that provides candidate sourcing and screening."
+    ],
+    [
+      "Is Indeed or a recruitment agency cheaper?",
+      "It depends on advertising costs, repeat campaigns, internal time and the agreed agency fee. Compare total recruitment cost and the service included rather than assuming either route is always cheaper."
+    ],
+    [
+      "Can Vorlen help if our job adverts have not worked?",
+      "Yes. We can discuss a defined permanent vacancy, review the search requirements and agree written terms before starting focused sourcing."
+    ]
+  ],
+  "ctaTitle": "Already advertised but still need the right person?",
+  "ctaCopy": "Tell us where you have advertised, what is missing from the applications and the role you need to fill.",
+  "ctaLabel": "Get recruitment help",
+  "ctaTo": "/contact?reason=employer",
+  "related": [
+    [
+      "/guides/find-employees-for-your-business",
+      "How to find employees"
+    ],
+    [
+      "/services/candidate-sourcing",
+      "Candidate sourcing"
+    ],
+    [
+      "/tools/recruitment-fee-calculator",
+      "Compare recruitment fees"
+    ],
+    [
+      "/services/recruitment-for-smes",
+      "Small business recruitment"
+    ]
+  ],
+  "sources": [
+    [
+      "Indeed for Employers: post a job",
+      "https://uk.indeed.com/hire/post-job"
+    ],
+    [
+      "LinkedIn: post a job",
+      "https://business.linkedin.com/hire/post-jobs"
+    ],
+    [
+      "Business.gov.uk: recruit expert talent",
+      "https://www.business.gov.uk/invest-in-uk/support-topics/recruit-expert-talent/"
+    ]
+  ]
+},
  '/guides/hiring-your-first-employee':{
   metaTitle:'Hiring Your First Employee in the UK | Vorlen',
   metaDescription:'Hiring your first employee? Plan the role, salary, recruitment costs and employer responsibilities. Find permanent staff for your UK small business.',
@@ -31,7 +142,7 @@ export const growthPages={
    {title:'What does a permanent recruitment agency cost?',copy:'Vorlen’s standard permanent placement fee is 15% of the agreed first-year salary, subject to written terms. At £40,000 salary that is £6,000 before any applicable VAT. Compare the fee, payment trigger, assessment approach and any agreed rebate or replacement terms, not only the percentage.'}],
   faq:[['Where can I advertise a job in the UK?','Consider your careers page, relevant job boards, professional networks and the government’s employer recruitment support. Choose channels that match the role.'],['What is the difference between a job board and a recruitment agency?','A job board distributes a vacancy; an agency may also source candidates, assess suitability and coordinate introductions under agreed terms.'],['Can a recruitment agency help fill a hard-to-fill vacancy?','Yes, if the role and commercial terms are suitable. A recruiter can review the brief, discuss the candidate market and approach people who may not be actively applying.'],['Can Vorlen recruit just one member of staff?','Yes. You can discuss a single permanent vacancy without building an internal recruitment department.']],
   ctaTitle:'Struggling to fill a vacancy?',ctaCopy:'Tell us what you have tried and which skills you still need. We can discuss a focused permanent search.',ctaLabel:'Get help finding staff',ctaTo:'/contact?reason=employer',
-  related:[['/services/candidate-sourcing','Candidate sourcing services'],['/services/permanent-recruitment','Permanent recruitment'],['/tools/recruitment-fee-calculator','Recruitment fee calculator'],['/guides/hiring-your-first-employee','First employee guide']],
+  related:[['/services/candidate-sourcing','Candidate sourcing services'],['/services/permanent-recruitment','Permanent recruitment'],['/tools/recruitment-fee-calculator','Recruitment fee calculator'],['/guides/hiring-your-first-employee','First employee guide'],['/guides/indeed-linkedin-recruitment-alternatives','Indeed and LinkedIn recruitment alternatives']],
   sources:[['Business.gov.uk: recruiting people for your business','https://www.business.gov.uk/support/employment-skills/recruiting-people-for-your-business/']]
  },
  '/guides/hiring-for-business-growth':{
