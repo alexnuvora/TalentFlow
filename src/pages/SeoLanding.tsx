@@ -11,6 +11,7 @@ import VorlenBrand from '../components/VorlenBrand';
 import DirectoryVerificationBadge from '../components/DirectoryVerificationBadge';
 import GooglePreferredSource from '../components/GooglePreferredSource';
 import {setSeo} from '../lib/seo';
+import {growthPages,growthSchema} from '../lib/growthSeo.mjs';
 import EmployersReference from './EmployersReference';
 import PermanentRecruitmentReference from './PermanentRecruitmentReference';
 import {permanentFaqs,permanentSchema,permanentTitle} from '../lib/permanentRecruitmentSeo.mjs';
@@ -89,7 +90,7 @@ const pages:Record<string,PageConfig>={
   },
   '/services/recruitment-for-smes':{
     eyebrow:'RECRUITMENT FOR SMEs',title:'Hiring support without building a recruitment',accent:'machine.',
-    intro:'Running a small business leaves little time for recruitment. We help you hire permanent staff even if you have no HR team — and we keep it practical.',
+    intro:'Need to hire staff for a small business? Vorlen helps UK startups, SMEs and growing companies find permanent employees, even without an in-house HR team.',
     audience:'For SMEs that want help hiring without taking time away from running the business.',
     points:[['One clear point of work','The vacancy, candidate review, feedback and interviews stay connected in one place.'],['Flexible capacity','Use external recruitment help when you need to hire, rather than carrying a full internal recruitment operation.'],['Human-reviewed introductions','You get candidate context with reasoning, not an unfiltered stream of CVs.'],['Commercial clarity','Terms and fee agreed in writing before introductions begin.']],
     sections:[{title:'Recruitment that works for smaller teams',copy:'Smaller employers need support that is practical rather than process-heavy. Vorlen keeps the structure that makes recruitment good while focusing on the vacancy in front of you.'},{title:'Useful visibility without extra admin',copy:'Feedback, interviews and candidate activity stay organised, so you\'re not reconstructing the process from inbox threads.'}],
@@ -178,6 +179,7 @@ function searchSnippet(value:string,max=155){
   return cut+'…';
 }
 const relatedByPath:Record<string,[string,string][]>= {
+  '/services/recruitment-for-smes':[['/guides/hiring-your-first-employee','Hiring your first employee'],['/guides/find-employees-for-your-business','How to find employees'],['/guides/hiring-for-business-growth','Hiring for business growth'],['/tools/recruitment-fee-calculator','Recruitment fee calculator']],
   "/sectors/transport-logistics-recruitment-cheshire":[["/sectors/hgv-driver-recruitment","HGV driver recruitment"],["/guides/how-to-hire-hgv-drivers","HGV employer hiring guide"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss a logistics vacancy"]],
   "/guides/how-to-hire-hgv-drivers":[["/sectors/hgv-driver-recruitment","Permanent HGV driver recruitment"],["/tools/recruitment-brief-template","Recruitment brief template"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss driver recruitment"]],
   "/tools/recruitment-brief-template":[["/employers","Recruitment for employers"],["/tools/recruitment-fee-calculator","Recruitment fee calculator"],["/contact","Discuss your vacancy"]],
@@ -188,7 +190,7 @@ const relatedByPath:Record<string,[string,string][]>= {
   "/sectors/hgv-driver-recruitment":[["/services/permanent-recruitment","Permanent recruitment"],["/guides/employer-recruitment-questions","Recruitment fees and hiring FAQs"],["/contact","Discuss your driver vacancy"]],
   '/employers':[['/services/permanent-recruitment','Permanent recruitment'],['/guides/employer-recruitment-questions','Employer hiring FAQs'],['/sectors/office-support','Office support recruitment'],['/sectors/industrial','Industrial recruitment'],['/contact','Discuss a vacancy']],
   '/guides/employer-recruitment-questions':[['/services/recruitment-for-smes','Recruitment for SMEs'],['/sectors/engineering','Engineering recruitment'],['/contact','Discuss your vacancy']],
-  '/sectors/engineering':[['/services/permanent-recruitment','Permanent recruitment'],['/locations/manchester','Manchester recruitment'],['/contact','Discuss an engineering vacancy']],
+  '/sectors/engineering':[['/services/permanent-recruitment','Permanent recruitment'],['/locations/manchester','Manchester recruitment'],['/sectors/heating-engineer-recruitment','Gas and heat pump engineer recruitment'],['/contact','Discuss an engineering vacancy']],
   '/sectors/technology':[['/services/permanent-recruitment','Permanent recruitment'],['/locations/manchester','Manchester recruitment'],['/contact','Discuss a technology vacancy']],
   '/sectors/finance-accounting':[['/services/permanent-recruitment','Permanent recruitment'],['/sectors/sales-business-development','Sales recruitment'],['/contact','Discuss a finance vacancy']],
   '/sectors/sales-business-development':[['/services/permanent-recruitment','Permanent recruitment'],['/sectors/finance-accounting','Finance recruitment'],['/contact','Discuss a sales vacancy']],
@@ -231,18 +233,19 @@ function RecruitmentBriefBuilder(){
 
 export default function SeoLanding(){
   const {pathname}=useLocation();
+  const growth=growthPages[pathname];
   const additional=additionalSectors[pathname];
-  const page=additional||pages[pathname]||pages['/employers'];
+  const page=growth||additional||pages[pathname]||pages['/employers'];
   const Icon=iconFor(pathname);
-  const pageTitles:Record<string,string>={"/sectors/transport-logistics-recruitment-cheshire":"Transport & Logistics Recruitment Cheshire | Vorlen","/guides/how-to-hire-hgv-drivers":"How to Hire HGV Drivers: UK Employer Guide | Vorlen","/tools/recruitment-brief-template":"Free Recruitment Brief Template for Employers | Vorlen","/sectors/telesales-recruitment":"Permanent Telesales Recruitment Agency | Vorlen","/sectors/childrens-residential-care-recruitment":"Children's Residential Care Recruitment Agency | Vorlen","/tools/recruitment-fee-calculator":"Recruitment Agency Fee Calculator UK | Vorlen","/sectors/electrical-design-engineer-recruitment":"Electrical Design Engineer Recruitment Agency | Vorlen","/sectors/hgv-driver-recruitment":"Permanent HGV Driver Recruitment Agency | Vorlen",'/our-approach':'How Vorlen Assesses Candidates | Recruitment Methodology','/employers':'UK Permanent Recruitment for Employers | Vorlen','/candidates':'Find Jobs and Apply for Permanent Roles | Vorlen','/partners':'UK Recruitment Partner Network | Vorlen','/services/permanent-recruitment':permanentTitle,'/guides/employer-recruitment-questions':'Recruitment Agency Fees & Hiring FAQs UK | Vorlen','/guides/choosing-a-recruitment-agency':'UK Recruitment Agency Guide: Fees & Shortlists | Vorlen','/services/candidate-sourcing':'Candidate Sourcing Services UK | Vorlen','/services/recruitment-for-smes':'Recruitment for SMEs UK | Vorlen','/sectors/technology':'Technology Recruitment UK | Vorlen','/sectors/sales-business-development':'Sales Recruitment Agency Manchester & UK | Vorlen','/sectors/finance-accounting':'Finance and Accounting Recruitment UK | Vorlen','/sectors/engineering':'Engineering Recruitment Agency Manchester & UK | Vorlen','/locations/manchester':'Manchester Recruitment Agency | Vorlen','/locations/greater-manchester':'Greater Manchester Permanent Recruitment | Vorlen'};
-  const title=additional?.metaTitle||pageTitles[pathname]||`${page.eyebrow.replaceAll('_',' ').replace(/\b\w/g,m=>m.toUpperCase())} | Vorlen`;
+  const pageTitles:Record<string,string>={"/sectors/transport-logistics-recruitment-cheshire":"Transport & Logistics Recruitment Cheshire | Vorlen","/guides/how-to-hire-hgv-drivers":"How to Hire HGV Drivers: UK Employer Guide | Vorlen","/tools/recruitment-brief-template":"Free Recruitment Brief Template for Employers | Vorlen","/sectors/telesales-recruitment":"Permanent Telesales Recruitment Agency | Vorlen","/sectors/childrens-residential-care-recruitment":"Children's Residential Care Recruitment Agency | Vorlen","/tools/recruitment-fee-calculator":"Recruitment Agency Fee Calculator UK | Vorlen","/sectors/electrical-design-engineer-recruitment":"Electrical Design Engineer Recruitment Agency | Vorlen","/sectors/hgv-driver-recruitment":"Permanent HGV Driver Recruitment Agency | Vorlen",'/our-approach':'How Vorlen Assesses Candidates | Recruitment Methodology','/employers':'UK Permanent Recruitment for Employers | Vorlen','/candidates':'Find Jobs and Apply for Permanent Roles | Vorlen','/partners':'UK Recruitment Partner Network | Vorlen','/services/permanent-recruitment':permanentTitle,'/guides/employer-recruitment-questions':'Recruitment Agency Fees & Hiring FAQs UK | Vorlen','/guides/choosing-a-recruitment-agency':'UK Recruitment Agency Guide: Fees & Shortlists | Vorlen','/services/candidate-sourcing':'Candidate Sourcing Services UK | Vorlen','/services/recruitment-for-smes':'Small Business & Startup Recruitment Agency UK | Vorlen','/sectors/technology':'Technology Recruitment UK | Vorlen','/sectors/sales-business-development':'Sales Recruitment Agency Manchester & UK | Vorlen','/sectors/finance-accounting':'Finance and Accounting Recruitment UK | Vorlen','/sectors/engineering':'Engineering Recruitment Agency Manchester & UK | Vorlen','/locations/manchester':'Manchester Recruitment Agency | Vorlen','/locations/greater-manchester':'Greater Manchester Permanent Recruitment | Vorlen'};
+  const title=growth?.metaTitle||additional?.metaTitle||pageTitles[pathname]||`${page.eyebrow.replaceAll('_',' ').replace(/\b\w/g,m=>m.toUpperCase())} | Vorlen`;
   useEffect(()=>{
     const service={'@context':'https://schema.org','@type':'Service',name:page.serviceType||page.eyebrow,serviceType:page.serviceType||page.eyebrow,provider:{'@id':'https://www.vorlen.co.uk/#organization'},areaServed:{'@type':'AdministrativeArea',name:page.area||'United Kingdom'},url:`https://www.vorlen.co.uk${pathname}`,description:page.intro};
     const faq={'@context':'https://schema.org','@type':'FAQPage',mainEntity:page.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))};
     const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Vorlen',item:'https://www.vorlen.co.uk/'},{'@type':'ListItem',position:2,name:page.eyebrow,item:`https://www.vorlen.co.uk${pathname}`}]};
     const primary=(pathname.startsWith("/tools/")||pathname==="/guides/how-to-hire-hgv-drivers") ? {'@context':'https://schema.org','@type':'WebPage',name:title,description:page.intro,url:`https://www.vorlen.co.uk${pathname}`} : service;
-    setSeo({title,description:additional?.metaDescription||searchSnippet(page.intro),path:pathname,jsonLd:additional?additionalSectorSchema(pathname):pathname==='/employers'?employerSchema():pathname==='/services/permanent-recruitment'?permanentSchema():[primary,faq,crumbs]});
-  },[pathname,page,title,additional]);
+    setSeo({title,description:growth?.metaDescription||additional?.metaDescription||searchSnippet(page.intro),path:pathname,jsonLd:growth?growthSchema(pathname):additional?additionalSectorSchema(pathname):pathname==='/employers'?employerSchema():pathname==='/services/permanent-recruitment'?permanentSchema():[primary,faq,crumbs]});
+  },[pathname,page,title,additional,growth]);
 
   if(pathname==='/employers')return <EmployersReference page={page} related={relatedByPath['/employers']}/>;
   if(pathname==='/services/permanent-recruitment')return <PermanentRecruitmentReference page={page} related={relatedByPath[pathname]||[['/services/permanent-recruitment','How we recruit'],['/guides/choosing-a-recruitment-agency','Choosing an agency'],['/services/candidate-sourcing','Candidate sourcing'],['/services/recruitment-for-smes','Recruitment for SMEs'],['/employers','For employers'],['/candidates','For candidates'],['/careers','Careers'],['/contact','Contact']]}/>;
@@ -276,10 +279,11 @@ export default function SeoLanding(){
       {(pathname==="/employers"||pathname==="/services/permanent-recruitment"||pathname==="/guides/employer-recruitment-questions")&&<section className="seo-copy-grid"><article><h2>Prepare your vacancy brief</h2><Link to="/tools/recruitment-brief-template">Free recruitment brief template <ArrowRight size={16}/></Link></article></section>}
       {pathname==="/sectors/hgv-driver-recruitment"&&<section className="seo-copy-grid"><article><h2>Hiring transport office or fleet staff as well?</h2><Link to="/sectors/transport-logistics-recruitment-cheshire">Transport and logistics recruitment in Cheshire <ArrowRight size={16}/></Link></article></section>}
       </div>
+      {growth?.sources?.length>0&&<section className="ve-section"><div className="ve-wrap"><h2>Further guidance for employers</h2>{growth.sources.map(([label,url]:[string,string])=><p key={url}><a href={url}>{label} <ArrowRight size={14}/></a></p>)}</div></section>}
       <section className="ve-section vs-related" data-nav-theme="light"><div className="ve-wrap">
         <p className="ve-eyebrow">Explore Vorlen</p>
         <div>
-          {(additional?.related||relatedByPath[pathname]||[['/services/permanent-recruitment','How we recruit'],['/guides/choosing-a-recruitment-agency','Choosing an agency'],['/services/candidate-sourcing','Candidate sourcing'],['/services/recruitment-for-smes','Recruitment for SMEs'],['/employers','For employers'],['/candidates','For candidates'],['/careers','Careers'],['/contact','Contact']]).map(([to,label])=><Link key={to} to={to}>{label} <ArrowRight size={14}/></Link>)}
+          {(growth?.related||additional?.related||relatedByPath[pathname]||[['/services/permanent-recruitment','How we recruit'],['/guides/choosing-a-recruitment-agency','Choosing an agency'],['/services/candidate-sourcing','Candidate sourcing'],['/services/recruitment-for-smes','Recruitment for SMEs'],['/employers','For employers'],['/candidates','For candidates'],['/careers','Careers'],['/contact','Contact']]).map(([to,label])=><Link key={to} to={to}>{label} <ArrowRight size={14}/></Link>)}
         </div>
       </div></section>
 
