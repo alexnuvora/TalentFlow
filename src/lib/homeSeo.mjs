@@ -19,7 +19,7 @@ homeFaqs.push(
   ['Who makes the final hiring decision?','A recruiter reviews each introduction against the agreed vacancy brief. Candidate details are shared only with an appropriate basis and permission. The employer retains the final hiring decision.']
 );
 export const homeEmployerDetails=[
-    "Vorlen is a UK permanent recruitment agency for employers who need help filling a defined vacancy. As a recruitment consultancy, we tailor our hiring solutions to the requirements of the job, not a generic database search, and agree the commercial terms before sourcing begins.",
+    "Vorlen is a UK permanent recruitment agency for employers who need help filling a defined vacancy. We agree the search criteria and fees with you before approaching candidates.",
     "The process starts with a conversation about the role, workplace, salary, working pattern, essential experience and the outcomes expected from the new hire. We help separate requirements that are genuinely necessary from preferences that can unnecessarily narrow the search.",
     "Once the brief and terms are agreed, the recruiter researches the market, reviews relevant applications and speaks with suitable candidates. An introduction should explain the person's relevant experience, the evidence reviewed and any questions the employer should explore at interview.",
     "Vorlen supports permanent recruitment across the UK, with a Manchester base and searches shaped around the actual workplace and commute. We can discuss engineering, technology, finance, sales, administration and other permanent vacancies where the requirements can be clearly defined.",
