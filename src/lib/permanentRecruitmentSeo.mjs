@@ -22,8 +22,8 @@ export const permanentFaqs=[
   ]
 ];
 export const permanentGuidance=[
-    "A permanent search starts with a vacancy briefing. Vorlen asks about the reason for the hire, the outcomes expected, essential experience, qualifications where relevant, salary, location, working pattern, reporting line and interview process. The brief is confirmed before sourcing begins.",
-    "The recruiter then agrees the search approach and commercial terms in writing. The sourcing plan may combine relevant applications, direct research and professional networks. The aim is to reach people whose experience matches the agreed requirements, not to maximise the number of CVs sent.",
+    "A permanent search starts with a vacancy briefing. Ask your recruitment consultant how they would find and assess people for your particular role. At Vorlen we discuss the reason for the hire, salary, workplace, essential experience and the outcome you expect. We agree the interview process and confirm the brief before sourcing begins.",
+    "Your recruiter agrees the search approach and commercial terms in writing. Depending on the vacancy, we may combine applications with direct research and professional networks. We look for people with relevant experience rather than aiming to send a high number of CVs.",
     "Candidates are reviewed against job-related criteria. The recruiter checks the evidence available, clarifies material gaps where possible and explains why an introduction is being recommended. The employer receives context to support its own interview and selection decision.",
     "Vorlen can coordinate interview arrangements, feedback and communication through the process. Timelines depend on the role, candidate availability, employer response times and the market; no fixed hiring date is promised before those factors are understood.",
     "Fees, payment timing, rebate or replacement provisions and any exclusivity are set out in the agreed terms before work starts. Employers should have a written record of the terms that apply to their vacancy."

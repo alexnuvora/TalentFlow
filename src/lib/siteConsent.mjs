@@ -10,6 +10,7 @@ const paths = new Set(['/', '/about', '/employers', '/our-approach', '/contact',
  '/sectors/hgv-driver-recruitment','/sectors/transport-logistics-recruitment-cheshire','/sectors/telesales-recruitment',
  '/sectors/childrens-residential-care-recruitment','/sectors/electrical-design-engineer-recruitment',
  '/locations/manchester','/locations/greater-manchester','/guides/employer-recruitment-questions',
+ '/guides/hiring-your-first-employee','/guides/find-employees-for-your-business','/guides/indeed-linkedin-recruitment-alternatives','/guides/hiring-for-business-growth','/sectors/heating-engineer-recruitment',
  '/guides/choosing-a-recruitment-agency','/guides/how-to-hire-hgv-drivers','/tools/recruitment-fee-calculator','/tools/recruitment-brief-template']);
 export function analyticsPath(path) {
  if (typeof path !== 'string' || path.length > 160) return '';

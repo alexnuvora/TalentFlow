@@ -8,6 +8,7 @@ import {additionalSectors,additionalSectorSchema} from '../src/lib/additionalSec
 import {prerenderHome} from './prerender-home.mjs';
 import {createPublicPrerenderer} from './prerender-public.mjs';
 import {crawlLinks,crawlDetails,crawlFaqs,guideSlug,guideIntro,guideQuestions,guideChecklist,homeMeta} from './seo-content.mjs';
+import {growthPages,growthSchema} from '../src/lib/growthSeo.mjs';
 import {homeSchema,homeFaqs,homeEmployerDetails} from '../src/lib/homeSeo.mjs';
 import {employerSchema} from '../src/lib/employerSeo.mjs';
 import {permanentSchema,permanentTitle,permanentDescription} from '../src/lib/permanentRecruitmentSeo.mjs';
@@ -135,7 +136,7 @@ const template=await fs.readFile(path.join(dist,'index.html'),'utf8');
 const manifest=JSON.parse(await fs.readFile(path.join(dist,'.vite','manifest.json'),'utf8'));
 const spaTemplate=withRouteStyles(template,manifest,legacyStyleEntries);
 const campaignTemplate=withRouteStyles(template,manifest,campaignStyleEntries);
-await fs.writeFile(path.join(dist,'spa.html'),spaTemplate.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'));
+await fs.writeFile(path.join(dist,'spa.html'),spaTemplate.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,''));
 // These files use the same built SPA bundle; only the initial head differs.
 await fs.mkdir(path.join(dist,'social'),{recursive:true});
 await fs.writeFile(path.join(dist,campaignShareImage.slice(1)),makeReferralLogoPng());
@@ -153,6 +154,7 @@ const homePage={title:homeMeta.title,description:homeMeta.description,jsonLd:hom
 const guideJsonLd={'@context':'https://schema.org','@graph':[{'@type':'Article','@id':`${base}${guideSlug}#article`,headline:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask',description:'A practical guide to choosing a UK recruitment agency, comparing fees, candidate assessment, shortlists and replacement terms.',mainEntityOfPage:`${base}${guideSlug}`,publisher:organization,author:{'@id':`${base}/#organization`}},{'@type':'FAQPage',mainEntity:guideQuestions.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
 
 const staticPages=[
+  ...Object.entries(growthPages).map(([route,page])=>({route,title:page.metaTitle,description:page.metaDescription,lastmod:'',jsonLd:growthSchema(route,base)})),
   ...Object.entries(additionalSectors).map(([route,page])=>({route,title:page.metaTitle,description:page.metaDescription,lastmod:'',jsonLd:additionalSectorSchema(route,base)})),
 {route:"/sectors/transport-logistics-recruitment-cheshire",title:"Transport & Logistics Recruitment Cheshire | Vorlen",description:"Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.",lastmod:'',jsonLd:service("Permanent transport and logistics recruitment in Cheshire","/sectors/transport-logistics-recruitment-cheshire","Permanent transport planners, fleet coordinators and logistics staff for Cheshire employers. Discuss your recruitment brief with Vorlen.","Cheshire, United Kingdom")},
 {route:"/guides/how-to-hire-hgv-drivers",title:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",description:"A practical guide to recruiting permanent HGV drivers, from defining Class 1 or Class 2 roles to interview planning and pre-start checks.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"How to Hire HGV Drivers: UK Employer Guide | Vorlen",url:base+"/guides/how-to-hire-hgv-drivers",about:organization}},
@@ -171,8 +173,8 @@ const staticPages=[
   {route:'/employers',title:'Recruitment Agency for Employers UK | Vorlen',description:'UK recruitment agency for permanent hiring: we take your brief, source the market, screen every candidate ourselves and introduce the people worth your time.',lastmod:'',jsonLd:employerSchema(base)},
   {route:'/candidates',title:'For Candidates | Vorlen Recruitment',description:'Browse permanent opportunities, read what the job actually involves, and apply online. Your application goes to a recruiter, not a queue.',lastmod:'',jsonLd:service('Candidate recruitment services','/candidates','Recruitment services for people exploring permanent opportunities in the United Kingdom.')},
   {route:'/services/permanent-recruitment',title:permanentTitle,description:permanentDescription,lastmod:'',jsonLd:permanentSchema(base)},
-  {route:'/services/candidate-sourcing',title:'Candidate Sourcing Services UK | Vorlen',description:'Proactive candidate sourcing for defined permanent vacancies. We go out and find people, including the ones not actively applying anywhere, then screen before you see them.',lastmod:'',jsonLd:service('Candidate sourcing','/services/candidate-sourcing','Proactive candidate sourcing for defined permanent vacancies, with human screening before client introduction.')},
-  {route:'/services/recruitment-for-smes',title:'SME Recruitment Agency UK | Vorlen',description:'External recruitment capacity for UK SMEs: one good hire at a time, written fee terms, human-reviewed introductions, no fixed overhead.',lastmod:'',jsonLd:service('Recruitment for small and medium-sized businesses','/services/recruitment-for-smes','Permanent recruitment support for small and medium-sized UK employers.')},
+  {route:'/services/candidate-sourcing',title:'Candidate Sourcing Services UK | Vorlen',description:'Focused candidate search for permanent vacancies. Vorlen sources people beyond job adverts and reviews relevant evidence before introducing candidates.',lastmod:'',jsonLd:service('Candidate sourcing','/services/candidate-sourcing','Proactive candidate sourcing for defined permanent vacancies, with human screening before client introduction.')},
+  {route:'/services/recruitment-for-smes',title:'Small Business & Startup Recruitment Agency UK | Vorlen',description:'Recruitment outsourcing for UK small businesses, startups and growing companies. Permanent candidate sourcing, human review and agreed written fees.',lastmod:'',jsonLd:service('Recruitment for small and medium-sized businesses','/services/recruitment-for-smes','Permanent recruitment support for small and medium-sized UK employers.')},
   {route:'/sectors/technology',title:'Technology Recruitment Agency UK & Manchester | Vorlen',description:'Permanent technology recruitment for UK and Manchester employers: software, data, cloud, infrastructure, product and technology leadership roles.',lastmod:'',jsonLd:service('Technology recruitment','/sectors/technology','Permanent technology recruitment for employers hiring software, data, cloud, infrastructure, product and technology leadership talent.')},
   {route:'/sectors/sales-business-development',title:'Sales Recruitment Agency Manchester & UK | Vorlen',description:'Permanent sales and business development recruitment, built around your buyer, deal cycle, territory and package structure.',lastmod:'',jsonLd:service('Sales and business development recruitment','/sectors/sales-business-development','Permanent sales and business development recruitment for UK employers.')},
   {route:'/sectors/finance-accounting',title:'Finance & Accounting Recruitment Agency UK | Vorlen',description:'Permanent finance and accounting recruitment UK-wide, from transactional finance through qualified accountants to finance leadership.',lastmod:'',jsonLd:service('Finance and accounting recruitment','/sectors/finance-accounting','Permanent finance and accounting recruitment for UK employers.')},
@@ -240,12 +242,18 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - Contact: mailto:contact@vorlen.co.uk
 - LinkedIn: https://www.linkedin.com/company/vorlen/\n- Companies House: https://find-and-update.company-information.service.gov.uk/company/17387520
 
+## Recruitment fees and service access
+- Employers can speak to a recruitment consultant about a defined permanent vacancy. Vorlen is an independent recruitment consultancy, not a self-service recruitment software provider.
+- Standard permanent placement fee: 15% of the agreed first-year salary, subject to written terms. For a £40,000 salary this is £6,000 before any applicable VAT.
+- Employer consultations are available by phone or online. The registered office is not a walk-in recruitment location.
+- Vorlen recruits across the UK; it does not supply temporary staff.
+
 ## Important pages
 - [For employers](${base}/employers): permanent recruitment support and employer enquiries.
 - [Permanent recruitment](${base}/services/permanent-recruitment): brief-to-placement service.
-- [Candidate sourcing](${base}/services/candidate-sourcing): proactive sourcing and recruiter-led review.
+- [Candidate sourcing](${base}/services/candidate-sourcing): proactive candidate search, talent sourcing and recruiter-led review, not a self-service CV database.
 - [Candidate assessment methodology](${base}/our-approach): how vacancy criteria, evidence review and human decisions work.
-- [Recruitment for SMEs](${base}/services/recruitment-for-smes): permanent hiring support for small and medium-sized businesses.
+- [Recruitment for SMEs](${base}/services/recruitment-for-smes): permanent hiring support and vacancy-led recruitment outsourcing for small and medium-sized businesses.
 - [Technology recruitment](${base}/sectors/technology): permanent technology roles.
 - [Engineering recruitment](${base}/sectors/engineering): permanent engineering roles.
 - [Office support recruitment](${base}/sectors/office-support): permanent administration and office support roles.
@@ -257,6 +265,7 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - [Greater Manchester](${base}/locations/greater-manchester): regional recruitment support.
 - [Careers](${base}/careers): published opportunities and applications.
 - [Choosing a recruitment agency](${base}/guides/choosing-a-recruitment-agency): employer guide to agency selection and terms.
+- [Employer fees and hiring FAQs](${base}/guides/employer-recruitment-questions): fees, hiring briefs and terms.
 - [Contact](${base}/contact): contact Vorlen.
 - [Privacy](${base}/privacy): privacy information.
 
@@ -270,6 +279,13 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 - [Recruitment brief template](${base}/tools/recruitment-brief-template): Create a free recruitment brief for a permanent vacancy. Set out salary, duties, location, essential skills and interview stages before sourcing.
 
 - [Transport and logistics recruitment in Cheshire](${base}/sectors/transport-logistics-recruitment-cheshire): permanent transport planning, fleet and operations recruitment.
+
+## Guides for new and growing businesses
+- ${base}/guides/hiring-your-first-employee
+- ${base}/guides/find-employees-for-your-business
+- ${base}/guides/indeed-linkedin-recruitment-alternatives
+- ${base}/guides/hiring-for-business-growth
+- ${base}/sectors/heating-engineer-recruitment
 
 ## Vacancy data
 Current public vacancies are listed on the Careers page and published as individual pages. Machine-readable JobPosting data is generated only for published vacancies; talent-pool or register-interest pages are not represented as live jobs.

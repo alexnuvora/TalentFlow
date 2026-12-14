@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {publicJobSlug} from '../../src/lib/publicJobSlug.mjs';
+import {growthPages,growthSchema} from '../../src/lib/growthSeo.mjs';
 import {homeResourceLinks} from '../../src/lib/homeSeo.mjs';
 const base='http://127.0.0.1:4173';
 const fixture=[{id:'bfaa55f4-e1c0-4f5a-a603-6837a94f66cb',slug:'electrical-engineer-manchester',title:'Electrical Engineer',location:'Manchester',employment_type:'permanent',description:'Electrical engineering and design',salary_min:40000,salary_max:50000,pay_interval:'year',application_mode:'apply',commission_text:null,pay_text:null,minimum_remuneration_text:null},{id:'00fa55f4-e1c0-4f5a-a603-6837a94f66cc',slug:'sales-specialist-leeds',title:'Sales Specialist',location:'Leeds',employment_type:'permanent',description:'B2B sales',application_mode:'apply'}];
@@ -11,12 +13,14 @@ async function assertNoOverflow(page,label){
  assert.ok(sizes.content<=sizes.viewport+2,label+' horizontal overflow '+JSON.stringify(sizes));
 }
 async function assertApplicationSpacing(page,width,step){
+ await page.locator('.job-application-form .form-step').waitFor({state:'visible'});
  const layout=await page.locator('.job-application-form').evaluate(form=>{
   const card=form.closest('.job-apply-card').getBoundingClientRect(),intro=form.querySelector('.job-apply-intro h2').getBoundingClientRect(),progress=form.querySelector('.application-progress-v2').getBoundingClientRect(),fieldset=form.querySelector('.form-step'),heading=fieldset.querySelector('.job-step-heading').getBoundingClientRect();
   const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height}};
-  return {card:{left:card.left,right:card.right},introLeft:intro.left,headingLeft:heading.left,headingGap:heading.top-progress.bottom,padding:parseFloat(getComputedStyle(fieldset).paddingLeft),fields:[...fieldset.querySelectorAll('input:not([type=checkbox]),textarea,select,.review-box')].map(rect),actions:[...form.querySelectorAll('.job-form-actions .btn')].map(rect),alerts:[...form.querySelectorAll(':scope > .alert')].map(rect),checkboxes:[...fieldset.querySelectorAll('input[type=checkbox]')].map(rect)};
+  return {card:{left:card.left,right:card.right},introLeft:intro.left,headingLeft:heading.left,headingGap:heading.top-progress.bottom,connected:fieldset.isConnected,padding:parseFloat(getComputedStyle(fieldset).paddingLeft),fields:[...fieldset.querySelectorAll('input:not([type=checkbox]),textarea,select,.review-box')].map(rect),actions:[...form.querySelectorAll('.job-form-actions .btn')].map(rect),alerts:[...form.querySelectorAll(':scope > .alert')].map(rect),checkboxes:[...fieldset.querySelectorAll('input[type=checkbox]')].map(rect)};
  });
  const inset=width<=560?20:24;
+ assert.ok(layout.connected,'Step '+step+' fieldset must be attached at '+width);
  assert.equal(layout.padding,inset,'Step '+step+' inner padding '+width);
  assert.ok(Math.abs(layout.headingLeft-layout.introLeft)<=1,'Step heading aligns with card intro '+width);
  assert.ok(layout.headingGap>=16,'Step heading spaced from progress '+width);
@@ -126,7 +130,7 @@ try{
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.ve-step').count(),4);
    assert.equal(await page.locator('.ve-resource').count(),2);
-   assert.equal(await page.locator('.ve-faq-list details').count(),6);
+   assert.equal(await page.locator('.ve-faq-list details').count(),7);
    assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-fee-calculator"]').count(),1);
    assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-brief-template"]').count(),1);
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
@@ -265,12 +269,19 @@ try{
    await page.screenshot({path:'homepage-qa/contact-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'JavaScript errors '+width);
    if(width===390||width===1440){
-    for(const path of ["/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment","/sectors/hgv-driver-recruitment","/candidates","/guides/choosing-a-recruitment-agency","/guides/employer-recruitment-questions","/services/candidate-sourcing","/services/recruitment-for-smes","/sectors/technology","/sectors/sales-business-development","/sectors/finance-accounting","/sectors/engineering","/partners","/locations/manchester","/locations/greater-manchester","/our-approach"]){
+    for(const path of [...Object.keys(growthPages),"/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment","/sectors/hgv-driver-recruitment","/candidates","/guides/choosing-a-recruitment-agency","/guides/employer-recruitment-questions","/services/candidate-sourcing","/services/recruitment-for-smes","/sectors/technology","/sectors/sales-business-development","/sectors/finance-accounting","/sectors/engineering","/partners","/locations/manchester","/locations/greater-manchester","/our-approach"]){
      await page.goto(base+path,{waitUntil:'domcontentloaded'});
      await page.locator('.vs-page h1').waitFor();
      await assertNoOverflow(page,path+' '+width);
      assert.equal(await page.locator('h1').count(),1,path);
      assert.equal(await page.locator('.vh-footer-shell').count(),1,path+' footer');
+     if(growthPages[path]){
+      await page.locator('#page-jsonld').waitFor({state:'attached'});
+      assert.deepEqual(JSON.parse(await page.locator('#page-jsonld').textContent()),growthSchema(path));
+      assert.equal(await page.locator('main .ve-hero a[href="/contact?reason=employer"]').count(),1);
+      assert.equal(await page.locator('main .vs-faq details').count(),growthPages[path].faq.length);
+      assert.equal(await page.locator('main .ve-hero a[href="/tools/recruitment-brief-template"]').count(),1);
+     }
      if(path==='/tools/recruitment-fee-calculator'){await page.locator('#fee-salary').fill('50000');await page.locator('#fee-compare').fill('20');assert.match(await page.locator('.fee-result-vorlen').textContent(),/7,500/);}
      if(path==='/tools/recruitment-brief-template'){await page.locator('#brief-title').fill('Test engineer');assert.match(await page.locator('#brief-output').inputValue(),/Test engineer/);}
      const faq=page.locator('.vs-faq details').first();await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
@@ -300,7 +311,13 @@ try{
     assert.deepEqual(errors,[],'public document and authentication route errors '+width);
    }
    if(width===390||width===1440){
+    // Exercise legacy URL compatibility separately from layout measurement. The legacy
+    // route triggers a second async job load on canonical navigation, which can detach
+    // a fieldset between locator resolution and computed-style measurement.
+    const canonicalJobUrl=base+'/careers/'+publicJobSlug(fixture[0]);
     await page.goto(base+'/careers/electrical-engineer-manchester',{waitUntil:'domcontentloaded'});
+    await page.waitForURL(canonicalJobUrl);
+    await page.goto(canonicalJobUrl,{waitUntil:'load'});
     await page.locator('.vs-job h1').waitFor();
     assert.match(await page.locator('.vs-job h1').textContent(),/Electrical Engineer/);
     await assertNoOverflow(page,'job detail '+width);
