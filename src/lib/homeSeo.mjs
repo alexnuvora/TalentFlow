@@ -1,4 +1,5 @@
 // One source of truth for visible homepage answers and the crawler schema.
+import {growthLinks} from './growthSeo.mjs';
 export const homeMeta={
   title:'Vorlen | UK Permanent Recruitment Agency for Employers',
   description:'UK permanent recruitment for employers. Vorlen sources and screens candidates against your brief, with fees agreed in writing before the search begins.',
@@ -27,6 +28,7 @@ export const homeEmployerDetails=[
     "If you are considering an external recruiter, start with one vacancy. Tell us the job title, location, salary range and the experience that matters most. We will discuss whether Vorlen can help and confirm any fee and terms in writing before work starts."
 ];
 export const homeResourceLinks=[
+  ...growthLinks,
   ["/sectors/transport-logistics-recruitment-cheshire","Transport and logistics recruitment in Cheshire"],
   ["/guides/how-to-hire-hgv-drivers","How to hire HGV drivers"],
   ["/tools/recruitment-brief-template","Recruitment brief template"],
