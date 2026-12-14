@@ -282,6 +282,7 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 ## Guides for new and growing businesses
 - ${base}/guides/hiring-your-first-employee
 - ${base}/guides/find-employees-for-your-business
+- ${base}/guides/indeed-linkedin-recruitment-alternatives
 - ${base}/guides/hiring-for-business-growth
 - ${base}/sectors/heating-engineer-recruitment
 
