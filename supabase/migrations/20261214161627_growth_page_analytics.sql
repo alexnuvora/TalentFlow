@@ -1,4 +1,4 @@
--- Add the four public employer resources to the existing consented analytics allowlist only.
+-- Add the five public employer resources to the existing consented analytics allowlist only.
 create or replace function public.record_site_analytics(p_page text, p_source text, p_event text)
  returns void
  language plpgsql
@@ -13,7 +13,7 @@ begin
  '/sectors/childrens-residential-care-recruitment','/sectors/electrical-design-engineer-recruitment',
  '/locations/manchester','/locations/greater-manchester','/guides/employer-recruitment-questions',
  '/guides/choosing-a-recruitment-agency','/guides/how-to-hire-hgv-drivers','/tools/recruitment-fee-calculator',
- '/guides/hiring-your-first-employee','/guides/find-employees-for-your-business','/guides/hiring-for-business-growth','/sectors/heating-engineer-recruitment',
+ '/guides/hiring-your-first-employee','/guides/find-employees-for-your-business','/guides/indeed-linkedin-recruitment-alternatives','/guides/hiring-for-business-growth','/sectors/heating-engineer-recruitment',
  '/tools/recruitment-brief-template','/careers/opportunity','/campaign/opportunity') then
    raise exception 'Invalid public page';
  end if;
