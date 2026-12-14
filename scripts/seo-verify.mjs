@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
+import {growthPages,growthSchema} from '../src/lib/growthSeo.mjs';
 import {publicJobSlug} from '../src/lib/publicJobSlug.mjs';
 import {routeStyles,legacyStyleEntries,campaignStyleEntries} from './route-styles.mjs';
 
@@ -64,6 +65,26 @@ for (const route of publicRoutes) {
   assert.match(html, /<main\b[^>]*>/, 'Missing crawlable main: ' + route);
   assert.ok(html.includes('application/ld+json'), 'Missing structured data: '+route);
   assert.ok(!/<meta name="robots" content="noindex/i.test(html), 'Public route noindexed: ' + route);
+}
+// Validate the actual compiled HTML, not just the content configuration.
+const normalizeCopy=value=>String(value).replace(/<[^>]+>/g,' ').replace(/&#x27;|&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+for(const [route,page] of Object.entries(growthPages)){
+ const html=await read(route.slice(1)+'/index.html');
+ const main=html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0]||'';
+ const visible=normalizeCopy(main);
+ for(const section of page.sections){
+  assert.ok(visible.includes(normalizeCopy(section.title)),route+' missing editorial heading');
+  for(const paragraph of section.copy.split('\n\n'))assert.ok(visible.includes(normalizeCopy(paragraph)),route+' missing editorial paragraph');
+ }
+ for(const [q,a] of page.faq) {
+  assert.ok(visible.includes(normalizeCopy(q)),route+' missing FAQ question');
+  assert.ok(visible.includes(normalizeCopy(a)),route+' missing FAQ answer');
+ }
+ const schema=JSON.parse(html.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.deepEqual(schema,growthSchema(route,base),route+' structured data mismatch');
+ assert.ok(main.includes('href="/contact?reason=employer"'),route+' missing employer enquiry link');
+ for(const [,url] of page.sources)assert.ok(main.includes('href="'+url.replace(/&/g,'&amp;')+'"'),route+' missing source link');
+ assert.ok(llms.includes(base+route),route+' missing discovery reference');
 }
 // Campaign previews must remain separate from indexable pages and retain the SPA bundle.
 const referralLogo=await readFile(new URL('social/vorlen-referral-logo.png',root));
