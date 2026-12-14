@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {publicJobSlug} from '../../src/lib/publicJobSlug.mjs';
 import {growthPages,growthSchema} from '../../src/lib/growthSeo.mjs';
 import {homeResourceLinks} from '../../src/lib/homeSeo.mjs';
 const base='http://127.0.0.1:4173';
@@ -12,12 +13,14 @@ async function assertNoOverflow(page,label){
  assert.ok(sizes.content<=sizes.viewport+2,label+' horizontal overflow '+JSON.stringify(sizes));
 }
 async function assertApplicationSpacing(page,width,step){
+ await page.locator('.job-application-form .form-step').waitFor({state:'visible'});
  const layout=await page.locator('.job-application-form').evaluate(form=>{
   const card=form.closest('.job-apply-card').getBoundingClientRect(),intro=form.querySelector('.job-apply-intro h2').getBoundingClientRect(),progress=form.querySelector('.application-progress-v2').getBoundingClientRect(),fieldset=form.querySelector('.form-step'),heading=fieldset.querySelector('.job-step-heading').getBoundingClientRect();
   const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height}};
-  return {card:{left:card.left,right:card.right},introLeft:intro.left,headingLeft:heading.left,headingGap:heading.top-progress.bottom,padding:parseFloat(getComputedStyle(fieldset).paddingLeft),fields:[...fieldset.querySelectorAll('input:not([type=checkbox]),textarea,select,.review-box')].map(rect),actions:[...form.querySelectorAll('.job-form-actions .btn')].map(rect),alerts:[...form.querySelectorAll(':scope > .alert')].map(rect),checkboxes:[...fieldset.querySelectorAll('input[type=checkbox]')].map(rect)};
+  return {card:{left:card.left,right:card.right},introLeft:intro.left,headingLeft:heading.left,headingGap:heading.top-progress.bottom,connected:fieldset.isConnected,padding:parseFloat(getComputedStyle(fieldset).paddingLeft),fields:[...fieldset.querySelectorAll('input:not([type=checkbox]),textarea,select,.review-box')].map(rect),actions:[...form.querySelectorAll('.job-form-actions .btn')].map(rect),alerts:[...form.querySelectorAll(':scope > .alert')].map(rect),checkboxes:[...fieldset.querySelectorAll('input[type=checkbox]')].map(rect)};
  });
  const inset=width<=560?20:24;
+ assert.ok(layout.connected,'Step '+step+' fieldset must be attached at '+width);
  assert.equal(layout.padding,inset,'Step '+step+' inner padding '+width);
  assert.ok(Math.abs(layout.headingLeft-layout.introLeft)<=1,'Step heading aligns with card intro '+width);
  assert.ok(layout.headingGap>=16,'Step heading spaced from progress '+width);
@@ -308,7 +311,13 @@ try{
     assert.deepEqual(errors,[],'public document and authentication route errors '+width);
    }
    if(width===390||width===1440){
+    // Exercise legacy URL compatibility separately from layout measurement. The legacy
+    // route triggers a second async job load on canonical navigation, which can detach
+    // a fieldset between locator resolution and computed-style measurement.
+    const canonicalJobUrl=base+'/careers/'+publicJobSlug(fixture[0]);
     await page.goto(base+'/careers/electrical-engineer-manchester',{waitUntil:'domcontentloaded'});
+    await page.waitForURL(canonicalJobUrl);
+    await page.goto(canonicalJobUrl,{waitUntil:'load'});
     await page.locator('.vs-job h1').waitFor();
     assert.match(await page.locator('.vs-job h1').textContent(),/Electrical Engineer/);
     await assertNoOverflow(page,'job detail '+width);
