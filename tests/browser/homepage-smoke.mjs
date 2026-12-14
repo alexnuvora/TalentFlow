@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {growthPages,growthSchema} from '../../src/lib/growthSeo.mjs';
 import {homeResourceLinks} from '../../src/lib/homeSeo.mjs';
 const base='http://127.0.0.1:4173';
 const fixture=[{id:'bfaa55f4-e1c0-4f5a-a603-6837a94f66cb',slug:'electrical-engineer-manchester',title:'Electrical Engineer',location:'Manchester',employment_type:'permanent',description:'Electrical engineering and design',salary_min:40000,salary_max:50000,pay_interval:'year',application_mode:'apply',commission_text:null,pay_text:null,minimum_remuneration_text:null},{id:'00fa55f4-e1c0-4f5a-a603-6837a94f66cc',slug:'sales-specialist-leeds',title:'Sales Specialist',location:'Leeds',employment_type:'permanent',description:'B2B sales',application_mode:'apply'}];
@@ -265,12 +266,19 @@ try{
    await page.screenshot({path:'homepage-qa/contact-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'JavaScript errors '+width);
    if(width===390||width===1440){
-    for(const path of ["/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment","/sectors/hgv-driver-recruitment","/candidates","/guides/choosing-a-recruitment-agency","/guides/employer-recruitment-questions","/services/candidate-sourcing","/services/recruitment-for-smes","/sectors/technology","/sectors/sales-business-development","/sectors/finance-accounting","/sectors/engineering","/partners","/locations/manchester","/locations/greater-manchester","/our-approach"]){
+    for(const path of [...Object.keys(growthPages),"/sectors/transport-logistics-recruitment-cheshire","/guides/how-to-hire-hgv-drivers","/tools/recruitment-brief-template","/sectors/telesales-recruitment","/sectors/childrens-residential-care-recruitment","/tools/recruitment-fee-calculator","/sectors/electrical-design-engineer-recruitment","/sectors/hgv-driver-recruitment","/candidates","/guides/choosing-a-recruitment-agency","/guides/employer-recruitment-questions","/services/candidate-sourcing","/services/recruitment-for-smes","/sectors/technology","/sectors/sales-business-development","/sectors/finance-accounting","/sectors/engineering","/partners","/locations/manchester","/locations/greater-manchester","/our-approach"]){
      await page.goto(base+path,{waitUntil:'domcontentloaded'});
      await page.locator('.vs-page h1').waitFor();
      await assertNoOverflow(page,path+' '+width);
      assert.equal(await page.locator('h1').count(),1,path);
      assert.equal(await page.locator('.vh-footer-shell').count(),1,path+' footer');
+     if(growthPages[path]){
+      await page.locator('#page-jsonld').waitFor({state:'attached'});
+      assert.deepEqual(JSON.parse(await page.locator('#page-jsonld').textContent()),growthSchema(path));
+      assert.equal(await page.locator('main .ve-hero a[href="/contact?reason=employer"]').count(),1);
+      assert.equal(await page.locator('main .vs-faq details').count(),growthPages[path].faq.length);
+      assert.equal(await page.locator('main .ve-hero a[href="/tools/recruitment-brief-template"]').count(),1);
+     }
      if(path==='/tools/recruitment-fee-calculator'){await page.locator('#fee-salary').fill('50000');await page.locator('#fee-compare').fill('20');assert.match(await page.locator('.fee-result-vorlen').textContent(),/7,500/);}
      if(path==='/tools/recruitment-brief-template'){await page.locator('#brief-title').fill('Test engineer');assert.match(await page.locator('#brief-output').inputValue(),/Test engineer/);}
      const faq=page.locator('.vs-faq details').first();await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
