@@ -86,6 +86,16 @@ for(const [route,page] of Object.entries(growthPages)){
  for(const [,url] of page.sources)assert.ok(main.includes('href="'+url.replace(/&/g,'&amp;')+'"'),route+' missing source link');
  assert.ok(llms.includes(base+route),route+' missing discovery reference');
 }
+// Homepage uses a distinct, crawler-compatible logo-only social card.
+const homepageShare=await read('index.html');
+assert.ok(homepageShare.includes('property="og:image" content="'+base+'/social/vorlen-home-logo.png"'));
+assert.ok(homepageShare.includes('name="twitter:image" content="'+base+'/social/vorlen-home-logo.png"'));
+assert.ok(homepageShare.includes('property="og:image:alt" content="Vorlen logo"'));
+assert.equal((homepageShare.match(/property="og:image"/g)||[]).length,1);
+const homeLogo=await readFile(new URL('social/vorlen-home-logo.png',root));
+assert.equal(homeLogo.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+assert.equal(homeLogo.readUInt32BE(16),1200);
+assert.equal(homeLogo.readUInt32BE(20),630);
 // Campaign previews must remain separate from indexable pages and retain the SPA bundle.
 const referralLogo=await readFile(new URL('social/vorlen-referral-logo.png',root));
 assert.equal(referralLogo.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Referral logo must be a valid PNG');
