@@ -2,3 +2,10 @@
 .vorlen-home .vh-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .vorlen-home .vh-hero-actions .vh-btn{min-height:48px}
 @media (max-width:850px){.vorlen-home .vh-hero-actions{margin-top:18px}.vorlen-home .vh-hero-actions .vh-btn{flex:1 1 220px;justify-content:center}}
+
+/* On desktop widths the hero copy and the search box are both absolutely positioned. The hero was too short, so the
+   action buttons sat underneath the search box and could not be seen or clicked. Give the hero the height it needs. */
+@media (min-width:851px){.vorlen-home .vh-hero{height:calc(445 * var(--u) + 84px);min-height:560px}}
+.vorlen-home .vh-hero-fee{display:block;margin-top:10px;font-weight:700;color:var(--lime)}
+.vorlen-home .vh-hire-card .vh-hire-fee{font-size:calc(13 * var(--u));font-weight:700;color:var(--green)}
+@media (max-width:850px){.vorlen-home .vh-hire-card .vh-hire-fee{grid-column:2}}
