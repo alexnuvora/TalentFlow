@@ -32,7 +32,7 @@ async function assertApplicationSpacing(page,width,step){
  await assertNoOverflow(page,'application step '+step+' '+width);
 }
 async function setup(width,height){
- const context=await browser.newContext({viewport:{width,height},isMobile:width<=430,hasTouch:width<=430,deviceScaleFactor:1});
+ const context=await browser.newContext({viewport:{width,height},isMobile:width<=430,hasTouch:width<=430||width===980,deviceScaleFactor:1});
  const page=await context.newPage(),errors=[],homepageRequests=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://vorlen-test.invalid/**',async route=>{
@@ -60,10 +60,27 @@ async function setup(width,height){
  return {context,page,errors};
 }
 try{
+ // Desktop mode on a phone should keep desktop navigation.
+ {
+  const {context,page}=await setup(980,1700);
+  try{
+   await assertNoOverflow(page,'wide touch portrait');
+   assert.ok(await page.locator('.vh-nav').isVisible());
+   await page.getByRole('link',{name:'Find candidates',exact:true}).click();
+   assert.ok(await page.locator('#review input[name="role"]').evaluate(el=>el===document.activeElement));
+   await page.waitForFunction(()=>document.querySelector('#review').getBoundingClientRect().top>=72 && document.querySelector('#review').getBoundingClientRect().top<140);
+  }finally{await context.close()}
+ }
  for(const [width,height] of [[320,740],[390,844],[768,1024],[1024,768],[1440,900]]){
   const {context,page,errors}=await setup(width,height);
   try{
    await assertNoOverflow(page,'home '+width);
+   const bounds=await page.locator('.hiring-hero').evaluate(hero=>{
+    const rect=selector=>hero.querySelector(selector).getBoundingClientRect();
+    return {copy:rect('.vh-hero-copy').bottom,review:rect('#review').top,image:rect('img.vh-hero-photo').bottom};
+   });
+   assert.ok(bounds.copy<=bounds.review,'Review must clear the headline and actions');
+   assert.ok(bounds.image-bounds.review<50,'Review must leave the photo visible');
    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>/\/src\/lib\/supabase\.ts|\/assets\/supabase-[^/]+\.js|\/src\/components\/LegacyRouteStyles\.tsx/.test(e.name))),false,'signed-out homepage must not load workspace SDK or legacy styles');
    const columns=await page.locator('.vh-sectors').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
    assert.equal(columns,width<=480?2:width<=850?3:6,'sector grid '+width);

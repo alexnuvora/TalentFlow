@@ -1,11 +1,60 @@
-/* Employer-first hero actions. Kept separate so vorlen-home-reference.css is untouched. */
+/* Keep the photograph and text in one surface. The form sits below both. */
+.vorlen-home .vh-hero.hiring-hero{height:auto;min-height:0;padding:0 0 4px;background:#f8f6f1;overflow:visible}
+.vorlen-home .hiring-hero:before,.vorlen-home .hiring-hero:after{display:none}
+.vorlen-home .hiring-photo{isolation:isolate;position:relative;overflow:hidden;background:#053926;padding:clamp(108px,8.6vw,154px) 0 82px}
+.vorlen-home .hiring-photo img.vh-hero-photo{width:100%;height:100%;opacity:1;object-fit:cover;object-position:62% 36%;inset:0}
+.vorlen-home .hiring-photo:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#043726 1%,rgba(4,55,38,.94) 28%,rgba(4,55,38,.74) 43%,transparent 62%),linear-gradient(0deg,#03191061,transparent 35%)}
+.vorlen-home .hiring-photo .vh-wrap.hiring-inner{height:auto;display:block}
+.vorlen-home .hiring-inner .vh-hero-copy{position:static;transform:none;padding:0;width:51%;max-width:700px}
+.vorlen-home .hiring-inner .vh-hero-copy h1{font-size:clamp(37px,4.15vw,76px);letter-spacing:-.047em;line-height:1.01;margin:16px 0}
+.vorlen-home .hiring-inner .vh-hero-copy p{font-size:clamp(16px,1.25vw,21px);line-height:1.45;max-width:39ch;margin:0}
+.vorlen-home .hiring-inner .vh-hero-copy .vh-hero-fee{color:#c4ef43;font-weight:700;margin-top:10px;font-size:clamp(15px,1.05vw,19px);max-width:none}
 .vorlen-home .vh-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-.vorlen-home .vh-hero-actions .vh-btn{min-height:48px}
-@media (max-width:850px){.vorlen-home .vh-hero-actions{margin-top:18px}.vorlen-home .vh-hero-actions .vh-btn{flex:1 1 220px;justify-content:center}}
-
-/* On desktop widths the hero copy and the search box are both absolutely positioned. The hero was too short, so the
-   action buttons sat underneath the search box and could not be seen or clicked. Give the hero the height it needs. */
-@media (min-width:851px){.vorlen-home .vh-hero{height:calc(445 * var(--u) + 44px);min-height:520px}}
-.vorlen-home .vh-hero-fee{display:block;margin-top:10px;font-weight:700;color:var(--lime)}
-.vorlen-home .vh-hire-card .vh-hire-fee{font-size:calc(13 * var(--u));font-weight:700;color:var(--green)}
-@media (max-width:850px){.vorlen-home .vh-hire-card .vh-hire-fee{grid-column:2}}
+.vorlen-home .vh-hero-actions .vh-btn{min-height:48px;font-size:15px;padding:0 18px}
+.vorlen-home .hiring-inner .hiring-jobs{display:inline-block;color:white;font-size:15px;text-decoration:underline;text-underline-offset:4px;margin-top:16px}
+.vorlen-home .hiring-hero .vh-wrap.hiring-band{position:relative;height:auto;margin-top:-41px;display:block}
+.vorlen-home .hiring-band .vl-review{border:1px solid #dbe3da;border-top:4px solid #b5df42;background:white;padding:clamp(18px,2vw,32px);border-radius:13px;box-shadow:0 9px 26px #05312110}
+.vorlen-home .hiring-band .vl-review h2{font-size:clamp(23px,2vw,34px);display:inline;margin-right:18px}
+.vorlen-home .hiring-band .vl-review p{display:inline-block;max-width:none;margin:5px 0 0}
+.vorlen-home .hiring-band form{grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;margin-top:18px;gap:12px}
+.vorlen-home .hiring-band form button{grid-column:5;grid-row:1;min-height:45px;padding:0 18px}
+.vorlen-home .hiring-band .vl-review:focus-within{border-top-color:#247751}
+.vorlen-home .hiring-band input:focus-visible{outline:2px solid #247751;outline-offset:1px}
+.vorlen-home .hiring-example{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:clamp(18px,2vw,36px);padding:36px 0;color:#073b2a}
+.vorlen-home .hiring-example h2{font-size:clamp(20px,1.6vw,30px);margin:8px 0 0;letter-spacing:-.035em;line-height:1.1}
+.vorlen-home .hiring-example p{font-size:clamp(15px,1vw,18px);line-height:1.45;color:#3a5149;margin:6px 0 0}
+.vorlen-home .hiring-example strong,.vorlen-home .hiring-example a{display:flex;align-items:center;gap:7px;font-size:16px}
+.vorlen-home .hiring-example a{font-weight:700;max-width:165px}
+.vorlen-home .hiring-example .vh-icon{width:18px;height:18px;flex:none}
+@media(max-width:960px){
+ .vorlen-home .hiring-example{grid-template-columns:1fr 1fr 1fr}
+ .vorlen-home .hiring-example a{max-width:none;grid-column:1/-1}
+ .vorlen-home .hiring-band form{grid-template-columns:1fr 1fr}
+ .vorlen-home .hiring-band form button{grid-column:1/-1;grid-row:auto}
+}
+@media(max-width:850px){
+ .vorlen-home .hiring-inner .vh-hero-copy{width:64%}
+ .vorlen-home .hiring-photo:before{background:linear-gradient(90deg,#043726 3%,#043726eb 37%,#04372688 64%,transparent 85%)}
+ .vorlen-home .hiring-photo{padding:94px 0 68px}
+ .vorlen-home .hiring-inner .vh-hero-copy h1{font-size:clamp(32px,5.5vw,54px)}
+ .vorlen-home .hiring-example{grid-template-columns:1fr;gap:16px;padding:26px 0}
+ .vorlen-home .hiring-band form{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:660px){
+ .vorlen-home .hiring-photo{padding:0 0 62px}
+ .vorlen-home .hiring-photo picture{display:block;position:relative;height:clamp(195px,54vw,275px);z-index:-2}
+ .vorlen-home .hiring-photo img.vh-hero-photo{object-position:65% 30%}
+ .vorlen-home .hiring-photo:before{background:linear-gradient(180deg,#001f1573,transparent 33%,transparent 55%,#053926 100%);height:clamp(195px,54vw,275px)}
+ .vorlen-home .hiring-inner .vh-hero-copy{width:100%}
+ .vorlen-home .hiring-inner .vh-hero-copy h1{margin:10px 0 12px;font-size:clamp(31px,8.9vw,46px)}
+ .vorlen-home .vh-hero-actions{gap:8px;margin-top:16px}
+ .vorlen-home .vh-hero-actions .vh-btn{flex:auto;font-size:14px;padding:0 10px}
+ .vorlen-home .hiring-band .vl-review{padding:16px}
+ .vorlen-home .hiring-band form{gap:12px 10px}
+ .vorlen-home .hiring-band form label:nth-child(n+3){grid-column:1/-1}
+ .vorlen-home .hiring-band .vl-review h2{display:block;margin:0}
+}
+@media(max-width:370px){
+ .vorlen-home .hiring-band form{grid-template-columns:1fr}
+ .vorlen-home .vh-hero-actions .vh-btn{width:100%}
+}
