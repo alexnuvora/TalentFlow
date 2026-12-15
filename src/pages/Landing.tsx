@@ -71,11 +71,24 @@ export default function Landing({mobileHeroSrc,initialJobs}:{mobileHeroSrc?:stri
   return <div className="vorlen-home">
     <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
-      <section data-nav-theme="dark" className="vh-hero vl-intro" aria-labelledby="home-title"><picture>{mobileHeroSrc&&<source data-inline-mobile-hero="true" media="(max-width: 850px)" srcSet={mobileHeroSrc}/>}<source media="(max-width: 850px)" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="480px"/><img className="vh-hero-photo" width={960} height={480} src="/images/vorlen-hero-colleague.webp" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="100vw" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/></picture><div className="vh-wrap vl-inner">
-        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Plenty of CVs. <span>Who fits the job?</span></h1><p>We check experience, pay expectations and availability before introducing candidates for permanent roles.<span className="vh-hero-fee">15% standard fee, agreed in writing before work starts.</span></p><div className="vh-hero-actions"><Link className="vh-btn vh-btn-lime" to="/employers">Hire talent <ArrowRight {...iconProps}/></Link><Link className="vh-btn vh-btn-outline" to="/tools/recruitment-fee-calculator">Calculate fees <ArrowRight {...iconProps}/></Link></div><Link style={{display:"inline-block",color:"white",textDecoration:"underline",marginTop:14}} to="/careers">Browse live jobs</Link></div>
-        <VacancyReview/>
-      </div></section>
-      <section className="vh-wrap vl-proof" data-nav-theme="light" aria-label="Example candidate introduction"><div><div className="vh-eyebrow">Illustrative shortlist</div><h2>What would you know before an interview?</h2><Link to="/employers">How we assess candidates →</Link></div><div><p><strong>Example brief</strong> · Electrical maintenance engineer, Rochdale, 6am start.</p><p><strong>Evidence</strong> · The applicant described tracing an intermittent fault on a packing line. They can travel for the early shift and their salary expectations fit the range.</p><p><strong>Still to check</strong> · They worked alongside a controls engineer. Ask which faults they diagnosed independently.</p></div></section>
+      <section data-nav-theme="dark" className="vh-hero hiring-hero" aria-labelledby="home-title"><div className="hiring-photo"><picture>{mobileHeroSrc&&<source data-inline-mobile-hero="true" media="(max-width: 850px)" srcSet={mobileHeroSrc}/>}<source media="(max-width: 850px)" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="480px"/><img className="vh-hero-photo" width={960} height={480} src="/images/vorlen-hero-colleague.webp" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="100vw" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/></picture><div className="vh-wrap hiring-inner">
+        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Struggling to find <span>the right people?</span></h1>
+          <p>We source, screen and introduce candidates for permanent roles across the UK.</p>
+          <p className="vh-hero-fee">15% standard placement fee. Agreed upfront.</p>
+          <div className="vh-hero-actions"><a className="vh-btn vh-btn-lime" href="#review" onClick={e=>{
+            const field=document.querySelector<HTMLInputElement>('#review input[name="role"]');
+            if(field){e.preventDefault();field.focus({preventScroll:true});document.getElementById('review')?.scrollIntoView({block:'start'})}
+          }}>Find candidates <ArrowRight {...iconProps}/></a><Link className="vh-btn vh-btn-outline" to="/tools/recruitment-fee-calculator">Calculate fees <ArrowRight {...iconProps}/></Link></div>
+          <Link className="hiring-jobs" to="/careers">Browse live jobs</Link>
+        </div></div></div>
+        <div className="vh-wrap hiring-band"><VacancyReview/></div>
+      </section>
+      <section className="vh-wrap hiring-example" data-nav-theme="light" aria-label="Illustrative shortlist">
+        <div><div className="vh-eyebrow">Example shortlist</div><h2>Maintenance engineer</h2><p>Rochdale · 6am start</p></div>
+        <div><strong><Check {...iconProps}/> Screening notes</strong><p>Can reach the site for 6am. Diagnosed a recurring fault on a packing line.</p></div>
+        <div><strong><Search {...iconProps}/> Interview question</strong><p>Which faults did you fix yourself, and when did you need a controls engineer?</p></div>
+        <Link to="/employers">How we assess candidates <ArrowRight {...iconProps}/></Link>
+      </section>
       <HomepageSpecialisms/>
       <div className="vh-wrap vl-jobs"><form className="vh-search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
           <div className="vh-search-fields">

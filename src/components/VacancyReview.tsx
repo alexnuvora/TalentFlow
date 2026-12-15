@@ -39,18 +39,18 @@ export default function VacancyReview(){
   finally{lock.current=false;setBusy(false)}
  }
  return <section className="vl-review" data-nav-theme="dark" id="review" aria-labelledby="review-title">
-  <h2 id="review-title">{receipt?'Request received':'Free vacancy review'}</h2>
+  <h2 id="review-title">{receipt?'Request received':'Who are you looking to hire?'}</h2>
   {receipt?<p role="status">We’ll reply by email about your role. Your reference is {receipt.slice(0,8)}.</p>:<>
-  <p>We’ll email you what to clarify in your advert and which skills to check first. No obligation to recruit with us.</p>
+  <p>Get a free vacancy review by email. No obligation.</p>
   <form onSubmit={submit} onInput={journey.start} onInvalid={journey.invalid} aria-label="Request a vacancy review">
-   <label>Job title<input name="role" placeholder="Maintenance engineer" required minLength={2} maxLength={140}/></label>
+   <label>Job title<input name="role" placeholder="e.g. Engineer" required minLength={2} maxLength={140}/></label>
    <label>Location<input name="place" placeholder="Town or remote" required minLength={2} maxLength={120}/></label>
    <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={120}/></label>
    <label>Work email<input name="email" autoComplete="email" type="email" required maxLength={250}/></label>
    <input name="website" hidden tabIndex={-1} autoComplete="off"/>
    {mounted&&blocked&&<small>{enquiryPreviewNotice}</small>}
    {error&&<small role="alert">{error}</small>}
-   <button type="submit" disabled={busy||blocked}>{busy?'Sending…':'Request my review'} <ArrowRight size={18} aria-hidden="true"/></button>
+   <button type="submit" disabled={busy||blocked}>{busy?'Sending…':'Get my free review'} <ArrowRight size={18} aria-hidden="true"/></button>
    <small>All fields required. <Link to="/privacy">Privacy notice</Link></small>
   </form></>}
  </section>

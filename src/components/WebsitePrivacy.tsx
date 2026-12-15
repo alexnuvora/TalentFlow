@@ -19,7 +19,7 @@ export default function WebsitePrivacy(){
    if(!href)return;
    if(href.startsWith('mailto:contact@vorlen.co.uk'))trackSiteEvent('employer_email_click');
    else if(href.startsWith('/tools/recruitment-fee-calculator'))trackSiteEvent('employer_fee_click');
-   else if(['/employers','/employers#review','#vacancy-enquiry','/contact?reason=employer'].includes(href))trackSiteEvent('employer_cta');
+   else if(['#review','/employers','/employers#review','#vacancy-enquiry','/contact?reason=employer'].includes(href))trackSiteEvent('employer_cta');
   }
   document.addEventListener('click',click,true);
   return ()=>document.removeEventListener('click',click,true);
