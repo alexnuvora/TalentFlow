@@ -83,11 +83,18 @@ export default function Landing({mobileHeroSrc,initialJobs}:{mobileHeroSrc?:stri
         </div></div></div>
         <div className="vh-wrap hiring-band"><VacancyReview/></div>
       </section>
-      <section className="vh-wrap hiring-example" data-nav-theme="light" aria-label="Illustrative shortlist">
-        <div><div className="vh-eyebrow">Example shortlist</div><h2>Maintenance engineer</h2><p>Rochdale · 6am start</p></div>
-        <div><strong><Check {...iconProps}/> Screening notes</strong><p>Can reach the site for 6am. Diagnosed a recurring fault on a packing line.</p></div>
-        <div><strong><Search {...iconProps}/> Interview question</strong><p>Which faults did you fix yourself, and when did you need a controls engineer?</p></div>
-        <Link to="/employers">How we assess candidates <ArrowRight {...iconProps}/></Link>
+      <section className="vh-wrap hiring-example" data-nav-theme="light" aria-labelledby="hiring-example-title">
+        <div className="hiring-example-panel">
+          <div className="vh-section-head hiring-example-head">
+            <div><div className="vh-eyebrow">Candidate assessment</div><h2 id="hiring-example-title">What a candidate introduction looks like</h2></div>
+            <Link className="vh-text-link hiring-example-link" to="/our-approach">How we assess candidates <ArrowRight {...iconProps}/></Link>
+          </div>
+          <div className="hiring-example-grid">
+            <div className="hiring-example-role"><span className="hiring-example-label">Illustrative example</span><h3>Maintenance engineer</h3><p><MapPin {...iconProps}/> Rochdale · 6am start</p></div>
+            <div className="hiring-example-detail"><h3><ShieldCheck {...iconProps}/> Screening notes</h3><p>Can reach the site for 6am. Diagnosed a recurring fault on a packing line.</p></div>
+            <div className="hiring-example-detail"><h3><Search {...iconProps}/> Interview question</h3><p>Which faults did you fix yourself, and when did you need a controls engineer?</p></div>
+          </div>
+        </div>
       </section>
       <HomepageSpecialisms/>
       <div className="vh-wrap vl-jobs"><form className="vh-search-box" role="search" aria-label="Search published jobs" onSubmit={e=>{e.preventDefault();navigate(searchUrl(query,place,type))}}>
