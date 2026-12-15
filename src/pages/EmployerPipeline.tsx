@@ -33,6 +33,20 @@ export default function EmployerPipeline({clients}:{clients:Employer[]}){
    const url='https://www.vorlen.co.uk'+path+'?utm_source='+channel+'&utm_campaign=review-'+path.split('/').pop();
    return <div key={path}><h4>{label}</h4><p>{copy}</p><p style={{overflowWrap:'anywhere'}}>{url}</p><button className="btn ghost" onClick={async()=>{try{await navigator.clipboard.writeText(copy+'\n\n'+url);setCopied(path)}catch{setCopied('manual')}}}>{copied===path?'Copied':'Copy draft and link'}</button></div>
   })}
-  {copied==='manual'&&<p role="status">Select the draft and link above to copy manually.</p>}
+  <details><summary>Referral and directory materials</summary>
+   <h4>Introduction for business networks</h4>
+   <p>Do any of your members have a permanent vacancy that keeps coming back? Vorlen offers a free review by email. Please share this link so the employer can send us the role and location directly. There’s no need to forward anyone’s contact details.</p>
+   <p style={{overflowWrap:'anywhere'}}>https://www.vorlen.co.uk/employers?utm_source=partner&amp;utm_campaign=network-review#review</p>
+   <h4>Business directory profile</h4>
+   <p>Vorlen Ltd (17387520) is a Manchester-based permanent recruitment agency supporting UK employers. We review candidates against the agreed brief and explain the evidence behind each introduction. Enquiries by email at contact@vorlen.co.uk or online at https://www.vorlen.co.uk/employers.</p>
+   <p>Offer the advertised pay comparison to relevant local business groups as a resource. Record the directory URL and check the published details before counting a referral.</p>
+   <h4>Search campaign draft</h4>
+   <p>Engineering recruitment in Greater Manchester. Exact searches to test include “engineering recruitment agency Manchester” and “hire electrical design engineer”. Exclude jobseeker terms such as “jobs near me”, “CV template” and “apply online”.</p>
+   <p>Hire Engineers in Manchester · Get a Free Vacancy Review · 15% Standard Placement Fee</p>
+   <p>Tell us the role and location. Get practical feedback by email before starting a search.</p>
+   <p style={{overflowWrap:'anywhere'}}>https://www.vorlen.co.uk/sectors/engineering?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=engineering-review</p>
+   <p>Draft only. No budget or live campaign.</p>
+  </details>
+  {copied==='manual' &&<p role="status">Select the draft and link above to copy manually.</p>}
  </details></Card>
 }

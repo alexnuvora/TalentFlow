@@ -1,4 +1,4 @@
-import {useState,useRef,type FormEvent} from 'react';
+import {useEffect,useState,useRef,type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowRight} from 'lucide-react';
 import {enquirySubmissionAllowed,enquiryPreviewNotice,enquiryFailureMessage} from '../lib/publicEnquiry.mjs';
@@ -11,7 +11,9 @@ export default function VacancyReview(){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[receipt,setReceipt]=useState('');
  const lock=useRef(false);
  const journey=useEmployerJourney();
- const blocked=!enquirySubmissionAllowed(typeof window==='undefined'?'https://www.vorlen.co.uk':window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
+ const [mounted,setMounted]=useState(false);
+ useEffect(()=>setMounted(true),[]);
+ const blocked=!mounted||!enquirySubmissionAllowed(typeof window==='undefined'?'https://www.vorlen.co.uk':window.location.origin,import.meta.env.VITE_SUPABASE_URL,import.meta.env.DEV);
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   if(blocked||lock.current||receipt)return;
@@ -46,7 +48,7 @@ export default function VacancyReview(){
    <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={120}/></label>
    <label>Work email<input name="email" autoComplete="email" type="email" required maxLength={250}/></label>
    <input name="website" hidden tabIndex={-1} autoComplete="off"/>
-   {blocked&&<small>{enquiryPreviewNotice}</small>}
+   {mounted&&blocked&&<small>{enquiryPreviewNotice}</small>}
    {error&&<small role="alert">{error}</small>}
    <button type="submit" disabled={busy||blocked}>{busy?'Sending…':'Request my review'} <ArrowRight size={18} aria-hidden="true"/></button>
    <small>All fields required. <Link to="/privacy">Privacy notice</Link></small>
