@@ -75,6 +75,20 @@ try{
   const {context,page,errors}=await setup(width,height);
   try{
    await assertNoOverflow(page,'home '+width);
+   const assessment=page.locator('.hiring-example');
+   assert.equal(await assessment.getByRole('heading',{name:'What a candidate introduction looks like',exact:true}).count(),1);
+   assert.equal(await assessment.getByText('Illustrative example',{exact:true}).count(),1);
+   assert.equal(await assessment.getByRole('link',{name:'How we assess candidates'}).getAttribute('href'),'/our-approach');
+   const exampleLayout=await assessment.evaluate(el=>{
+    const grid=el.querySelector('.hiring-example-grid'),root=el.closest('.vorlen-home');
+    const font=node=>getComputedStyle(node).fontFamily;
+    return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,rootFont:font(root),headingFont:font(el.querySelector('h2')),bodyFont:font(el.querySelector('.hiring-example-detail p')),panel:el.querySelector('.hiring-example-panel').getBoundingClientRect().width,gridWidth:grid.getBoundingClientRect().width};
+   });
+   assert.equal(exampleLayout.columns,width<=850?1:3,'assessment responsive columns '+width);
+   assert.equal(exampleLayout.headingFont,exampleLayout.rootFont,'assessment heading typography');
+   assert.equal(exampleLayout.bodyFont,exampleLayout.rootFont,'assessment body typography');
+   assert.ok(exampleLayout.gridWidth<exampleLayout.panel,'assessment panel has inner spacing');
+
    const bounds=await page.locator('.hiring-hero').evaluate(hero=>{
     const rect=selector=>hero.querySelector(selector).getBoundingClientRect();
     return {copy:rect('.vh-hero-copy').bottom,review:rect('#review').top,image:rect('img.vh-hero-photo').bottom};
