@@ -1,0 +1,29 @@
+.vorlen-home .vh-hero.vl-intro,.ve-page .ve-hero.vl-intro{height:auto;min-height:0;padding:clamp(94px,8vw,132px) 0 40px;isolation:isolate;background:#073b2a}
+.vorlen-home .vl-intro:before,.ve-page .ve-hero.vl-intro:before{background:linear-gradient(97deg,#053524 15%,rgba(5,53,36,.94) 40%,rgba(5,53,36,.35));clip-path:none;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.vorlen-home .vl-intro .vl-inner{display:grid;position:relative;z-index:2;height:auto;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center;padding:0}
+.vorlen-home .vl-inner .vh-hero-copy,.ve-page .vl-inner .ve-hero-copy{position:static;transform:none;width:100%;max-width:100%;padding:0;min-width:0}
+.vorlen-home .vl-inner h1{font-size:clamp(38px,4.1vw,70px);line-height:1.02;letter-spacing:-.045em;white-space:normal}
+.vorlen-home .vl-inner .vh-hero-copy p{font-size:clamp(16px,1.25vw,20px);max-width:40ch;line-height:1.45}
+.vorlen-home .vl-review{color:#103a2b;background:#faf9f4;border-radius:16px;padding:clamp(18px,2vw,32px);box-shadow:0 14px 36px #012b2026;scroll-margin-top:100px;min-width:0;text-align:left}
+.vorlen-home .vl-review h2{font:700 clamp(24px,2vw,34px)/1.12 Arial,sans-serif;color:#073b2a;letter-spacing:-.035em;margin:0}
+.vorlen-home .vl-review p{font:400 15px/1.45 Arial,sans-serif;color:#365247;margin:9px 0 17px;max-width:50ch}
+.vl-review form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.vorlen-home .vl-review label{display:grid;gap:6px;font:600 14px/1.2 Arial,sans-serif;min-width:0}
+.vorlen-home .vl-review input:not([hidden]){background:white;border:1px solid #9aaea4;border-radius:6px;color:#11251f;min-width:0;width:100%;height:45px;padding:8px 10px;font:400 16px Arial,sans-serif}
+.vorlen-home .vl-review button{background:#c4ef43;color:#073b2a;border:none;border-radius:7px;display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px;cursor:pointer;font:700 16px Arial,sans-serif;grid-column:1/-1}
+.vl-review button:disabled{opacity:.65;cursor:default}
+.vl-review small{grid-column:1/-1;font-size:13px;line-height:1.4}
+.vl-review small[role=alert]{color:#932724}
+.vorlen-home .vl-review a,.vorlen-home .vl-proof a{text-decoration:underline;color:#073b2a}
+.vorlen-home .vl-jobs .vh-search-box{position:relative;inset:auto;transform:none;width:100%;margin:24px auto}
+.vorlen-home .vl-proof{padding:32px 0;color:#073b2a;display:grid;grid-template-columns:1fr 1.6fr;gap:24px;line-height:1.55}
+.vl-proof h2{font-size:clamp(25px,2.3vw,38px);line-height:1.1;margin:6px 0 14px;letter-spacing:-.035em}
+.vl-proof p{margin:0 0 12px;font-size:16px}
+.vl-proof strong{color:#073b2a}
+@media(max-width:850px){
+ .vorlen-home .vl-intro .vl-inner,.vorlen-home .vl-proof{grid-template-columns:1fr;gap:20px}
+ .vorlen-home .vl-inner h1{font-size:clamp(34px,7vw,48px)}
+ .vorlen-home .vl-inner .vh-hero-actions .vh-btn{flex:1 1 auto}
+ .vorlen-home .vh-hero.vl-intro,.ve-page .ve-hero.vl-intro{padding:84px 0 24px}
+}
+@media(max-width:520px){.vl-review form{grid-template-columns:1fr;gap:10px}.vorlen-home .vl-review input:not([hidden]){height:44px}}

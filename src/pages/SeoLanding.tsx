@@ -1,3 +1,4 @@
+import HiringNotes from '../components/HiringNotes';
 import './vorlen-employers-reference.css';
 import './vorlen-public-refresh.css';
 import RecruitmentFeeCalculator from '../components/RecruitmentFeeCalculator';
@@ -144,11 +145,11 @@ const pages:Record<string,PageConfig>={
   },
   '/locations/manchester':{
     eyebrow:'MANCHESTER RECRUITMENT',title:'Manchester recruitment with a straight',accent:'answer.',
-    intro:'Vorlen helps Manchester employers recruit permanent staff in engineering, logistics, office support, sales and other specialist roles. Discuss your vacancy by phone or online.',
+    intro:'Vorlen helps Manchester employers recruit permanent staff in engineering, logistics, office support, sales and other specialist roles. Discuss your vacancy by email or online.',
     audience:'For Manchester employers that need help finding someone for a permanent job.',
     points:[['Manchester hiring brief','Role, workplace location, commute expectations, working pattern and required experience.'],['Search beyond one channel','Applications plus proactive sourcing where appropriate.'],['Human-reviewed shortlist','Candidate evidence reviewed before any client introduction.'],['Connected progression','Feedback, interviews and placement activity attached to the vacancy.']],
-    sections:[{title:'Speak to a recruitment consultant in Manchester',copy:'For a Manchester vacancy, tell your recruitment consultant where staff must report and how often they need to be on site. A city-centre office near a tram stop may draw from a different candidate pool than a warehouse with early shifts on an industrial estate. For a specialist vacancy, we can discuss widening the search.'},{title:'Manchester base, UK-wide reach',copy:'Vorlen supports Manchester hiring while searching more broadly across the UK when the role justifies it. Employer enquiries are handled by phone or online; the registered office is not a walk-in recruitment location.'}],
-    faq:[['Does Vorlen recruit in Manchester?','Yes. Speak to a Vorlen recruitment consultant by phone or online about permanent vacancies in Manchester and the wider UK.'],['Can you recruit for hybrid Manchester roles?','Hybrid and on-site expectations are built into the brief and sourcing criteria.'],['Do you only search within Manchester?','No. The search is local or broader depending on the role, commute requirements and employer brief.']],
+    sections:[{title:'Speak to a recruitment consultant in Manchester',copy:'For a Manchester vacancy, tell your recruitment consultant where staff must report and how often they need to be on site. A city-centre office near a tram stop may draw from a different candidate pool than a warehouse with early shifts on an industrial estate. For a specialist vacancy, we can discuss widening the search.'},{title:'Manchester base, UK-wide reach',copy:'Vorlen supports Manchester hiring while searching more broadly across the UK when the role justifies it. Employer enquiries are handled by email or online; the registered office is not a walk-in recruitment location.'}],
+    faq:[['Does Vorlen recruit in Manchester?','Yes. Speak to a Vorlen recruitment consultant by email or online about permanent vacancies in Manchester and the wider UK.'],['Can you recruit for hybrid Manchester roles?','Hybrid and on-site expectations are built into the brief and sourcing criteria.'],['Do you only search within Manchester?','No. The search is local or broader depending on the role, commute requirements and employer brief.']],
     ctaTitle:'Hiring in Manchester?',ctaCopy:'Share the vacancy, location requirements and the kind of person you need.',ctaLabel:'Discuss a Manchester vacancy',ctaTo:'/contact',serviceType:'Permanent recruitment in Manchester',area:'Manchester, United Kingdom'
   },
   '/locations/greater-manchester':{
@@ -262,6 +263,7 @@ export default function SeoLanding(){
         <div className="ve-actions"><Link className="ve-button ve-button-primary" to={primaryTo}>{page.ctaLabel} <ArrowRight className="ve-arrow" aria-hidden="true"/></Link><Link className="ve-button ve-button-outline" to={pathname==='/sectors/office-support'?'/careers?q=office#opportunities':pathname==='/sectors/industrial'?'/careers?q=industrial#opportunities':growth?'/tools/recruitment-brief-template':'/careers'}>{growth?'Prepare a vacancy brief':'View opportunities'} <ArrowRight className="ve-arrow" aria-hidden="true"/></Link></div></div></div>
         {!isTool&&!isGuide&&<div className="ve-hero-image vs-photo" style={{backgroundImage:'url('+photo+')'}} aria-hidden="true"/>}
       </section>}
+      <HiringNotes path={pathname}/>
       {isFee&&<RecruitmentFeeCalculator/>}
       {!isFee&&<section className="vs-audience" data-nav-theme="light"><div className="ve-wrap vs-audience-inner"><Icon aria-hidden="true"/><div><h2>Who this is for</h2><p>{page.audience}</p></div><div className="vs-audience-proof"><span><CheckCircle2 aria-hidden="true"/> People review candidates</span><span><ShieldCheck aria-hidden="true"/> Care with candidate information</span></div></div></section>}
       {pathname==="/tools/recruitment-brief-template"&&<RecruitmentBriefBuilder/>}

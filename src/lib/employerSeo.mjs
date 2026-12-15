@@ -22,7 +22,7 @@ export const employerFaqs=[
   ],
   [
     "Do we need to visit an office to instruct Vorlen?",
-    "No. Employers can discuss a vacancy and agree the recruitment brief and written terms by phone or online. We recruit across the UK; the registered office is not a walk-in recruitment location."
+    "No. Employers can discuss a vacancy and agree the recruitment brief and written terms by email or online. We recruit across the UK; the registered office is not a walk-in recruitment location."
   ],
   [
     "Who makes the final hiring decision?",

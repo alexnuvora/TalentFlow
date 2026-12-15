@@ -7,7 +7,7 @@ const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 test('fee example and online service availability agree across employer and home answers',()=>{
  for(const faqs of [homeFaqs,employerFaqs]){
   assert.ok(faqs.some(([,a])=>a.includes('£40,000')&&a.includes('£6,000')&&a.includes('15%')));
-  assert.ok(faqs.some(([,a])=>/phone/i.test(a)&&/online/i.test(a)));
+  assert.ok(faqs.some(([,a])=>/email/i.test(a) && !/by phone/i.test(a)&&/online/i.test(a)));
  }
  const organization=homeSchema()[0];
  assert.equal(organization['@id'],'https://www.vorlen.co.uk/#organization');

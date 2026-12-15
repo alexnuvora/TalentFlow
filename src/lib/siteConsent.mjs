@@ -70,9 +70,9 @@ export const APPLICATION_FUNNEL_EVENTS=['application_details_completed','applica
 export function validAnalyticsEvent(body) {
  if(!body || typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='event,page,source') return false;
  const {event,page,source}=body;
- if (!['page_view','employer_enquiry','candidate_application','interest_registered',...APPLICATION_FUNNEL_EVENTS].includes(event) ||
+ if (!['employer_form_start', 'employer_form_exit', 'employer_submit_attempt', 'employer_submit_error', 'employer_validation_error', 'employer_cta', 'employer_email_click', 'employer_fee_click','page_view','employer_enquiry','candidate_application','interest_registered',...APPLICATION_FUNNEL_EVENTS].includes(event) ||
    !SOURCE_VALUES.includes(source) || !analyticsPath(page) || analyticsPath(page)!==page) return false;
- if(event==='employer_enquiry') return page==='/contact'||page==='/employers';
+ if(event==='employer_enquiry'||['employer_form_start', 'employer_form_exit', 'employer_submit_attempt', 'employer_submit_error', 'employer_validation_error'].includes(event)) return page==='/'||page==='/contact'||page==='/employers';
  if(event==='candidate_application'||event==='interest_registered'||APPLICATION_FUNNEL_EVENTS.includes(event)) return page==='/careers/opportunity';
  return true;
 }
