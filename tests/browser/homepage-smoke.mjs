@@ -60,15 +60,15 @@ async function setup(width,height){
  return {context,page,errors};
 }
 try{
- // Wide portrait touch browsers can report a desktop-sized CSS viewport.
+ // Desktop mode on a phone should keep desktop navigation.
  {
   const {context,page}=await setup(980,1700);
   try{
    await assertNoOverflow(page,'wide touch portrait');
-   assert.ok(await page.locator('.vh-menu-toggle').isVisible());
+   assert.ok(await page.locator('.vh-nav').isVisible());
    await page.getByRole('link',{name:'Find candidates',exact:true}).click();
    assert.ok(await page.locator('#review input[name="role"]').evaluate(el=>el===document.activeElement));
-   assert.ok(await page.locator('#review').evaluate(el=>el.getBoundingClientRect().top>=72));
+   await page.waitForFunction(()=>document.querySelector('#review').getBoundingClientRect().top>=72 && document.querySelector('#review').getBoundingClientRect().top<140);
   }finally{await context.close()}
  }
  for(const [width,height] of [[320,740],[390,844],[768,1024],[1024,768],[1440,900]]){
