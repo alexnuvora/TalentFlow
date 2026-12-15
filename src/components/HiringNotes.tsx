@@ -1,4 +1,5 @@
 import {Link} from 'react-router-dom';
+import {ArrowRight} from 'lucide-react';
 import './vacancy-review.css';
 
 const briefs: Record<string,[string,string,string,string]>={
@@ -21,13 +22,31 @@ export default function HiringNotes({path}:{path:string}){
 }
 
 export function PayNotes(){
- return <section className="ve-wrap vl-proof" id="advertised-pay" data-nav-theme="light">
-  <div><p className="ve-eyebrow">Vorlen vacancy notes · 15 December 2026</p><h2>What changes the advertised salary?</h2><p>Four examples from seven published Vorlen adverts with salary figures on this date. These are advertised annual amounts, not accepted offers or market averages.</p><Link to="/careers">See current vacancies →</Link></div>
-  <div>
-   <p><strong>Rochdale office administration</strong> · £25,000–£27,000 for a mid-level role and £30,500–£32,500 for a senior role. The ranges are £5,500 apart at both ends. Spell out which decisions the senior person owns before setting your range.</p>
-   <p><strong>Field engineering</strong> · £36,000–£40,000 for a dual-fuel heating engineer covering the North West and Yorkshire. Explain travel time, call-outs and equipment separately.</p>
-   <p><strong>Class 1 driving in Widnes</strong> · £54,000 advertised. State the hours and shift pattern behind the annual figure so applicants can compare like with like.</p>
-   <Link to="/tools/recruitment-fee-calculator">Estimate your fee from an annual salary →</Link>
+ return <section className="ve-section ve-pay-insights" id="advertised-pay" data-nav-theme="light" aria-labelledby="ve-pay-title">
+  <div className="ve-wrap">
+   <div className="ve-section-head ve-pay-head">
+    <div><p className="ve-eyebrow">Hiring &amp; salary insights</p><h2 id="ve-pay-title">What changes the advertised salary?</h2></div>
+    <Link className="ve-text-link" to="/careers">See current vacancies <ArrowRight className="ve-arrow" aria-hidden="true"/></Link>
+   </div>
+   <p className="ve-pay-context">Snapshot: <time dateTime="2026-12-15">15 December 2026</time>. Four examples from seven published Vorlen adverts with salary figures on this date. These are advertised annual amounts, not accepted offers or market averages.</p>
+   <div className="ve-pay-grid">
+    <article className="ve-pay-card">
+     <h3>Rochdale office administration</h3>
+     <dl className="ve-pay-values"><div><dt>Mid-level</dt><dd>£25,000–£27,000</dd></div><div><dt>Senior</dt><dd>£30,500–£32,500</dd></div></dl>
+     <p>The ranges are £5,500 apart at both ends. Spell out which decisions the senior person owns before setting your range.</p>
+    </article>
+    <article className="ve-pay-card">
+     <h3>Field engineering</h3>
+     <dl className="ve-pay-values"><div><dt>Dual-fuel heating engineer</dt><dd>£36,000–£40,000</dd></div></dl>
+     <p>For a role covering the North West and Yorkshire, explain travel time, call-outs and equipment separately.</p>
+    </article>
+    <article className="ve-pay-card">
+     <h3>Class 1 driving in Widnes</h3>
+     <dl className="ve-pay-values"><div><dt>Advertised annual pay</dt><dd>£54,000</dd></div></dl>
+     <p>State the hours and shift pattern behind the annual figure so applicants can compare like with like.</p>
+    </article>
+   </div>
+   <Link className="ve-text-link ve-pay-calculator" to="/tools/recruitment-fee-calculator">Estimate your fee from an annual salary <ArrowRight className="ve-arrow" aria-hidden="true"/></Link>
   </div>
  </section>
 }

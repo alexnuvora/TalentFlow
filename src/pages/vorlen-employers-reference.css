@@ -75,3 +75,31 @@
 .ve-page .ve-enquiry-confirm p{font-size:15px;line-height:1.5}
 @media(max-width:850px){.ve-page .ve-hero-copy{width:65%}.ve-page .ve-hero:before{clip-path:none}.ve-page .ve-enquiry-grid{grid-template-columns:1fr;gap:18px}.ve-page .ve-enquiry{padding:24px 0}}
 @media(max-width:560px){.ve-page .ve-hero-copy{width:100%}.ve-page .ve-hero-image{background-position:70% center}.ve-page .ve-enquiry-form{padding:14px}.ve-page .ve-form-fields{grid-template-columns:1fr;gap:10px}.ve-page .ve-enquiry-form button{width:100%}.ve-page .ve-enquiry-intro h2{font-size:28px}}
+
+/* Employer salary insights, using the same type hierarchy and card treatment as resources. */
+.ve-page .ve-pay-insights{font-family:inherit;padding:28px 0 32px}
+.ve-page .ve-pay-head{align-items:flex-end;margin-bottom:12px}
+.ve-page .ve-pay-head .ve-text-link{flex-shrink:0;white-space:normal}
+.ve-page .ve-pay-context{max-width:100ch;font-family:inherit;font-size:15px;line-height:1.55;color:#354339;margin:0 0 18px}
+.ve-page .ve-pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ve-page .ve-pay-card{min-width:0;background:var(--ve-paper);border:1px solid var(--ve-line);border-radius:7px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ve-page .ve-pay-card h3{font-family:inherit;font-size:clamp(16px,1.55vw,21px);font-weight:750;line-height:1.2;letter-spacing:-.025em;color:#111613}
+.ve-page .ve-pay-values{margin:0;display:grid;gap:8px}
+.ve-page .ve-pay-values>div{padding:9px 11px;background:#e6f1cc;border-radius:4px;min-width:0}
+.ve-page .ve-pay-values dt{font-family:inherit;font-size:13px;line-height:1.35;color:#354339}
+.ve-page .ve-pay-values dd{margin:3px 0 0;font-family:inherit;font-size:clamp(18px,1.6vw,24px);line-height:1.2;letter-spacing:-.03em;font-weight:750;color:var(--ve-green);overflow-wrap:anywhere}
+.ve-page .ve-pay-card>p{font-family:inherit;font-size:14px;line-height:1.5;color:#26302a;margin:0}
+.ve-page .ve-pay-calculator{margin-top:15px;min-height:32px}
+.ve-page .ve-faq.ve-faq-bottom{padding:28px 0 32px}
+@media(max-width:850px){
+ .ve-page .ve-pay-grid{grid-template-columns:1fr;gap:10px}
+ .ve-page .ve-pay-head{align-items:flex-start;flex-wrap:wrap}
+ .ve-page .ve-pay-card{padding:16px;gap:10px}
+ .ve-page .ve-pay-context{font-size:14px}
+ .ve-page .ve-pay-calculator,.ve-page .ve-pay-head .ve-text-link{min-height:44px;white-space:normal}
+}
+@media(max-width:560px){
+ .ve-page .ve-pay-insights,.ve-page .ve-faq.ve-faq-bottom{padding:24px 0}
+ .ve-page .ve-pay-head{gap:6px}
+ .ve-page .ve-pay-values dd{font-size:21px}
+}

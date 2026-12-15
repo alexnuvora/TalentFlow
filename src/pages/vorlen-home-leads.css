@@ -20,15 +20,37 @@
 .vorlen-home .hiring-band form button{grid-column:5;grid-row:1;min-height:45px;padding:0 18px}
 .vorlen-home .hiring-band .vl-review:focus-within{border-top-color:#247751}
 .vorlen-home .hiring-band input:focus-visible{outline:2px solid #247751;outline-offset:1px}
-.vorlen-home .hiring-example{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:clamp(18px,2vw,36px);padding:36px 0;color:#073b2a}
-.vorlen-home .hiring-example h2{font-size:clamp(20px,1.6vw,30px);margin:8px 0 0;letter-spacing:-.035em;line-height:1.1}
-.vorlen-home .hiring-example p{font-size:clamp(15px,1vw,18px);line-height:1.45;color:#3a5149;margin:6px 0 0}
-.vorlen-home .hiring-example strong,.vorlen-home .hiring-example a{display:flex;align-items:center;gap:7px;font-size:16px}
-.vorlen-home .hiring-example a{font-weight:700;max-width:165px}
-.vorlen-home .hiring-example .vh-icon{width:18px;height:18px;flex:none}
+/* Candidate assessment: one compact surface using the homepage's shared type and palette. */
+.vorlen-home .hiring-example{padding:clamp(18px,2vw,32px) 0;color:var(--green);font-family:inherit}
+.vorlen-home .hiring-example-panel{background:#fff;border:1px solid #dedfd5;padding:clamp(18px,2vw,30px)}
+.vorlen-home .hiring-example-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:0 0 18px}
+.vorlen-home .hiring-example-head h2{font-family:inherit;font-size:clamp(22px,1.85vw,30px);font-weight:700;line-height:1.12;letter-spacing:-.035em;margin-top:7px}
+.vorlen-home .hiring-example-link{font-family:inherit;font-size:clamp(12px,1vw,15px);white-space:normal;flex-shrink:0;min-height:32px}
+.vorlen-home .hiring-example-grid{display:grid;grid-template-columns:.95fr 1.15fr 1.15fr;align-items:stretch;border-top:1px solid #dedfd5}
+.vorlen-home .hiring-example-grid>div{min-width:0;padding:18px 22px 0}
+.vorlen-home .hiring-example-grid>div:first-child{padding-left:0}
+.vorlen-home .hiring-example-grid>div:last-child{padding-right:0}
+.vorlen-home .hiring-example-grid>div+div{border-left:1px solid #dedfd5;margin-top:18px;padding-top:0}
+.vorlen-home .hiring-example-label{display:block;font-family:inherit;font-size:12px;font-weight:600;line-height:1.35;color:#52675b;margin-bottom:6px}
+.vorlen-home .hiring-example-grid h3{display:flex;align-items:center;gap:8px;font-family:inherit;font-size:clamp(15px,1.1vw,17px);font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:0 0 7px}
+.vorlen-home .hiring-example-role h3{font-size:clamp(18px,1.35vw,21px)}
+.vorlen-home .hiring-example-grid p{font-family:inherit;font-size:clamp(14px,1.05vw,16px);font-weight:400;line-height:1.5;letter-spacing:normal;color:#35463b;margin:0}
+.vorlen-home .hiring-example-role p{display:flex;align-items:center;gap:6px}
+.vorlen-home .hiring-example-grid .vh-icon{width:18px;height:18px;color:var(--green);flex:none}
 @media(max-width:960px){
- .vorlen-home .hiring-example{grid-template-columns:1fr 1fr 1fr}
- .vorlen-home .hiring-example a{max-width:none;grid-column:1/-1}
+ .vorlen-home .hiring-example-head{align-items:flex-start;flex-wrap:wrap}
+ .vorlen-home .hiring-example-grid>div{padding-inline:15px}
+}
+@media(max-width:850px){
+ .vorlen-home .hiring-example-panel{padding:18px}
+ .vorlen-home .hiring-example-head{gap:8px;margin-bottom:12px}
+ .vorlen-home .hiring-example-grid{grid-template-columns:1fr}
+ .vorlen-home .hiring-example-grid>div,.vorlen-home .hiring-example-grid>div+div{border-left:0;margin:0;padding:14px 0}
+ .vorlen-home .hiring-example-grid>div+div{border-top:1px solid #dedfd5}
+ .vorlen-home .hiring-example-grid>div:last-child{padding-bottom:0}
+ .vorlen-home .hiring-example-link{min-height:44px}
+}
+@media(max-width:960px){
  .vorlen-home .hiring-band form{grid-template-columns:1fr 1fr}
  .vorlen-home .hiring-band form button{grid-column:1/-1;grid-row:auto}
 }
@@ -37,7 +59,6 @@
  .vorlen-home .hiring-photo:before{background:linear-gradient(90deg,#043726 3%,#043726eb 37%,#04372688 64%,transparent 85%)}
  .vorlen-home .hiring-photo{padding:94px 0 68px}
  .vorlen-home .hiring-inner .vh-hero-copy h1{font-size:clamp(32px,5.5vw,54px)}
- .vorlen-home .hiring-example{grid-template-columns:1fr;gap:16px;padding:26px 0}
  .vorlen-home .hiring-band form{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:660px){

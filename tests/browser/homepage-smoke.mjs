@@ -75,6 +75,20 @@ try{
   const {context,page,errors}=await setup(width,height);
   try{
    await assertNoOverflow(page,'home '+width);
+   const assessment=page.locator('.hiring-example');
+   assert.equal(await assessment.getByRole('heading',{name:'What a candidate introduction looks like',exact:true}).count(),1);
+   assert.equal(await assessment.getByText('Illustrative example',{exact:true}).count(),1);
+   assert.equal(await assessment.getByRole('link',{name:'How we assess candidates'}).getAttribute('href'),'/our-approach');
+   const exampleLayout=await assessment.evaluate(el=>{
+    const grid=el.querySelector('.hiring-example-grid'),root=el.closest('.vorlen-home');
+    const font=node=>getComputedStyle(node).fontFamily;
+    return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,rootFont:font(root),headingFont:font(el.querySelector('h2')),bodyFont:font(el.querySelector('.hiring-example-detail p')),panel:el.querySelector('.hiring-example-panel').getBoundingClientRect().width,gridWidth:grid.getBoundingClientRect().width};
+   });
+   assert.equal(exampleLayout.columns,width<=850?1:3,'assessment responsive columns '+width);
+   assert.equal(exampleLayout.headingFont,exampleLayout.rootFont,'assessment heading typography');
+   assert.equal(exampleLayout.bodyFont,exampleLayout.rootFont,'assessment body typography');
+   assert.ok(exampleLayout.gridWidth<exampleLayout.panel,'assessment panel has inner spacing');
+
    const bounds=await page.locator('.hiring-hero').evaluate(hero=>{
     const rect=selector=>hero.querySelector(selector).getBoundingClientRect();
     return {copy:rect('.vh-hero-copy').bottom,review:rect('#review').top,image:rect('img.vh-hero-photo').bottom};
@@ -149,6 +163,24 @@ try{
    assert.equal(await page.locator('.ve-step').count(),4);
    assert.equal(await page.locator('.ve-resource').count(),2);
    assert.equal(await page.locator('.ve-faq-list details').count(),7);
+   const pay=page.locator('#advertised-pay');
+   assert.equal(await pay.getByRole('heading',{name:'What changes the advertised salary?',exact:true}).count(),1);
+   assert.equal(await pay.locator('article.ve-pay-card').count(),3);
+   assert.equal(await pay.locator('time').getAttribute('datetime'),'2026-12-15');
+   assert.match(await pay.innerText(),/not accepted offers or market averages/);
+   assert.equal(await pay.getByRole('link',{name:'See current vacancies'}).getAttribute('href'),'/careers');
+   assert.equal(await pay.getByRole('link',{name:'Estimate your fee from an annual salary'}).getAttribute('href'),'/tools/recruitment-fee-calculator');
+   const payLayout=await pay.evaluate(el=>{
+    const font=node=>getComputedStyle(node).fontFamily;
+    return {columns:getComputedStyle(el.querySelector('.ve-pay-grid')).gridTemplateColumns.split(' ').length,heading:font(el.querySelector('h2')),body:font(el.querySelector('.ve-pay-card>p')),reference:font(document.querySelector('.ve-resources h2')),beforeForm:!!(el.compareDocumentPosition(document.querySelector('#vacancy-enquiry'))&Node.DOCUMENT_POSITION_FOLLOWING)};
+   });
+   assert.equal(payLayout.columns,width<=850?1:3,'salary insights columns '+width);
+   assert.equal(payLayout.heading,payLayout.reference,'salary heading matches employer typography');
+   assert.equal(payLayout.body,payLayout.reference,'salary body matches employer typography');
+   assert.ok(payLayout.beforeForm,'salary insights precede enquiry');
+   assert.equal(await page.locator('main > section:last-child').getAttribute('aria-labelledby'),'ve-faq-title','FAQs immediately precede footer');
+   assert.ok(await page.locator('#vacancy-enquiry').evaluate(el=>el.nextElementSibling?.classList.contains('ve-faq-bottom')),'enquiry is followed by FAQs');
+
    assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-fee-calculator"]').count(),1);
    assert.equal(await page.locator('.ve-resource[href="/tools/recruitment-brief-template"]').count(),1);
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
