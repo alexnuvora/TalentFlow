@@ -245,7 +245,7 @@ await fs.writeFile(path.join(dist,'llms.txt'),`# Vorlen
 ## Recruitment fees and service access
 - Employers can speak to a recruitment consultant about a defined permanent vacancy. Vorlen is an independent recruitment consultancy, not a self-service recruitment software provider.
 - Standard permanent placement fee: 15% of the agreed first-year salary, subject to written terms. For a £40,000 salary this is £6,000 before any applicable VAT.
-- Employer consultations are available by phone or online. The registered office is not a walk-in recruitment location.
+- Employer consultations are available by email or online. The registered office is not a walk-in recruitment location.
 - Vorlen recruits across the UK; it does not supply temporary staff.
 
 ## Important pages

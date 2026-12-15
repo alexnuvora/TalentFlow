@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {CONSENT_KEY,CONSENT_EVENT,OPEN_SETTINGS,CONSENT_TTL,isPublicPrivacyPage,readConsent,saveConsent} from '../lib/siteConsent.mjs';
-import {resetSiteVisit,trackSitePage} from '../lib/siteAnalytics';
+import {resetSiteVisit,trackSiteEvent,trackSitePage} from '../lib/siteAnalytics';
 import '../website-privacy.css';
 
 export function CookieSettingsLink(){
@@ -12,6 +12,18 @@ export function CookieSettingsLink(){
 export default function WebsitePrivacy(){
  const location=useLocation();
  const publicPage=isPublicPrivacyPage(location.pathname);
+ useEffect(()=>{
+  if(!publicPage)return;
+  function click(e:MouseEvent){
+   const href=e.target instanceof Element?e.target.closest('a')?.getAttribute('href'):'';
+   if(!href)return;
+   if(href.startsWith('mailto:contact@vorlen.co.uk'))trackSiteEvent('employer_email_click');
+   else if(href.startsWith('/tools/recruitment-fee-calculator'))trackSiteEvent('employer_fee_click');
+   else if(['/employers','/employers#review','#vacancy-enquiry','/contact?reason=employer'].includes(href))trackSiteEvent('employer_cta');
+  }
+  document.addEventListener('click',click,true);
+  return ()=>document.removeEventListener('click',click,true);
+ },[publicPage]);
  // Match static markup during hydration; consent is read in the existing effect before any optional tracking.
  const [choice,setChoice]=useState<ReturnType<typeof readConsent>>(null);
  const [open,setOpen]=useState(false),[custom,setCustom]=useState(false),[analytics,setAnalytics]=useState(false);

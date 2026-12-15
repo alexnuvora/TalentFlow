@@ -76,7 +76,7 @@ try{
    const heroHeader=await page.locator('.vh-header-shell .vh-header').evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundImage,filter:s.backdropFilter}});assert.match(heroHeader.background,/linear-gradient/);assert.equal(heroHeader.filter,'none');
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='true');
    const scrollUnderHeader=async selector=>{await page.locator(selector).first().evaluate(el=>{const y=window.scrollY+el.getBoundingClientRect().top+Math.min(12,el.getBoundingClientRect().height/4);window.scrollTo({top:y,behavior:'instant'})})};
-   if(width<=850){await scrollUnderHeader('.vh-hire-card');await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark'&&document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='false');assert.equal(await page.locator('.vh-header-shell .vh-header').evaluate(el=>getComputedStyle(el).backgroundImage),'none');}
+   if(width<=850){await scrollUnderHeader('.vl-review');await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='dark'&&document.querySelector('.vh-header-shell')?.getAttribute('data-nav-blended')==='false');assert.equal(await page.locator('.vh-header-shell .vh-header').evaluate(el=>getComputedStyle(el).backgroundImage),'none');}
    await scrollUnderHeader('.vh-specialisms');
    await page.waitForFunction(()=>document.querySelector('.vh-header-shell')?.getAttribute('data-nav-tone')==='light');
    await scrollUnderHeader('.vh-sector');
@@ -97,6 +97,7 @@ try{
    const faq=page.locator('.vh-home-faq details').first();
    await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
    if(width<=850){const toggle=page.locator('.vh-menu-toggle');assert.equal(await toggle.getAttribute('aria-label'),'Open menu');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await toggle.getAttribute('aria-label'),'Close menu');await page.waitForFunction(()=>{const el=document.querySelector('.vh-menu-line-middle');return el&&getComputedStyle(el).opacity==='0'});assert.notEqual(await toggle.locator('.vh-menu-line-top').evaluate(el=>getComputedStyle(el).transform),'none');assert.notEqual(await toggle.locator('.vh-menu-line-bottom').evaluate(el=>getComputedStyle(el).transform),'none');await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');await page.waitForFunction(()=>{const el=document.querySelector('.vh-menu-line-middle');return el&&getComputedStyle(el).opacity==='1'});await page.waitForFunction(()=>getComputedStyle(document.querySelector('.vh-menu-line-top')).transform==='none');}
+   assert.equal(await page.locator('.vh-hero .vl-review input:required').count(),4);
    await page.screenshot({path:'homepage-qa/home-'+width+'.png',fullPage:true,animations:'disabled'});
    await page.getByLabel('Job title, keyword or skill').fill('Electrical');
    await page.getByLabel('Town, city or location').fill('Manchester');

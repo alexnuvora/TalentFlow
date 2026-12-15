@@ -14,7 +14,7 @@ test('employer and contact enquiries reach the aggregate RPC; invalid origins an
   };
   assert.equal((await post('/employers')).status,200);
   assert.equal((await post('/contact')).status,200);
-  assert.deepEqual(calls.filter(x=>x.url.endsWith('record_site_analytics')).map(x=>x.body),[{p_page:'/contact',p_source:'linkedin',p_event:'employer_enquiry'},{p_page:'/contact',p_source:'linkedin',p_event:'employer_enquiry'}]);
+  assert.deepEqual(calls.filter(x=>x.url.endsWith('record_site_analytics')).map(x=>x.body),[{p_page:'/employers',p_source:'linkedin',p_event:'employer_enquiry'},{p_page:'/contact',p_source:'linkedin',p_event:'employer_enquiry'}]);
   assert.equal((await post('/careers')).status,400);
   assert.equal((await post('/employers','https://preview.vercel.app')).status,403);
   assert.equal(calls.length,4);
