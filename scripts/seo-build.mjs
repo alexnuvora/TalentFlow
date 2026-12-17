@@ -13,6 +13,7 @@ import {homeSchema,homeFaqs,homeEmployerDetails} from '../src/lib/homeSeo.mjs';
 import {employerSchema} from '../src/lib/employerSeo.mjs';
 import {permanentSchema,permanentTitle,permanentDescription} from '../src/lib/permanentRecruitmentSeo.mjs';
 crawlFaqs['/']=homeFaqs.map(([q,a])=>({q,a}));
+import {publicDetail,jobMetaDescription} from '../src/lib/publicPay.mjs';
 import {publicJobSlug,publicJobLocation} from '../src/lib/publicJobSlug.mjs';
 
 const env={...loadEnv('production',process.cwd(),''),...process.env};
@@ -100,14 +101,7 @@ async function writeSocialCard(route,title){
   await fs.writeFile(path.join(dir,`${slug}.png`),makeSocialPng(title));
   return `/social/${slug}.png`;
 }
-function metaDescription(value,max=155){
-  const text=strip(value).replace(/\s+/g,' ').trim();
-  if(text.length<=max)return text;
-  const candidate=text.slice(0,max+1);
-  const boundary=candidate.lastIndexOf(' ');
-  const cut=(boundary>=110?candidate.slice(0,boundary):candidate.slice(0,max-1)).replace(/[,:;—-]+$/,'').trim();
-  return /[.!?]$/.test(cut)?cut:cut+'…';
-}
+function metaDescription(value){return strip(value); }
 function inject(html,{title,description,canonical,jsonLd,image,bodyDetails,job}){
   const socialImage=`${base}${image||'/social/home.svg'}`;
   const tags=`<meta name="description" content="${esc(metaDescription(description))}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><link rel="canonical" href="${esc(canonical)}"/><link rel="alternate" hreflang="en-GB" href="${esc(canonical)}"/><link rel="alternate" hreflang="x-default" href="${esc(canonical)}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Vorlen"/><meta property="og:locale" content="en_GB"/><meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(metaDescription(description))}"/><meta property="og:url" content="${esc(canonical)}"/><meta property="og:image" content="${esc(socialImage)}"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${esc(title)} — Vorlen UK recruitment"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${esc(title)}"/><meta name="twitter:description" content="${esc(metaDescription(description))}"/><meta name="twitter:image" content="${esc(socialImage)}"/>${jsonLd?`<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>`:''}`;
@@ -164,7 +158,7 @@ const staticPages=[
 {route:"/tools/recruitment-fee-calculator",title:"Recruitment Agency Fee Calculator UK | Vorlen",description:"Calculate a permanent recruitment agency fee using salary and percentage. Compare a quote with Vorlen's standard 15% fee, subject to written terms.",lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:"Recruitment Agency Fee Calculator UK | Vorlen",url:base+"/tools/recruitment-fee-calculator",about:organization}},
 {route:"/sectors/electrical-design-engineer-recruitment",title:"Electrical Design Engineer Recruitment Agency | Vorlen",description:"Permanent electrical design engineer recruitment for employers in Manchester, the North West and across the UK. Discuss your technical vacancy with Vorlen.",lastmod:'',jsonLd:service("Permanent electrical design engineer recruitment","/sectors/electrical-design-engineer-recruitment","Permanent electrical design engineer recruitment for employers in Manchester, the North West and across the UK. Discuss your technical vacancy with Vorlen.")},
   {route:"/sectors/hgv-driver-recruitment",title:"Permanent HGV Driver Recruitment Agency | Vorlen",description:"Permanent HGV Class 1 and Class 2 driver recruitment for transport employers in Cheshire, Greater Manchester and across the UK.",lastmod:'',jsonLd:service('Permanent HGV driver recruitment',"/sectors/hgv-driver-recruitment",'Permanent Class 1 and Class 2 driver recruitment for transport employers.')},
-  {route:'/about',title:'About Vorlen | People-first UK Recruitment',description:'Meet Vorlen, a Greater Manchester-based permanent recruitment company supporting UK employers with human-reviewed shortlists, clear terms and thoughtful hiring.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'AboutPage',name:'About Vorlen',url:`${base}/about`,about:organization}},
+  {route:'/about',title:'About Vorlen | People-first UK Recruitment',description:'Vorlen is a Greater Manchester permanent recruitment agency offering UK employers human-reviewed shortlists and clear written fees.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'AboutPage',name:'About Vorlen',url:`${base}/about`,about:organization}},
   {route:'/our-approach',title:'How Vorlen Assesses Candidates | Recruitment Methodology',description:'How Vorlen defines a vacancy, sources candidates, reviews job-related evidence, records recruiter judgement and shares candidate information with permission.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'WebPage',name:'Vorlen candidate assessment methodology',url:`${base}/our-approach`,about:organization}},
   {route:'/careers',title:'Open recruitment opportunities | Vorlen Careers',description:'Browse current permanent recruitment opportunities and apply securely through Vorlen Careers.',lastmod:'',jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'Vorlen Careers',url:`${base}/careers`,description:'Current permanent recruitment opportunities published through Vorlen.',isPartOf:{'@id':`${base}/#website`},mainEntity:{'@type':'ItemList',itemListElement:rows.slice(0,50).map((j,i)=>({'@type':'ListItem',position:i+1,url:`${base}/careers/${encodeURIComponent(publicJobSlug(j))}`,name:j.title}))}}},
   {route:guideSlug,title:'Choosing a Recruitment Agency: Fees, Shortlists and Questions to Ask | Vorlen',description:'A practical guide to choosing a UK recruitment agency: what fees should look like, what to ask about shortlists, screening and replacement terms, and the answers that separate good agencies from the rest.',lastmod:'',jsonLd:guideJsonLd},
@@ -203,17 +197,17 @@ for(const page of staticPages){
 
 for(const j of rows){
   const publicSlug=publicJobSlug(j);
-  const description=metaDescription(j.description||`Apply for ${j.title}${j.location?` in ${j.location}`:''}.`);
+  const description=jobMetaDescription(j);
   const canonical=`${base}/careers/${encodeURIComponent(publicSlug)}`;
   const pageTitle=`${j.title} | Vorlen Careers`;
   const schema=j.application_mode==='register_interest'
-    ?{'@context':'https://schema.org','@type':'WebPage',name:j.title,description:strip(j.description||j.title),url:canonical}
-    :{'@context':'https://schema.org','@type':'JobPosting',title:j.title,description:strip(j.description||j.title),datePosted:j.created_at,url:canonical,directApply:true,identifier:{'@type':'PropertyValue',name:'Vorlen vacancy reference',value:publicSlug},hiringOrganization:{'@type':'Organization',name:'confidential'},employmentType:({permanent:'FULL_TIME',full_time:'FULL_TIME',part_time:'PART_TIME',contract:'CONTRACTOR',temporary:'TEMPORARY',internship:'INTERN'}[String(j.employment_type||'').toLowerCase()]||'FULL_TIME'),jobLocation:j.location&&!/^(uk|united kingdom|remote|nationwide|flexible|not specified)$/i.test(String(j.location).trim())?{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:j.location,addressCountry:'GB'}}:undefined};
+    ?{'@context':'https://schema.org','@type':'WebPage',name:j.title,description:strip(publicDetail(j.description)||j.title),url:canonical}
+    :{'@context':'https://schema.org','@type':'JobPosting',title:j.title,description:strip(publicDetail(j.description)||j.title),datePosted:j.created_at,url:canonical,directApply:true,identifier:{'@type':'PropertyValue',name:'Vorlen vacancy reference',value:publicSlug},hiringOrganization:{'@type':'Organization',name:'confidential'},employmentType:({permanent:'FULL_TIME',full_time:'FULL_TIME',part_time:'PART_TIME',contract:'CONTRACTOR',temporary:'TEMPORARY',internship:'INTERN'}[String(j.employment_type||'').toLowerCase()]||'FULL_TIME'),jobLocation:j.location&&!/^(uk|united kingdom|remote|nationwide|flexible|not specified)$/i.test(String(j.location).trim())?{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:j.location,addressCountry:'GB'}}:undefined};
   if(j.application_mode!=='register_interest'&&(j.salary_min||j.salary_max)){
     schema.baseSalary={'@type':'MonetaryAmount',currency:'GBP',value:{'@type':'QuantitativeValue',minValue:j.salary_min||undefined,maxValue:j.salary_max||undefined,unitText:'YEAR'}};
   }
   const image=await writeSocialCard(`/careers/${publicSlug}`,pageTitle);
-  const bodyDetails=strip(j.description||'').split(/\n{2,}|(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
+  const bodyDetails=strip(publicDetail(j.description)).split(/\n{2,}|(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
   await writeRoute(`/careers/${publicSlug}`,publicRenderer.render(inject(template,{title:pageTitle,description,canonical,jsonLd:schema,image}),`/careers/${publicSlug}`,rows,j));
   if(j.slug&&j.slug!==publicSlug){
     const legacy=`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${esc(canonical)}"><meta http-equiv="refresh" content="0;url=${esc(canonical)}"><title>Vacancy moved | Vorlen Careers</title></head><body><p>This vacancy has a new address. <a href="${esc(canonical)}">Continue to the anonymised vacancy page</a>.</p></body></html>`;
