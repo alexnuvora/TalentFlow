@@ -18,7 +18,7 @@ export function publicPay(job) {
   // Prefer a supplied salary range rather than masking it with benefits or a bonus amount.
   if (salary && /£\s*[\d,]+(?:\s*[–—-]\s*£?[\d,]+)?\s*(?:gross\s+)?(?:per annum|per year|annual|p\.a\.)/i.test(extra)) return extra;
   if (salary) return extra ? salary + ' · ' + extra.charAt(0).toUpperCase() + extra.slice(1) : salary;
-  if (/£\s*\d/.test(extra)) return extra;
+  if (/£\s*\d/.test(extra) || /^competitive(?: salary)?\.?$/i.test(extra)) return extra;
   return 'Salary not advertised' + (extra ? ' · ' + extra.charAt(0).toUpperCase() + extra.slice(1) : '');
 }
 export function publicDetail(value) {
@@ -49,5 +49,6 @@ export function jobMetaDescription(job) {
   const summary=role+' '+title+(location?' in '+location:'')+'.';
   const salary=publicSalary(job);
   const next=salary?' Salary: '+salary+'.':' Explore the role and apply through Vorlen.';
-  return (summary+next).length<=155?summary+next:summary;
+  const fits=value=>value.replace(/[&<>"']/g,'&amp;').length<=155;
+  return fits(summary+next)?summary+next:fits(summary)?summary:fits(role+' '+title+'.')?role+' '+title+'.':'Explore this vacancy, review the requirements and apply through Vorlen Careers.';
 }
