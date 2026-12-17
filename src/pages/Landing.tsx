@@ -3,6 +3,7 @@ import {memo,startTransition,useEffect,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {ArrowRight,Check,ChevronDown,Users,BriefcaseBusiness,Search,Handshake,MapPin,Settings,Plus,Truck,ChartNoAxesCombined,Monitor,Factory,Zap,Coins,Layers,ShieldCheck,Upload,Bell,Menu,X,Mail,Linkedin,Facebook,Banknote} from 'lucide-react';
 import {getHomepageJobs} from '../lib/homepageJobs';
+import {publicPay} from '../lib/publicPay.mjs';
 import {publicJobSlug} from '../lib/publicJobSlug.mjs';
 import {setSeo} from '../lib/seo';
 import {homeMeta,homeFaqs,homeEmployerDetails,homeSchema} from '../lib/homeSeo.mjs';
@@ -34,10 +35,7 @@ const principles=[
 ];
 const iconProps={className:'vh-icon','aria-hidden':true as const};
 export type PublicJob={id:string;title:string;location:string|null;employment_type:string|null;application_mode:string|null;salary_min:number|null;salary_max:number|null;minimum_remuneration_text:string|null;pay_text:string|null;pay_interval:string|null};
-function pay(job:PublicJob){
-  const amounts=[job.salary_min,job.salary_max].filter((v):v is number=>v!=null).map(v=>'£'+Number(v).toLocaleString('en-GB'));
-  return job.minimum_remuneration_text||job.pay_text||(amounts.length?[...new Set(amounts)].join(' – ')+(job.pay_interval?' / '+job.pay_interval:''):'Pay details in role brief');
-}
+function pay(job:PublicJob){return publicPay(job);}
 function searchUrl(q='',location='',type=''){
   const params=new URLSearchParams();
   if(q.trim())params.set('q',q.trim());
@@ -72,7 +70,7 @@ export default function Landing({mobileHeroSrc,initialJobs}:{mobileHeroSrc?:stri
     <a className="vh-skip" href="#main">Skip to content</a><MarketingHeader/>
     <main id="main">
       <section data-nav-theme="dark" className="vh-hero hiring-hero" aria-labelledby="home-title"><div className="hiring-photo"><picture>{mobileHeroSrc&&<source data-inline-mobile-hero="true" media="(max-width: 850px)" srcSet={mobileHeroSrc}/>}<source media="(max-width: 850px)" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="480px"/><img className="vh-hero-photo" width={960} height={480} src="/images/vorlen-hero-colleague.webp" srcSet="/images/home-optimized/hero-640.webp 640w, /images/home-optimized/hero-960.webp 960w, /images/home-optimized/hero-1280.webp 1280w, /images/vorlen-hero-colleague.webp 1774w" sizes="100vw" alt="" aria-hidden="true" fetchPriority="high" decoding="async"/></picture><div className="vh-wrap hiring-inner">
-        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Struggling to find <span>the right people?</span></h1>
+        <div className="vh-hero-copy"><div className="vh-eyebrow">UK Permanent Recruitment Specialists</div><h1 id="home-title">Permanent recruitment <span>for the people you need.</span></h1>
           <p>We source, screen and introduce candidates for permanent roles across the UK.</p>
           <p className="vh-hero-fee">15% standard placement fee. Agreed upfront.</p>
           <div className="vh-hero-actions"><a className="vh-btn vh-btn-lime" href="#review" onClick={e=>{
