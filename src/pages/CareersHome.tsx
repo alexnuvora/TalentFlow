@@ -9,13 +9,13 @@ import {ArrowRight,BriefcaseBusiness,ChevronDown,MapPin,Search} from 'lucide-rea
 import {publicSupabase} from '../lib/supabase';
 import {setSeo} from '../lib/seo';
 import {publicJobSlug,publicJobLocation} from '../lib/publicJobSlug.mjs';
-import {publicPay} from '../lib/publicPay.mjs';
+import {publicPay,publicDetail,publicEmployment} from '../lib/publicPay.mjs';
 
 type Opportunity={id:string;slug:string;title:string;location:string|null;employment_type:string;description:string|null;commission_text:string|null;minimum_remuneration_text:string|null;salary_min:number|null;salary_max:number|null;pay_interval:string|null;application_mode?:string};
 
 // Vacancies are published for confidential clients, so street addresses, units and postcodes are
 // reduced to a town before they reach the listing, the location filter or search.
-const clean=(j:Opportunity):Opportunity=>({...j,location:publicJobLocation(j.location)||null});
+const clean=(j:Opportunity):Opportunity=>({...j,location:publicJobLocation(j.location)||null,employment_type:publicEmployment(j),description:publicDetail(j.description)});
 // Employment type is free text in the database ("Full-time, Permanent"), so filter on its parts.
 const employmentTypes=(value:string|null|undefined)=>String(value||'').split(',').map(t=>t.trim()).filter(Boolean);
 
@@ -35,7 +35,7 @@ export default function CareersHome({initialJobs}:{initialJobs?:Opportunity[]}={
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean).map(term=>term.length>3&&term.endsWith('s')?term.slice(0,-1):term);
   const filtered=jobs.filter(j=>terms.every(term=>(j.title+' '+(j.description||'')).toLowerCase().includes(term))&&String(j.location||'').toLowerCase().includes(place.trim().toLowerCase())&&(!type||employmentTypes(j.employment_type).includes(type)));
   const ordered=[...filtered].sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'en-GB'):sort==='recent'?0:terms.reduce((score,term)=>score+Number(b.title.toLowerCase().includes(term))-Number(a.title.toLowerCase().includes(term)),0));
-  const pay=(j:Opportunity)=>publicPay(j)||'Not specified';
+  const pay=(j:Opportunity)=>publicPay(j);
   const payParts=(j:Opportunity)=>{const value=pay(j);const match=value.match(/^(£[\d,.]+(?:\s*[–—-]\s*£?[\d,.]+)?)/);return match?[match[0],value.slice(match[0].length)]:['',value]};
   const locations=[...new Set(jobs.map(j=>j.location).filter((value):value is string=>Boolean(value)))].sort();
   const excerpt=(s:string|null)=>{const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length>185?clean.slice(0,182)+'…':clean};
