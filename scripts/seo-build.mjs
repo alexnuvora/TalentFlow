@@ -101,10 +101,19 @@ async function writeSocialCard(route,title){
   await fs.writeFile(path.join(dir,`${slug}.png`),makeSocialPng(title));
   return `/social/${slug}.png`;
 }
-function metaDescription(value){return strip(value); }
+function metaDescription(value,title=''){
+  const text=strip(value);
+  if(esc(text).length<=155)return text;
+  const sentences=text.match(/[^.!?]+[.!?](?=\s|$)/g)||[];
+  const first=sentences[0]?.trim();
+  if(first&&first.length>=60&&esc(first).length<=155)return first;
+  const subject=String(title).replace(/\s*\|\s*Vorlen.*$/i,'').trim();
+  const fallback=subject+'. Explore Vorlen’s UK permanent recruitment services and practical guidance.';
+  return esc(fallback).length<=155?fallback:'Explore Vorlen’s UK permanent recruitment services, current vacancies and practical guidance for employers and candidates.';
+}
 function inject(html,{title,description,canonical,jsonLd,image,bodyDetails,job}){
   const socialImage=`${base}${image||'/social/home.svg'}`;
-  const tags=`<meta name="description" content="${esc(metaDescription(description))}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><link rel="canonical" href="${esc(canonical)}"/><link rel="alternate" hreflang="en-GB" href="${esc(canonical)}"/><link rel="alternate" hreflang="x-default" href="${esc(canonical)}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Vorlen"/><meta property="og:locale" content="en_GB"/><meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(metaDescription(description))}"/><meta property="og:url" content="${esc(canonical)}"/><meta property="og:image" content="${esc(socialImage)}"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${esc(title)} — Vorlen UK recruitment"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${esc(title)}"/><meta name="twitter:description" content="${esc(metaDescription(description))}"/><meta name="twitter:image" content="${esc(socialImage)}"/>${jsonLd?`<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>`:''}`;
+  const tags=`<meta name="description" content="${esc(metaDescription(description,title))}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/><link rel="canonical" href="${esc(canonical)}"/><link rel="alternate" hreflang="en-GB" href="${esc(canonical)}"/><link rel="alternate" hreflang="x-default" href="${esc(canonical)}"/><meta property="og:type" content="website"/><meta property="og:site_name" content="Vorlen"/><meta property="og:locale" content="en_GB"/><meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(metaDescription(description,title))}"/><meta property="og:url" content="${esc(canonical)}"/><meta property="og:image" content="${esc(socialImage)}"/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${esc(title)} — Vorlen UK recruitment"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${esc(title)}"/><meta name="twitter:description" content="${esc(metaDescription(description,title))}"/><meta name="twitter:image" content="${esc(socialImage)}"/>${jsonLd?`<script id="seo-jsonld" type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>`:''}`;
   return html
     .replace(/<title>.*?<\/title>/s,`<title>${esc(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/g,'')
@@ -197,7 +206,7 @@ for(const page of staticPages){
 
 for(const j of rows){
   const publicSlug=publicJobSlug(j);
-  const description=jobMetaDescription(j);
+  const description=jobMetaDescription({...j,location:publicJobLocation(j.location)});
   const canonical=`${base}/careers/${encodeURIComponent(publicSlug)}`;
   const pageTitle=`${j.title} | Vorlen Careers`;
   const schema=j.application_mode==='register_interest'
