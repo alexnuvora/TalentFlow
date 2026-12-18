@@ -44,3 +44,12 @@ test('job metadata is complete and concise',()=>{
   assert.equal(description,'Apply for HGV Class 1 Driver in Widnes. Salary: £54,000 per year.');
   assert.ok(description.length<=155);
 });
+
+test('live vacancy regressions: basic salary is not duplicated and internal notes are removed',()=>{
+  assert.equal(publicPay({salary_min:45000,salary_max:55000,minimum_remuneration_text:'£45,000–£55,000 basic salary per annum, depending on experience.'}),'£45,000–£55,000 basic salary per annum, depending on experience.');
+  assert.equal(publicDetail('Monday–Friday 09:00–18:00; confirm breaks and contracted hours. Salary £27,000 per year.'),'Monday–Friday 09:00–18:00. Salary £27,000 per year.');
+  assert.equal(publicDetail('Monday–Friday 09:00–18:00; confirm breaks and contractual hours. Salary £25,000 per year.'),'Monday–Friday 09:00–18:00. Salary £25,000 per year.');
+  assert.equal(publicDetail('To be confirmed with the employer.'),'');
+  assert.equal(publicDetail('As per the published job description.'),'');
+  assert.equal(publicDetail('Install heating systems. Client identity is confidential and must not be disclosed in candidate-facing communications. Salary £36,000 per year.'),'Install heating systems. Salary £36,000 per year.');
+});

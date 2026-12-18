@@ -16,19 +16,20 @@ export function publicPay(job) {
   const extra = [job?.minimum_remuneration_text, job?.commission_text, job?.pay_text].map(cleanPay).find(v=>v&&!/^(?:not specified|not provided|n\/a|none|-)\.?$/i.test(v)) || '';
   const salary = publicSalary(job);
   // Prefer a supplied salary range rather than masking it with benefits or a bonus amount.
-  if (salary && /£\s*[\d,]+(?:\s*[–—-]\s*£?[\d,]+)?\s*(?:gross\s+)?(?:per annum|per year|annual|p\.a\.)/i.test(extra)) return extra;
+  if (salary && /£\s*[\d,]+(?:\s*[–—-]\s*£?[\d,]+)?\s*(?:(?:gross|basic|base|salary)\s+)*(?:per annum|per year|annual|p\.a\.)/i.test(extra)) return extra;
   if (salary) return extra ? salary + ' · ' + extra.charAt(0).toUpperCase() + extra.slice(1) : salary;
   if (/£\s*\d/.test(extra) || /^competitive(?: salary)?\.?$/i.test(extra)) return extra;
   return 'Salary not advertised' + (extra ? ' · ' + extra.charAt(0).toUpperCase() + extra.slice(1) : '');
 }
 export function publicDetail(value) {
   const text = String(value ?? '').trim();
-  if (/^(?:not specified|not provided|n\/a|-)\.?$/i.test(text)) return '';
+  if (/^(?:not specified|not provided|n\/a|-|to be confirmed(?: with (?:the )?(?:client|employer))?|as per the published job description)\.?$/i.test(text)) return '';
   return text.replace(/\s+as per supplied brief;\s*confirm contractual hours and breaks/gi,'')
-    .replace(/;\s*confirm (?:breaks and contractual hours|contractual hours and breaks)/gi,'.')
+    .replace(/;\s*confirm (?:breaks and contract(?:ed|ual) hours|contract(?:ed|ual) hours and breaks)\.?/gi,'.')
     .replace(/\s*\(numerical salary not supplied\)/gi,'')
     .replace(/\s*Working pattern and other role details to be confirmed with the client\.?/gi,'')
-    .replace(/;\s*further duties to be confirmed with the client\.?/gi,'.').trim();
+    .replace(/;\s*further duties to be confirmed with the client\.?/gi,'.')
+    .replace(/\s*Client identity is confidential and must not be disclosed in candidate-facing communications\./gi,'').trim();
 }
 export function publicDuties(value) {
   if (Array.isArray(value)) return value.map(publicDetail).filter(Boolean);
