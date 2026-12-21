@@ -1235,3 +1235,55 @@ body .client-surface .client-list .client-submission {
     display: none;
   }
 }
+/* Partner record, ownership and phone follow-ups */
+.ats .record-summary,.ats .record-contact,.ats .record-nav{
+ display:flex;align-items:center;gap:15px;flex-wrap:wrap;background:#fff;border:1px solid var(--stroke);border-radius:12px;padding:17px 20px
+}
+.ats .record-summary>div{flex:1 1 185px;display:grid;gap:5px}
+.ats .record-summary small,.ats .record-contact p,.ats .placement-summary small,.ats .vacancy-priority small,.ats .call-form small{color:#465e56;font-size:13px;line-height:1.5;margin:0}
+.ats .record-summary strong,.ats .record-contact strong{font-size:14px;overflow-wrap:anywhere}
+.ats .record-contact{justify-content:space-between}
+.ats .record-contact a,.ats .placement-summary a{color:#085943;font-weight:650}
+.ats .record-nav{gap:5px;padding:5px}
+.ats .record-nav a{padding:10px 14px;font-size:14px;color:#244a40;min-height:42px;display:flex;justify-content:center;align-items:center;border-radius:8px;font-weight:600;flex:1 1 auto}
+.ats .record-nav a:hover{background:#ecf4ef}
+.ats .record-nav a[aria-current]{color:#fff;background:#125845}
+.ats .record-stack,.ats .call-form,.ats .placement-summary,.ats .ownership,.ats .review-state,.ats .vacancy-priority{display:grid;min-width:0;gap:12px}
+.ats .review-state,.ats .ownership,.ats .vacancy-priority,.ats .callback-hint{background:#edf5f1;padding:14px;border-radius:10px;line-height:1.5;color:#25463c;font-size:14px;gap:6px;justify-items:start}
+.ats .review-state{margin-block:12px;border-left:3px solid #12755f}
+.ats .review-state p,.ats .vacancy-priority details p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;margin:5px 0}
+.ats .vacancy-priority{width:100%;box-sizing:border-box}
+.ats .vacancy-priority .job-numbers{display:flex;flex-wrap:wrap;gap:14px;margin-block:4px}
+.ats .job-numbers span{display:grid;line-height:1.45;color:#405b52;font-size:13px}
+.ats .job-numbers b{font-size:19px;color:#173f34}
+.ats .vacancy-priority summary{font-weight:600;cursor:pointer}
+.ats .vacancy-priority small{display:block}
+.ats .vacancy-priority .text-link{display:flex;align-items:center;gap:5px}
+.ats .placement-summary{padding:18px 0;border-top:1px solid var(--stroke);margin-top:15px;font-size:14px;gap:8px}
+.ats .placement-summary p{margin:0}
+.ats .call-form{margin-top:12px;gap:18px}
+.ats .call-form label{display:grid;gap:6px}
+.ats .call-form fieldset{margin:0;border:0;padding:0;min-width:0}
+.ats .call-form legend{color:var(--ink);font-size:14px;font-weight:600;padding:0 0 9px}
+.ats .call-form .outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ats .outcomes button{background:#fff;border:1px solid #abc5bb;border-radius:10px;min-height:46px;font-size:14px;color:#164a3e;font-weight:600;display:flex;gap:4px;align-items:center;justify-content:center;cursor:pointer}
+.ats .outcomes button[aria-pressed=true]{background:#135b49;border-color:#135b49;color:white}
+.ats .callback-hint{display:flex;align-items:center}
+.ats .call-form textarea{resize:vertical;padding:12px}
+.ats .record-stack :is(h3[id],.card){scroll-margin-top:80px}
+@media(max-width:680px){
+ .ats .record-summary{padding:14px;gap:12px}
+ .ats .record-summary>div{flex-basis:135px}
+ .ats .person-record .page-actions{gap:10px}
+ .ats .record-nav{gap:2px}
+ .ats .record-nav a{font-size:13px;padding:8px 9px;min-height:44px}
+ .ats .call-form .outcomes{grid-template-columns:1fr 1fr}
+ .ats .call-form{gap:14px}
+ .ats .page .modal-card:has(.call-form){padding:16px;max-height:94dvh;overflow:auto;width:min(100%,530px)}
+}
+@media(max-width:680px){
+ .ats .person-record.page > .button-row,.ats .person-record.page > .page-actions > .button-row{display:flex!important;flex-flow:row wrap!important;width:100%}
+ .ats .person-record.page > .button-row .btn,.ats .person-record.page > .page-actions > .button-row .btn{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:9px 10px!important}
+}
+.ats .person-record .modal-card:has(.call-form) > .card-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+.ats .person-record .modal-card:has(.call-form) .close{min-height:44px;min-width:44px}

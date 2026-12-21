@@ -95,7 +95,11 @@ async function call(name, db, args, missing = '') {
         one = false;
       let q = {
         select: () => q,
-        eq: () => q,
+        eq: (key,value) => {
+          if (table==='partner_assignments' && key==='partner_id')
+            arr=arr.filter(row=>row.partner_id===undefined||row.partner_id===value)
+          return q
+        },
         not: () => q,
         is: () => q,
         gte: () => q,
@@ -319,4 +323,56 @@ test('role changes remove routes for previous assignments and preserve interview
   });
   assert.deepEqual(advisor.actions, []);
   assert.deepEqual(advisor.waiting, []);
+});
+const sharedVacancy = () => ({
+  ...base(),
+  partner_profiles: [{ active: true, specialism: 'hybrid' }],
+  partner_onboarding: [{ status: 'active' }],
+  partner_assignments: [
+    { partner_id: 'user', job_id: 'job' },
+    { partner_id: 'user', candidate_id: 'mine' },
+    { partner_id: 'colleague', candidate_id: 'other' },
+  ],
+  jobs: [{ id: 'job', title: 'Engineer', status: 'published' }],
+  candidates: ['mine', 'other', 'new'].map((id) => ({
+    id, full_name: id, email: id + '@example.invalid', next_action: 'private ' + id,
+  })),
+  applications: ['mine', 'other', 'new'].map((id) => ({
+    id, candidate_id: id, job_id: 'job', status: 'received',
+  })),
+});
+test('Vacancy access exposes ownership without releasing contact details or next steps', async () => {
+  const db = sharedVacancy();
+  const [code, { applications }] = await call('partner-applications-list', db, {});
+  assert.equal(code, 200);
+  const [mine, other, free] = applications;
+  assert.equal(mine.candidate.email, 'mine@example.invalid');
+  assert.equal(other.ownership, 'other');
+  assert.equal(free.ownership, 'unassigned');
+  for (const app of [other, free]) {
+    assert.deepEqual(Object.keys(app.candidate).sort(), ['full_name', 'id']);
+    assert.equal(app.last_contact, undefined);
+    assert.equal(app.callback_at, undefined);
+  }
+  db.partner_profiles[0].specialism = 'lead_closer';
+  const [, restricted] = await call('partner-applications-list', db, {});
+  assert.deepEqual(restricted.applications, []);
+});
+test('Contact timing survives reassignment without private notes, metadata or vacancy details', async () => {
+  const db = sharedVacancy();
+  const event = {
+    id: 'shared', candidate_id: 'mine', partner_id: 'colleague', job_id: 'private-job',
+    channel: 'phone', occurred_at: '2026-12-21T09:00:00Z',
+    summary: 'private-note', metadata: { task_id: 'private-task' },
+  };
+  db.partner_communication_events = [
+    event, { ...event, id: 'hidden', channel: 'internal' },
+    { id: 'own', candidate_id: 'mine', partner_id: 'user', channel: 'phone', summary: 'My call' },
+  ];
+  const [code, { events }] = await call('partner-candidate-workspace', db, { action: 'communication_feed' });
+  assert.equal(code, 200);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].occurred_at, event.occurred_at);
+  assert.doesNotMatch(JSON.stringify(events), /private-|colleague|hidden/);
+  assert.equal(events[1].summary, 'My call');
 });

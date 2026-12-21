@@ -31,11 +31,11 @@ Deno.serve(async req=>{
    {data:candidates},{data:submissions},{data:packs},{data:offers},{data:interviews},{data:placements},{data:handoffs},{data:aftercareEvents}
   ]=await Promise.all([
    db.from('partner_assignments').select('id,client_id,candidate_id,job_id,priority,objective,due_at,assigned_at').eq('company_id',company).eq('partner_id',user.id).is('completed_at',null),
-   db.from('partner_tasks').select('id,title,description,task_type,client_id,candidate_id,job_id,due_at,priority,status,outreach_channel,outreach_enrollment_id').eq('company_id',company).eq('partner_id',user.id).not('status','in','("done","cancelled")'),
+   db.from('partner_tasks').select('id,title,description,task_type,client_id,candidate_id,job_id,due_at,priority,status,outreach_channel,outreach_enrollment_id,candidate_callback').eq('company_id',company).eq('partner_id',user.id).not('status','in','("done","cancelled")'),
    db.from('clients').select('id,company_name,terms_accepted_at').eq('company_id',company),
    db.from('partner_client_activity').select('client_id,status,callback_at,last_contacted_at,updated_at').eq('company_id',company).eq('partner_id',user.id),
    db.from('jobs').select('id,client_id,title,status,partner_sourcing_state,location,description,requirements,required_qualifications').eq('company_id',company),
-   db.from('partner_candidate_pipeline').select('id,candidate_id,job_id,stage,next_action,next_action_at,manager_status,updated_at').eq('company_id',company).eq('partner_id',user.id),
+   db.from('partner_candidate_pipeline').select('id,candidate_id,job_id,stage,next_action,next_action_at,manager_status,manager_notes,recommended_at,updated_at').eq('company_id',company).eq('partner_id',user.id),
    db.from('candidates').select('id,full_name,resume_path,work_seeker_terms_agreed_at,stage').eq('company_id',company).is('erased_at',null),
    db.from('candidate_submissions').select('id,client_id,job_id,candidate_id,status,client_feedback,client_feedback_at,submitted_at,updated_at').eq('company_id',company),
    db.from('partner_submission_packs').select('id,job_id,candidate_id,status,manager_notes,candidate_submission_id,updated_at').eq('company_id',company).eq('partner_id',user.id),
@@ -80,6 +80,10 @@ Deno.serve(async req=>{
       db.from('applications').select('id,job_id,candidate_id,submitted_at').eq('company_id',company).in('job_id',[...assignedJobs]).eq('status','received').order('submitted_at',{ascending:true}),
       db.from('partner_candidate_access_requests').select('candidate_id,job_id,status').eq('company_id',company).eq('partner_id',user.id).eq('status','pending')
     ]).then(verify);
+    const people=[...new Set((apps.data||[]).map(a=>a.candidate_id))];
+    const owners=people.length?await db.from('partner_assignments').select('candidate_id').eq('company_id',company).in('candidate_id',people).is('completed_at',null):{data:[],error:null};
+    if(owners.error)throw owners.error;
+    const covered=new Set((owners.data||[]).map(row=>row.candidate_id));
     for(const a of apps.data||[]){
       const job=jobMap.get(a.job_id);
       if(!assignedJobs.has(a.job_id)||!job||!candMap.has(a.candidate_id))continue;
@@ -88,6 +92,7 @@ Deno.serve(async req=>{
       if((pipeline||[]).some(same))continue;
       inbound.add(a.job_id);
       const assigned=assignedCandidates.has(a.candidate_id);
+      if(!assigned&&covered.has(a.candidate_id))continue;
       const pending=!assigned&&(requests.data||[]).some(same);
       add({key:'received:'+a.id,kind:'application',source:'derived',priority:'high',job_id:a.job_id,
         title:(pending?'Access requested':'Review application')+' · '+job.title,
@@ -131,18 +136,21 @@ Deno.serve(async req=>{
    if(canSourceNow){
     for(const row of activeRows){
       const cand=candMap.get(row.candidate_id);if(!cand||!assignedCandidates.has(row.candidate_id))continue;const b={...base,candidate_id:cand.id,candidate_name:cand.full_name,kind:'candidate',source:'derived',route:route('candidate',cand.id)+'?job='+encodeURIComponent(j.id),action_label:'Open candidate'};
-      if(row.next_action&&row.stage!=='recommended')add({...b,key:'pipe:next:'+row.id,title:row.next_action,detail:'Explicit next action for '+cand.full_name+' on '+j.title,priority:row.next_action_at&&new Date(row.next_action_at)<=new Date()?'urgent':'normal',due_at:row.next_action_at});
+      if(row.stage==='recommended'&&row.manager_status==='declined'){
+        add({...b,key:'pipe:feedback:'+row.id,title:'Review decision · '+cand.full_name,detail:row.manager_notes||'Management declined this recommendation. Check the evidence before taking another step.',priority:'high'});
+      }else if(row.stage!=='recommended'&&(tasks||[]).some(t=>t.candidate_callback&&t.candidate_id===cand.id&&(!t.job_id||t.job_id===j.id)))continue;
+      else if(row.next_action&&row.stage!=='recommended')add({...b,key:'pipe:next:'+row.id,title:row.next_action,detail:'Explicit next action for '+cand.full_name+' on '+j.title,priority:row.next_action_at&&new Date(row.next_action_at)<=new Date()?'urgent':'normal',due_at:row.next_action_at});
       else if(row.stage==='sourced')add({...b,key:'pipe:sourced:'+row.id,title:'Contact '+cand.full_name,detail:'Confirm interest in '+j.title+', work-seeker terms and permission to progress.',priority:'high'});
       else if(row.stage==='contacted'&&!cand.work_seeker_terms_agreed_at)add({...b,key:'pipe:terms:'+row.id,title:'Record candidate terms · '+cand.full_name,detail:'Work-seeker terms must be evidenced before progressing recruitment activity.',priority:'high'});
       else if(row.stage==='contacted'&&!cand.resume_path)add({...b,key:'pipe:cv:'+row.id,title:'Obtain CV · '+cand.full_name,detail:'Securely upload the candidate-provided/authorised CV before screening.',priority:'high'});
       else if(row.stage==='contacted')add({...b,key:'pipe:screen:'+row.id,title:'Screen '+cand.full_name,detail:'Assess explicit evidence against '+j.title+' and record gaps/next action.',priority:'high'});
       else if(row.stage==='screening')add({...b,key:'pipe:qualify:'+row.id,title:'Complete qualification · '+cand.full_name,detail:'Finish screening and move only evidenced suitable candidates to qualified.',priority:'high'});
       else if(row.stage==='qualified')add({...b,key:'pipe:recommend:'+row.id,title:'Recommend '+cand.full_name+' to Vorlen',detail:'Prepare the evidence-based recommendation for human review. This is not yet a client submission.',priority:'high'});
-      else if(row.stage==='recommended'&&['none','pending'].includes(row.manager_status||'none'))add({...b,key:'pipe:review:'+row.id,title:'Vorlen review pending · '+cand.full_name,detail:'Recommendation is with Vorlen for human review. No duplicate action is needed.',priority:'normal'},true);
+      else if(row.stage==='recommended'&&['none','pending'].includes(row.manager_status||'none'))add({...b,key:'pipe:review:'+row.id,title:'Vorlen review pending · '+cand.full_name,detail:'With Vorlen management'+(row.recommended_at?' since '+new Date(row.recommended_at).toLocaleDateString('en-GB'):'')+'. No further submission needed.',priority:'normal'},true);
       else if(row.stage==='recommended'&&row.manager_status==='approved'){
         const pack=(packs||[]).find((x:any)=>x.job_id===j.id&&x.candidate_id===cand.id);
         const official=(submissions||[]).find((x:any)=>x.job_id===j.id&&x.candidate_id===cand.id&&x.status!=='withdrawn');
-        if(!pack&&!official)add({...b,key:'pipe:submission:'+row.id,title:'Prepare submission pack · '+cand.full_name,detail:'Vorlen approved the recommendation. Complete the controlled submission workflow for '+j.title+'.',priority:'high',route:'/dashboard/partner/talent?job='+encodeURIComponent(j.id)+'&candidate='+encodeURIComponent(cand.id),action_label:'Prepare submission'});
+        if(!pack&&!official)add({...b,key:'pipe:submission:'+row.id,title:'Prepare submission pack · '+cand.full_name,detail:'Vorlen approved the recommendation. Complete the controlled submission workflow for '+j.title+'.',priority:'high',route:b.route,action_label:'Prepare submission'});
         else if(pack?.status==='declined'&&!official)add({...b,key:'pipe:submission-revise:'+row.id,title:'Revise submission pack · '+cand.full_name,detail:pack.manager_notes?'Vorlen feedback: '+pack.manager_notes:'Vorlen declined the previous pack. Review the evidence and resubmit when ready.',priority:'high',route:'/dashboard/partner/talent?job='+encodeURIComponent(j.id)+'&candidate='+encodeURIComponent(cand.id),action_label:'Revise pack'});
         else if(pack&&!official)add({...b,key:'pipe:submission-wait:'+row.id,title:'Submission pack with Vorlen · '+cand.full_name,detail:pack.status==='approved'?'Pack approved; Vorlen is completing the controlled client-introduction checks.':'Pack submitted for Vorlen human/compliance review.',priority:'normal',route:'/dashboard/partner/talent?job='+encodeURIComponent(j.id)+'&candidate='+encodeURIComponent(cand.id),action_label:'View pack'},true);
         else if(official&&['draft','approved_to_send'].includes(official.status))add({...b,key:'pipe:official-wait:'+row.id,title:'Client submission being prepared · '+cand.full_name,detail:'Vorlen has created the controlled submission and is completing the required introduction checks before client delivery.',priority:'normal',route:'/dashboard/partner/applications',action_label:'View applications'},true);

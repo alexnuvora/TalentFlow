@@ -29,7 +29,7 @@ export default function Applications(){
    setWorking(true);setIssue('');
    const {data:current,error:check}=await supabase.from('partner_assignments').select('partner_id').eq('candidate_id',row.candidate.id).is('completed_at',null);
    if(check||current?.length){await loadOwners();setIssue('Check the current candidate assignment before continuing.');setWorking(false);return}
-   const {error}=await supabase.from('partner_assignments').insert({company_id:companyId,partner_id:assignTo,candidate_id:row.candidate.id,priority:'normal',objective:'Review application for '+row.job.title});
+   const {error}=await supabase.rpc('assign_inbound_partner',{p_application:row.id,p_partner:assignTo});
    if(error)setIssue(error.message);else{setExpanded('');setAssignTo('');await loadOwners()}
    setWorking(false)
  }
