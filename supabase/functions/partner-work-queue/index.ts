@@ -14,9 +14,15 @@ Deno.serve(async req=>{
   const{data:{user}}=await udb.auth.getUser();if(!user)return json({error:'Authentication required'},401);
   const{data:profile}=await udb.from('profiles').select('company_id,role,full_name').eq('id',user.id).maybeSingle();
   if(!profile||profile.role!=='partner')return json({error:'Partner access required'},403);
+  // A partial snapshot is unsafe to present as a clear queue.
+  const verify = <T extends {error?: unknown}[]>(rows:T):T => {
+    const failed = rows.find(r=>r.error);
+    if(failed) throw failed.error;
+    return rows;
+  };
   const[{data:active},{data:canDevelop},{data:canClose},{data:canSource},{data:candidatePhase}]=await Promise.all([
    udb.rpc('partner_is_active'),udb.rpc('partner_can_develop_clients'),udb.rpc('partner_can_close_clients'),udb.rpc('partner_can_source_candidates'),udb.rpc('candidate_processing_allowed',{p_company_id:profile.company_id})
-  ]);
+  ]).then(verify);
   if(active!==true)return json({error:'Partner activation required'},403);
 
   const company=profile.company_id;const canSourceNow=canSource===true&&candidatePhase===true;
@@ -38,18 +44,56 @@ Deno.serve(async req=>{
    db.from('placements').select('id,client_id,job_id,candidate_id,start_date,invoice_status,created_at').eq('company_id',company),
    db.from('partner_commercial_handoffs').select('id,client_id,approved_job_id,status,updated_at').eq('company_id',company).eq('partner_id',user.id),
    db.from('partner_communication_events').select('candidate_id,job_id,subject,occurred_at,metadata').eq('company_id',company).eq('partner_id',user.id).eq('event_type','note').gte('occurred_at',new Date(Date.now()-90*864e5).toISOString()).limit(500)
-  ]);
+  ]).then(verify);
 
   const clientMap=new Map((clients||[]).map((x:any)=>[x.id,x])),jobMap=new Map((jobs||[]).map((x:any)=>[x.id,x])),candMap=new Map((candidates||[]).map((x:any)=>[x.id,x]));
   const activityMap=new Map((activity||[]).map((x:any)=>[x.client_id,x]));
   const assignedClients=new Set((assignments||[]).filter((x:any)=>x.client_id).map((x:any)=>x.client_id));
   const assignedJobs=new Set((assignments||[]).filter((x:any)=>x.job_id).map((x:any)=>x.job_id));
   const assignedCandidates=new Set((assignments||[]).filter((x:any)=>x.candidate_id).map((x:any)=>x.candidate_id));
-  const queue:any[]=[];const waiting:any[]=[];const seen=new Set<string>();
-  const add=(x:any,blocked=false)=>{const key=x.key||[x.kind,x.client_id,x.job_id,x.candidate_id,x.title].join(':');if(seen.has(key))return;seen.add(key);(blocked?waiting:queue).push({...x,key,blocked})};
+  const approvals=(tasks||[]).some((t:any)=>t.outreach_channel==='email' && t.outreach_enrollment_id)
+    ? await db.from('partner_email_approvals').select('task_id,status').eq('company_id',company).eq('partner_id',user.id).in('status',['pending','sending','sent'])
+    : {data:[],error:null};
+  if(approvals.error)throw approvals.error;
+  const queue:any[]=[];const scheduled:any[]=[];const waiting:any[]=[];const seen=new Set<string>();
+  const add=(x:any,blocked=false)=>{
+    const key=x.key||[x.kind,x.client_id,x.job_id,x.candidate_id,x.title].join(':');
+    if(seen.has(key))return;
+    seen.add(key);
+    const future=x.due_at&&Date.parse(x.due_at)>Date.now()&&x.kind==='task';
+    const list=blocked?waiting:future?scheduled:queue;
+    list.push({...x,key,blocked});
+  };
   const route=(kind:string,id?:string)=>kind==='client'?'/dashboard/partner/clients'+(id?'?client='+encodeURIComponent(id):''):kind==='job'?'/dashboard/partner/vacancies':kind==='pipeline'?'/dashboard/partner/pipeline'+(id?'?job='+encodeURIComponent(id):''):kind==='candidate'&&id?'/dashboard/partner/candidates/'+id:kind==='application'?'/dashboard/partner/applications':kind==='handoff'?'/dashboard/partner/handoffs':kind==='earnings'?'/dashboard/partner/earnings':'/dashboard/partner/tasks';
 
-  for(const t of tasks||[]) add({key:'task:'+t.id,kind:'task',source:'task',title:t.title,detail:t.description||'Recorded Vorlen task',priority:t.priority||'normal',due_at:t.due_at,client_id:t.client_id,job_id:t.job_id,candidate_id:t.candidate_id,route:'/dashboard/partner/tasks?task='+encodeURIComponent(t.id),action_label:t.outreach_channel==='email'&&t.outreach_enrollment_id?'Open task & send':'Open task'});
+  for(const t of tasks||[]){
+    const status=(approvals.data||[]).find((r:any)=>r.task_id===t.id)?.status;
+    add({key:'task:'+t.id,kind:'task',source:'task',title:t.title,detail:status==='pending'?'Awaiting manager approval':status==='sending'?'Sending in progress':status==='sent'?'Sent. Check task completion with management.':t.description||'Recorded task',
+      approval_status:status,priority:t.priority||'normal',due_at:t.due_at,client_id:t.client_id,job_id:t.job_id,candidate_id:t.candidate_id,
+      route:'/dashboard/partner/tasks?task='+encodeURIComponent(t.id),action_label:'Open task'},!!status);
+  }
+
+  const inbound=new Set<string>();
+  if(canSourceNow && assignedJobs.size){
+    const [apps,requests]=await Promise.all([
+      db.from('applications').select('id,job_id,candidate_id,submitted_at').eq('company_id',company).in('job_id',[...assignedJobs]).eq('status','received').order('submitted_at',{ascending:true}),
+      db.from('partner_candidate_access_requests').select('candidate_id,job_id,status').eq('company_id',company).eq('partner_id',user.id).eq('status','pending')
+    ]).then(verify);
+    for(const a of apps.data||[]){
+      const job=jobMap.get(a.job_id);
+      if(!assignedJobs.has(a.job_id)||!job||!candMap.has(a.candidate_id))continue;
+      if(job.status!=='published'&&!(job.status==='draft'&&job.partner_sourcing_state==='internal_sourcing_approved'))continue;
+      const same=(x:any)=>x.job_id===a.job_id&&x.candidate_id===a.candidate_id;
+      if((pipeline||[]).some(same))continue;
+      inbound.add(a.job_id);
+      const assigned=assignedCandidates.has(a.candidate_id);
+      const pending=!assigned&&(requests.data||[]).some(same);
+      add({key:'received:'+a.id,kind:'application',source:'derived',priority:'high',job_id:a.job_id,
+        title:(pending?'Access requested':'Review application')+' · '+job.title,
+        detail:pending?'A manager will review your request.':assigned?'Open the application to continue screening.':'Review the application and request access if you are taking it forward.',
+        route:'/dashboard/partner/applications?application='+encodeURIComponent(a.id),action_label:'Open application'},pending);
+    }
+  }
 
   if(canDevelop===true){
    for(const a of (assignments||[]).filter((x:any)=>x.client_id)){
@@ -75,17 +119,17 @@ Deno.serve(async req=>{
 
   for(const a of (assignments||[]).filter((x:any)=>x.job_id)){
    const j=jobMap.get(a.job_id);if(!j)continue;const c=clientMap.get(j.client_id);const base={job_id:j.id,job_name:j.title,client_id:j.client_id,client_name:c?.company_name,priority:a.priority||'normal',due_at:a.due_at};
-   if(a.objective)add({...base,key:'objective:job:'+a.id,kind:'job',source:'assignment',title:a.objective,detail:'Manager-assigned objective for '+j.title,route:route('job'),action_label:'Open vacancy'});
+   if(a.objective)add({...base,key:'objective:job:'+a.id,kind:'job',source:'assignment',title:a.objective,detail:'Manager-assigned objective for '+j.title,route:route('job')+'?job='+encodeURIComponent(j.id),action_label:'Open vacancy'});
    const rows=(pipeline||[]).filter((x:any)=>x.job_id===j.id);
    const activeRows=rows.filter((x:any)=>!['rejected','paused'].includes(x.stage));
    if(canSource===true&&candidatePhase!==true&&((j.partner_sourcing_state==='internal_sourcing_approved'&&j.status==='draft')||(j.partner_sourcing_state==='published'&&j.status==='published')))add({...base,key:'job:phase:'+j.id,kind:'pipeline',source:'derived',title:'Candidate processing not yet active · '+j.title,detail:'Vorlen compliance has not activated candidate processing for this workspace, so sourcing actions are intentionally blocked.',priority:'normal',route:route('job'),action_label:'View vacancy'},true);
-   if(canSourceNow&&((j.partner_sourcing_state==='internal_sourcing_approved'&&j.status==='draft')||(j.partner_sourcing_state==='published'&&j.status==='published'))&&activeRows.length===0){
+   if(canSourceNow&&((j.partner_sourcing_state==='internal_sourcing_approved'&&j.status==='draft')||(j.partner_sourcing_state==='published'&&j.status==='published'))&&!inbound.has(j.id)&&activeRows.length===0){
      add({...base,key:'job:source:'+j.id,kind:'pipeline',source:'derived',title:'Start sourcing · '+j.title,detail:(j.partner_sourcing_state==='internal_sourcing_approved'?'Internal Sourcing Approved. ':'Published Vacancy. ')+'Search Vorlen candidates first, then source externally as needed.',priority:'high',route:route('pipeline',j.id),action_label:'Start sourcing'});
    }
    if(canSourceNow){
     for(const row of activeRows){
-      const cand=candMap.get(row.candidate_id);if(!cand)continue;const b={...base,candidate_id:cand.id,candidate_name:cand.full_name,kind:'candidate',source:'derived',route:route('candidate',cand.id),action_label:'Open candidate'};
-      if(row.next_action)add({...b,key:'pipe:next:'+row.id,title:row.next_action,detail:'Explicit next action for '+cand.full_name+' on '+j.title,priority:row.next_action_at&&new Date(row.next_action_at)<=new Date()?'urgent':'normal',due_at:row.next_action_at});
+      const cand=candMap.get(row.candidate_id);if(!cand||!assignedCandidates.has(row.candidate_id))continue;const b={...base,candidate_id:cand.id,candidate_name:cand.full_name,kind:'candidate',source:'derived',route:route('candidate',cand.id)+'?job='+encodeURIComponent(j.id),action_label:'Open candidate'};
+      if(row.next_action&&row.stage!=='recommended')add({...b,key:'pipe:next:'+row.id,title:row.next_action,detail:'Explicit next action for '+cand.full_name+' on '+j.title,priority:row.next_action_at&&new Date(row.next_action_at)<=new Date()?'urgent':'normal',due_at:row.next_action_at});
       else if(row.stage==='sourced')add({...b,key:'pipe:sourced:'+row.id,title:'Contact '+cand.full_name,detail:'Confirm interest in '+j.title+', work-seeker terms and permission to progress.',priority:'high'});
       else if(row.stage==='contacted'&&!cand.work_seeker_terms_agreed_at)add({...b,key:'pipe:terms:'+row.id,title:'Record candidate terms · '+cand.full_name,detail:'Work-seeker terms must be evidenced before progressing recruitment activity.',priority:'high'});
       else if(row.stage==='contacted'&&!cand.resume_path)add({...b,key:'pipe:cv:'+row.id,title:'Obtain CV · '+cand.full_name,detail:'Securely upload the candidate-provided/authorised CV before screening.',priority:'high'});
@@ -116,6 +160,7 @@ Deno.serve(async req=>{
   }
 
   for(const i of interviews||[]){
+   if(!canSourceNow||!assignedCandidates.has(i.candidate_id))continue;
    if(!assignedJobs.has(i.job_id)&&!assignedCandidates.has(i.candidate_id))continue;
    const cand=candMap.get(i.candidate_id),j=jobMap.get(i.job_id);if(!cand||!j)continue;
    if(i.status==='scheduled'){
@@ -127,6 +172,7 @@ Deno.serve(async req=>{
   }
 
   for(const o of offers||[]){
+   if(!canSourceNow||!assignedCandidates.has(o.candidate_id))continue;
    const cand=candMap.get(o.candidate_id),j=jobMap.get(o.job_id);if(!cand||!j)continue;
    if(o.status==='extended')add({key:'offer:follow:'+o.id,kind:'candidate',source:'derived',title:'Follow up offer · '+cand.full_name,detail:'Offer is outstanding for '+j.title+'. Record acceptance, decline or withdrawal with evidence.',priority:'urgent',job_id:o.job_id,candidate_id:o.candidate_id,route:route('candidate',cand.id),action_label:'Open offer'});
    else if(o.status==='accepted'&&['requested','under_review'].includes(o.placement_review_status))add({key:'offer:placement:'+o.id,kind:'candidate',source:'derived',title:'Placement confirmation pending · '+cand.full_name,detail:'Accepted offer has been sent to Vorlen for authoritative placement review.',priority:'normal',job_id:o.job_id,candidate_id:o.candidate_id,route:route('candidate',cand.id),action_label:'Open candidate'},true);
@@ -154,12 +200,12 @@ Deno.serve(async req=>{
   }
 
   const sort=(a:any,b:any)=>pri(a.priority)-pri(b.priority)||(+new Date(a.due_at||'2999-01-01'))-(+new Date(b.due_at||'2999-01-01'))||a.title.localeCompare(b.title);
-  queue.sort(sort);waiting.sort(sort);
+  queue.sort(sort);waiting.sort(sort);scheduled.sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
   return json({
    generated_at:new Date().toISOString(),
    role:{can_develop_clients:canDevelop===true,can_close_clients:canClose===true,can_source_candidates:canSource===true,candidate_processing_active:candidatePhase===true},
-   summary:{ready_now:queue.length,waiting:waiting.length,urgent:queue.filter(x=>x.priority==='urgent').length,high:queue.filter(x=>x.priority==='high').length},
-   actions:queue.slice(0,80),waiting:waiting.slice(0,50)
+   summary:{scheduled:scheduled.length,ready_now:queue.length,waiting:waiting.length,urgent:queue.filter(x=>x.priority==='urgent').length,high:queue.filter(x=>x.priority==='high').length},
+   actions:queue,waiting,scheduled
   });
- }catch(e){console.error('partner-work-queue failed',e instanceof Error?e.message:String(e));return json({error:e instanceof Error?e.message:'Unable to build partner work queue'},500)}
+ }catch(e){console.error('partner-work-queue failed',e instanceof Error?e.message:String(e));return json({error:'Your work queue could not be loaded. Please retry.'},500)}
 });

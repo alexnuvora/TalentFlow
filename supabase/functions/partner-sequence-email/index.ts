@@ -56,8 +56,10 @@ Deno.serve(async req=>{
 
   const subject=String(task.title||'Vorlen follow-up').trim().slice(0,300);
   const message=String(task.description||'Following up on our recent conversation.').trim().slice(0,10000);
-  const{data:existingApproval}=await db.from('partner_email_approvals').select('id,status').eq('company_id',p.company_id).eq('partner_id',user.id).eq('task_id',task.id).in('status',['pending','sending']).maybeSingle();
-  if(existingApproval)return json({ok:true,submitted:true,deduplicated:true,approval_id:existingApproval.id,message:'This sequence email is already awaiting management approval.'});
+  const{data:existingApproval,error:lookupError}=await db.from('partner_email_approvals').select('id,status').eq('company_id',p.company_id).eq('partner_id',user.id).eq('task_id',task.id).in('status',['pending','sending','sent']).maybeSingle();
+  if(lookupError)return json({error:'Unable to check the existing email approval.'},500);
+  if(existingApproval?.status==='sent')return json({error:'Already sent. Check task completion with management.'},409);
+  if(existingApproval)return json({ok:true,submitted:true,deduplicated:true,status:existingApproval.status,approval_id:existingApproval.id,message:'This sequence email is already awaiting management approval.'});
   const{data:approval,error:approvalError}=await db.from('partner_email_approvals').insert({company_id:p.company_id,partner_id:user.id,client_id:client.id,task_id:task.id,email_status:'follow_up',recipient,subject,message,status:'pending'}).select('id,status,submitted_at').single();
   if(approvalError||!approval)return json({error:'Could not submit sequence email for management approval.'},500);
   return json({ok:true,submitted:true,approval_id:approval.id,recipient,subject,message:'Sequence email submitted to Vorlen management for approval. Nothing has been sent to the client.'});

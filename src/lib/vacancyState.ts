@@ -11,6 +11,10 @@ export const partnerSourcingState=(job:any):PartnerSourcingState=>{
 
 export const partnerSourcingMeta=(job:any)=>{
  const state=partnerSourcingState(job);
+ if(['closed','paused'].includes(job?.status)){
+  const label=job.status==='closed'?'Closed':'Paused';
+  return {state,label,shortLabel:label,eyebrow:label.toUpperCase(),detail:'Sourcing is unavailable for this vacancy.',tone:'neutral' as const,canSource:false,publicApplications:false};
+ }
  if(state==='published')return{
   state,
   label:'Published Vacancy — Source Candidates/Public Applications',
