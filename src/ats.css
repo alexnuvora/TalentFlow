@@ -1158,3 +1158,80 @@ body .client-surface .client-list .client-submission {
   background: #fff !important;
   border: 1px solid #d4e3dc !important;
 }
+@media (max-width: 850px) {
+  .ats .main .page.staff-mail-page {
+    padding: 0 !important;
+  }
+  .ats .staff-mail-page .mail-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100dvh - 60px);
+  }
+  .ats .mail-shell .mail-folders {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 10px;
+  }
+  .ats .mail-folders button {
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    padding: 8px 2px;
+    min-height: 44px;
+    width: 100%;
+    white-space: normal;
+  }
+  .ats .mail-folders .mail-compose-side {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .ats .mail-thread,
+  .ats .mail-list {
+    min-width: 0;
+  }
+  .ats .page .mail-compose {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  .ats .page .mail-compose label input {
+    min-width: 0;
+    flex: 1;
+  }
+  .ats .page .mail-compose textarea {
+    min-height: 120px;
+  }
+  .ats .page :is(.partner-pipeline, .kanban) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: visible;
+    min-width: 0;
+  }
+  .ats .page :is(.partner-pipeline, .kanban) > :is(.partner-lane, .lane) {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+  .ats
+    .page
+    :is(.partner-pipeline, .kanban)
+    > :is(.partner-lane, .lane):not(:has(.candidate-card)) {
+    display: none;
+  }
+  .ats .page .kanban:not(:has(.candidate-card))::before {
+    content: 'No candidates to show.';
+    color: #405952;
+    padding: 12px;
+  }
+  .ats .page .candidate-card .badge:empty {
+    display: none;
+  }
+}
