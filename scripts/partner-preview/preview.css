@@ -1,0 +1,50 @@
+.demo-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  background: #092c27;
+  color: white;
+  min-height: 48px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.demo-bar span {
+  font-weight: 400;
+  color: #d8eeea;
+}
+.demo-bar select,
+.demo-bar button {
+  font: inherit;
+  width: auto;
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid #79938d;
+  border-radius: 7px;
+  padding: 5px 10px;
+  background: #fff;
+  color: #0c2f27;
+  cursor: pointer;
+}
+.demo-bar button {
+  color: white;
+  background: transparent;
+}
+@media (max-width: 600px) {
+  .demo-bar {
+    gap: 7px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .demo-bar span {
+    display: block;
+    font-size: 11px;
+  }
+  .demo-bar select {
+    flex: 1;
+    padding: 4px;
+  }
+  .demo-bar strong {
+    line-height: 1.4;
+  }
+}

@@ -62,7 +62,7 @@ Deno.serve(async(req)=>{
     const appCandidateIds=[...new Set(apps.map(a=>a.candidate_id).filter(Boolean))] as string[];
     const appJobIds=[...new Set(apps.map(a=>a.job_id).filter(Boolean))] as string[];
     const[{data:candidates,error:candidateError},{data:jobs,error:jobError}]=await Promise.all([
-      service.from('candidates').select('id,full_name,email').eq('company_id',profile.company_id).in('id',appCandidateIds),
+      service.from('candidates').select('id,full_name,email,next_action,next_action_at').eq('company_id',profile.company_id).is('erased_at',null).in('id',appCandidateIds),
       service.from('jobs').select('id,client_id,title,status,partner_sourcing_state').eq('company_id',profile.company_id).in('id',appJobIds)
     ]);
     if(candidateError)throw candidateError;if(jobError)throw jobError;
@@ -77,17 +77,38 @@ Deno.serve(async(req)=>{
     const jobMap=new Map((jobs||[]).map(j=>[j.id,j]));
     const clientMap=new Map((clients||[]).map(c=>[c.id,c]));
 
-    const applications=apps.map(app=>{
+    // Only expose an ownership state to vacancy colleagues. No contact details,
+    // notes, partner names or other vacancies are returned for unassigned people.
+    const covered=new Set<string>();
+    const lastContact=new Map<string,any>();
+    const callbacks=new Map<string,string>();
+    if(candidateCapable){
+      const [owners,contacts,reminders]=await Promise.all([
+        service.from('partner_assignments').select('candidate_id').eq('company_id',profile.company_id).in('candidate_id',appCandidateIds).is('completed_at',null),
+        candidateIds.length?service.from('partner_communication_events').select('candidate_id,channel,occurred_at').eq('company_id',profile.company_id)
+          .in('candidate_id',candidateIds).in('channel',['phone','email','sms','linkedin','meeting']).order('occurred_at',{ascending:false}):{data:[],error:null},
+        candidateIds.length?service.from('partner_tasks').select('candidate_id,job_id,due_at').eq('company_id',profile.company_id).eq('partner_id',user.id)
+          .in('candidate_id',candidateIds).eq('candidate_callback',true).in('status',['open','in_progress']):{data:[],error:null}
+      ]);
+      for(const result of [owners,contacts,reminders])if(result.error)throw result.error;
+      for(const owner of owners.data||[])covered.add(owner.candidate_id);
+      for(const event of contacts.data||[])if(!lastContact.has(event.candidate_id))lastContact.set(event.candidate_id,{at:event.occurred_at,channel:event.channel});
+      for(const task of reminders.data||[])callbacks.set(task.candidate_id+'|'+(task.job_id||''),task.due_at);
+    }
+    const applications=apps.filter(a=>candidateMap.has(a.candidate_id)).map(app=>{
       const job=jobMap.get(app.job_id)||null;
       const candidateAssigned=candidateIds.includes(app.candidate_id);
       const vacancyAssigned=jobIds.includes(app.job_id);
       return{
         id:app.id,
         status:app.status,
+        ownership:!candidateCapable?undefined:candidateAssigned?'mine':covered.has(app.candidate_id)?'other':'unassigned',
+        last_contact:candidateAssigned?lastContact.get(app.candidate_id)||null:undefined,
+        callback_at:candidateAssigned?callbacks.get(app.candidate_id+'|'+app.job_id)||callbacks.get(app.candidate_id+'|')||null:undefined,
         source:app.source,
         submitted_at:app.submitted_at,
         scope:candidateAssigned&&vacancyAssigned?'candidate_and_vacancy':candidateAssigned?'candidate':candidateCapable?'vacancy':'client_submission',
-        candidate:(()=>{const c=candidateMap.get(app.candidate_id)||null;if(!c)return null;return candidateAssigned||candidateCapable?c:{id:c.id,full_name:c.full_name}})(),
+        candidate:(()=>{const c=candidateMap.get(app.candidate_id)||null;if(!c)return null;return candidateAssigned?c:{id:c.id,full_name:c.full_name}})(),
         job:job?{id:job.id,title:job.title,status:job.status,partner_sourcing_state:job.partner_sourcing_state,client:clientMap.get(job.client_id)||null}:null
       };
     });

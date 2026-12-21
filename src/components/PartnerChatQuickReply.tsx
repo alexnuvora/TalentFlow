@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {ArrowUp,SmilePlus,X} from 'lucide-react';
+import {MessageCircle,ArrowUp,SmilePlus,X} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
 
@@ -13,6 +13,10 @@ export function PartnerChatQuickReply({unreadCount}:{unreadCount:number}){
  const[history,setHistory]=useState<Latest[]>([]);
  const[reactions,setReactions]=useState<Reaction[]>([]),[reactingTo,setReactingTo]=useState(''),[reactionBusy,setReactionBusy]=useState('');
  const[open,setOpen]=useState(false),[companyId,setCompanyId]=useState(''),[conversation,setConversation]=useState(''),[latest,setLatest]=useState<Latest|null>(null),[me,setMe]=useState(''),[reply,setReply]=useState(''),[sending,setSending]=useState(false),[error,setError]=useState('');
+ const [expanded,setExpanded]=useState(false);
+ const toggle=useRef<HTMLButtonElement>(null);
+ const dismiss=()=>{setExpanded(false);toggle.current?.focus()};
+ useEffect(()=>{if(!open)setExpanded(false)},[open]);
  const refresh=useCallback(async()=>{
   const{data:{user}}=await supabase.auth.getUser();if(!user)return;
   setMe(user.id);
@@ -47,8 +51,8 @@ export function PartnerChatQuickReply({unreadCount}:{unreadCount:number}){
   }
   setReactingTo('');setReactionBusy('');
  };
- useEffect(()=>{if(!open)return;void refresh();const timer=window.setInterval(()=>void refresh(),15000);const channel=supabase.channel('partner-chat-quick-reply').on('postgres_changes',{event:'INSERT',schema:'public',table:'partner_messages'},()=>void refresh()).subscribe();return()=>{window.clearInterval(timer);void supabase.removeChannel(channel)}},[open,refresh]);
- useEffect(()=>{if(open&&messageScroll.current)messageScroll.current.scrollTop=messageScroll.current.scrollHeight},[open,history]);
+ useEffect(()=>{if(!open||!expanded)return;void refresh();const timer=window.setInterval(()=>void refresh(),15000);const channel=supabase.channel('partner-chat-quick-reply').on('postgres_changes',{event:'INSERT',schema:'public',table:'partner_messages'},()=>void refresh()).subscribe();return()=>{window.clearInterval(timer);void supabase.removeChannel(channel)}},[open,expanded,refresh]);
+ useEffect(()=>{if(open&&expanded&&messageScroll.current)messageScroll.current.scrollTop=messageScroll.current.scrollHeight},[open,expanded,history]);
  useEffect(()=>{
   const previous=lastUnread.current;
   lastUnread.current=unreadCount;
@@ -72,8 +76,13 @@ export function PartnerChatQuickReply({unreadCount}:{unreadCount:number}){
    suppressedUntilNewMessage.current=true;setReply('');setOpen(false);
   }setSending(false);
  };
- return <div className={`partner-chat-quick-shell${open?' is-visible':''}`}>
- {<section className={`partner-chat-quick-panel${open?' is-open':''}`} aria-hidden={!open} role="dialog" aria-label="Quick reply to Vorlen" aria-modal="false" inert={!open}><header><strong>Chat with Vorlen</strong><button type="button" aria-label="Close quick reply" onClick={()=>setOpen(false)}><X size={18}/></button></header><div className="partner-chat-quick-body" ref={messageScroll} role="log" aria-label="Partner chat conversation" aria-live="off">{history.length?<div className="partner-chat-quick-history">{history.map(item=><div key={item.id} className={`partner-chat-quick-message-wrap${item.sender_id===me?' is-mine':''}`}><div className={`partner-chat-quick-message${item.sender_id===me?' is-mine':''}`}><span>{item.sender_id===me?'You':'Vorlen'} · {new Date(item.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><p>{item.body||'Attachment — open full chat to view'}</p></div><div className="partner-chat-quick-reactions">{[...new Set(reactions.filter(r=>r.message_id===item.id).map(r=>r.emoji))].map(emoji=><button key={emoji} type="button" className={reactions.some(r=>r.message_id===item.id&&r.emoji===emoji&&r.user_id===me)?'is-mine':''} onClick={()=>void react(item,emoji)} disabled={!!reactionBusy} aria-label={`React ${emoji}`}>{emoji}{reactions.filter(r=>r.message_id===item.id&&r.emoji===emoji).length>1?' '+reactions.filter(r=>r.message_id===item.id&&r.emoji===emoji).length:''}</button>)}<button type="button" aria-label="Add emoji reaction" aria-expanded={reactingTo===item.id} onClick={()=>setReactingTo(v=>v===item.id?'':item.id)}><SmilePlus size={15}/></button></div>{reactingTo===item.id&&<div className="partner-chat-quick-picker">{reactionEmojis.map(emoji=><button type="button" key={emoji} disabled={!!reactionBusy} onClick={()=>void react(item,emoji)} aria-label={`React ${emoji}`}>{emoji}</button>)}</div>}</div>)}</div>:<p>{conversation?'No messages yet.':'Open the full chat to start your conversation.'}</p>}{error&&<p className="partner-chat-quick-error" role="alert">{error}</p>}</div><form onSubmit={send}><label htmlFor="partner-chat-quick-input">Your reply</label><div className="partner-chat-quick-compose"><input id="partner-chat-quick-input" value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a quick reply…" disabled={!conversation||sending} maxLength={5000}/><button aria-label="Send quick reply" type="submit" disabled={!reply.trim()||!conversation||sending}><ArrowUp size={18}/></button></div></form><Link className="partner-chat-quick-full" to="/dashboard/partner/chat" onClick={()=>setOpen(false)}>Open full partner chat →</Link></section>}
+ if(!open)return null;
+ return <><button className="quick-toggle" ref={toggle} type="button" onClick={()=>setExpanded(x=>!x)}
+  aria-label={`Quick reply, ${unreadCount} unread messages`} aria-expanded={expanded} aria-haspopup="dialog">
+  <MessageCircle size={17}/>{unreadCount}
+ </button>
+ {expanded&&<div className="partner-chat-quick-shell is-visible" onKeyDown={e=>{if(e.key==='Escape')dismiss()}}>
+ {<section className={`partner-chat-quick-panel${open?' is-open':''}`} aria-hidden={!open} role="dialog" aria-label="Quick reply to Vorlen" aria-modal="false" inert={!open}><header><strong>Chat with Vorlen</strong><button type="button" autoFocus aria-label="Close quick reply" onClick={dismiss}><X size={18}/></button></header><div className="partner-chat-quick-body" ref={messageScroll} role="log" aria-label="Partner chat conversation" aria-live="off">{history.length?<div className="partner-chat-quick-history">{history.map(item=><div key={item.id} className={`partner-chat-quick-message-wrap${item.sender_id===me?' is-mine':''}`}><div className={`partner-chat-quick-message${item.sender_id===me?' is-mine':''}`}><span>{item.sender_id===me?'You':'Vorlen'} · {new Date(item.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><p>{item.body||'Attachment — open full chat to view'}</p></div><div className="partner-chat-quick-reactions">{[...new Set(reactions.filter(r=>r.message_id===item.id).map(r=>r.emoji))].map(emoji=><button key={emoji} type="button" className={reactions.some(r=>r.message_id===item.id&&r.emoji===emoji&&r.user_id===me)?'is-mine':''} onClick={()=>void react(item,emoji)} disabled={!!reactionBusy} aria-label={`React ${emoji}`}>{emoji}{reactions.filter(r=>r.message_id===item.id&&r.emoji===emoji).length>1?' '+reactions.filter(r=>r.message_id===item.id&&r.emoji===emoji).length:''}</button>)}<button type="button" aria-label="Add emoji reaction" aria-expanded={reactingTo===item.id} onClick={()=>setReactingTo(v=>v===item.id?'':item.id)}><SmilePlus size={15}/></button></div>{reactingTo===item.id&&<div className="partner-chat-quick-picker">{reactionEmojis.map(emoji=><button type="button" key={emoji} disabled={!!reactionBusy} onClick={()=>void react(item,emoji)} aria-label={`React ${emoji}`}>{emoji}</button>)}</div>}</div>)}</div>:<p>{conversation?'No messages yet.':'Open the full chat to start your conversation.'}</p>}{error&&<p className="partner-chat-quick-error" role="alert">{error}</p>}</div><form onSubmit={send}><label htmlFor="partner-chat-quick-input">Your reply</label><div className="partner-chat-quick-compose"><input id="partner-chat-quick-input" value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a quick reply…" disabled={!conversation||sending} maxLength={5000}/><button aria-label="Send quick reply" type="submit" disabled={!reply.trim()||!conversation||sending}><ArrowUp size={18}/></button></div></form><Link className="partner-chat-quick-full" to="/dashboard/partner/chat" onClick={()=>setOpen(false)}>Open full partner chat →</Link></section>}
 
- </div>
+ </div>}</>
 }

@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useContext,createContext,useEffect,useState} from 'react';
 import {supabase} from './supabase';
 
 export type WorkspaceAccess={
@@ -26,7 +26,11 @@ export type WorkspaceAccess={
   refresh:()=>Promise<void>;
 };
 
+export const WorkspaceAccessContext=createContext<WorkspaceAccess|null>(null);
+// All descendants of the same dashboard share a single permission snapshot.
 export function useWorkspaceAccess():WorkspaceAccess{
+  const parent=useContext(WorkspaceAccessContext);
+
   const[loading,setLoading]=useState(true),[error,setError]=useState(''),[role,setRole]=useState(''),[companyId,setCompanyId]=useState<string|null>(null),[subscription,setSubscription]=useState<any>(null),[candidateProcessingActive,setCandidateProcessingActive]=useState(false),[candidateDataApproved,setCandidateDataApproved]=useState(false),[partnerStatus,setPartnerStatus]=useState(''),[partnerSpecialism,setPartnerSpecialism]=useState('');
   const refresh=useCallback(async()=>{
     setLoading(true);setError('');
@@ -64,7 +68,8 @@ export function useWorkspaceAccess():WorkspaceAccess{
       if(s.error){setSubscription(null);setError(`Plan information is temporarily unavailable: ${s.error.message}`)}else setSubscription(s.data||null);
     }catch(e){setError(e instanceof Error?e.message:'Workspace access could not be loaded.')}finally{setLoading(false)}
   },[]);
-  useEffect(()=>{void refresh()},[refresh]);
+  useEffect(()=>{if(!parent)void refresh()},[refresh,parent]);
+  if(parent)return parent;
   const active=['active','trialing'].includes(subscription?.status);
   const features=subscription?.features||{};
   const isOwner=role==='owner';

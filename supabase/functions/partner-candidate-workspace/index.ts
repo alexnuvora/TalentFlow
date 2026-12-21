@@ -23,18 +23,28 @@ Deno.serve(async(req)=>{
   if(!pp?.active||onb?.status!=='active'||!['candidate_sourcer','hybrid'].includes(pp.specialism||''))return json(req,{error:'Candidate sourcing access required'},403);
   if(processing!==true)return json(req,{error:'Candidate processing is not currently active.'},409);
   const body=await req.json().catch(()=>({})),action=String(body?.action||'get'),candidateId=String(body?.candidate_id||'').trim();
+  // Preserve contact timing on a shared or reassigned candidate without
+  // disclosing another partner's notes, job references or private metadata.
+  const visibleEvents=(rows:any[])=>rows.flatMap((row:any)=>{
+    const {partner_id,...event}=row;
+    if(partner_id===user.id)return [event];
+    if(!['phone','email','sms','linkedin','meeting'].includes(event.channel))return [];
+    return [{id:event.id,candidate_id:event.candidate_id,event_type:event.event_type,
+      channel:event.channel,occurred_at:event.occurred_at,direction:event.direction,
+      subject:'Contact recorded',summary:'Details restricted to the recording partner.'}];
+  });
   if(action==='communication_feed'){
     const ar=await service.from('partner_assignments').select('candidate_id').eq('company_id',profile.company_id).eq('partner_id',user.id).is('completed_at',null).not('candidate_id','is',null);
     if(ar.error)throw ar.error;
     const ids=[...new Set((ar.data||[]).map((a:any)=>a.candidate_id).filter(Boolean))] as string[];
     if(!ids.length)return json(req,{events:[]});
     const [er,cr]=await Promise.all([
-      service.from('partner_communication_events').select('id,candidate_id,job_id,event_type,channel,direction,subject,summary,occurred_at,metadata').eq('company_id',profile.company_id).in('candidate_id',ids).order('occurred_at',{ascending:false}).limit(150),
+      service.from('partner_communication_events').select('id,partner_id,candidate_id,job_id,event_type,channel,direction,subject,summary,occurred_at,metadata').eq('company_id',profile.company_id).in('candidate_id',ids).order('occurred_at',{ascending:false}).limit(150),
       service.from('candidates').select('id,full_name').eq('company_id',profile.company_id).in('id',ids).is('erased_at',null)
     ]);
     if(er.error)throw er.error;if(cr.error)throw cr.error;
     const names=new Map((cr.data||[]).map((c:any)=>[c.id,c.full_name]));
-    return json(req,{events:(er.data||[]).filter((e:any)=>names.has(e.candidate_id)).map((e:any)=>({...e,candidate_name:names.get(e.candidate_id)}))});
+    return json(req,{events:visibleEvents(er.data||[]).filter((e:any)=>names.has(e.candidate_id)).map((e:any)=>({...e,candidate_name:names.get(e.candidate_id)}))});
   }
   if(action==='calendar'){
     const now=new Date(),start=new Date(now.getTime()-30*864e5).toISOString(),end=new Date(now.getTime()+120*864e5).toISOString();
@@ -58,12 +68,12 @@ Deno.serve(async(req)=>{
 
   if(action==='get'){
     const results=await Promise.all([
-      service.from('partner_candidate_pipeline').select('id,job_id,stage,notes,next_action,next_action_at,manager_status,manager_notes,updated_at').eq('company_id',profile.company_id).eq('partner_id',user.id).eq('candidate_id',candidateId).order('updated_at',{ascending:false}),
+      service.from('partner_candidate_pipeline').select('id,job_id,stage,notes,next_action,next_action_at,manager_status,manager_notes,recommended_at,reviewed_at,updated_at').eq('company_id',profile.company_id).eq('partner_id',user.id).eq('candidate_id',candidateId).order('updated_at',{ascending:false}),
       service.from('applications').select('id,job_id,status,source,submitted_at,source_details,willingness_evidence,suitability_evidence,qualification_verification_evidence').eq('company_id',profile.company_id).eq('candidate_id',candidateId).order('submitted_at',{ascending:false}),
       service.from('candidate_submissions').select('id,job_id,status,client_decision,client_feedback,client_rating,submitted_at,client_decision_at').eq('company_id',profile.company_id).eq('candidate_id',candidateId).order('created_at',{ascending:false}),
       service.from('interviews').select('id,job_id,client_id,scheduled_at,duration_minutes,meeting_url,status,recruiter_notes,client_notes,updated_at').eq('company_id',profile.company_id).eq('candidate_id',candidateId).order('scheduled_at',{ascending:false}),
-      service.from('partner_communication_events').select('id,job_id,event_type,channel,direction,subject,summary,occurred_at,metadata').eq('company_id',profile.company_id).eq('candidate_id',candidateId).order('occurred_at',{ascending:false}).limit(100),
-      service.from('partner_tasks').select('id,job_id,title,description,task_type,due_at,priority,status,completed_at').eq('company_id',profile.company_id).eq('partner_id',user.id).eq('candidate_id',candidateId).order('due_at',{ascending:true,nullsFirst:false}),
+      service.from('partner_communication_events').select('id,partner_id,job_id,event_type,channel,direction,subject,summary,occurred_at,metadata').eq('company_id',profile.company_id).eq('candidate_id',candidateId).order('occurred_at',{ascending:false}).limit(100),
+      service.from('partner_tasks').select('id,job_id,title,description,task_type,due_at,priority,status,completed_at,candidate_callback').eq('company_id',profile.company_id).eq('partner_id',user.id).eq('candidate_id',candidateId).order('due_at',{ascending:true,nullsFirst:false}),
       service.from('partner_candidate_offers').select('id,job_id,status,offer_type,salary,currency,proposed_start_date,evidence,notes,placement_review_status,placement_id,created_at,updated_at').eq('company_id',profile.company_id).eq('partner_id',user.id).eq('candidate_id',candidateId).order('updated_at',{ascending:false}),
       service.from('partner_attributions').select('placement_id,attribution_type').eq('company_id',profile.company_id).eq('partner_id',user.id).eq('status','active').in('attribution_type',['placement_owner','client_commission_owner','candidate_commission_owner']).not('placement_id','is',null)
     ]);
@@ -75,7 +85,7 @@ Deno.serve(async(req)=>{
     const cr=clientIds.length?await service.from('clients').select('id,company_name').eq('company_id',profile.company_id).in('id',clientIds):{data:[],error:null};if(cr.error)throw cr.error;
     const placementIds=[...new Set((attrs||[]).map((x:any)=>x.placement_id).filter(Boolean))] as string[];
     const pr=placementIds.length?await service.from('placements').select('id,client_id,job_id,candidate_id,start_date,annual_salary,fee_amount,currency,invoice_status,guarantee_end,created_at').eq('company_id',profile.company_id).eq('candidate_id',candidateId).in('id',placementIds):{data:[],error:null};if(pr.error)throw pr.error;
-    return json(req,{candidate,pipeline,qualification_applications:apps.filter((a:any)=>pipeline.some((p:any)=>p.job_id===a.job_id)).map((a:any)=>({id:a.id,job_id:a.job_id,willingness_evidence:a.willingness_evidence,suitability_evidence:a.suitability_evidence,qualification_verification_evidence:a.qualification_verification_evidence,source_details:{candidate_sharing_authorisation:a.source_details?.candidate_sharing_authorisation||null},jobs:jobs.find((j:any)=>j.id===a.job_id)||null})),applications:apps.map((a:any)=>({id:a.id,job_id:a.job_id,status:a.status,source:a.source,submitted_at:a.submitted_at})),confirmed_introductions:apps.filter((a:any)=>Boolean(a.source_details?.candidate_sharing_authorisation)).map((a:any)=>a.job_id),submissions:subs,interviews,events,tasks,offers,placements:pr.data||[],jobs,clients:cr.data||[]});
+    return json(req,{candidate,pipeline,qualification_applications:apps.filter((a:any)=>pipeline.some((p:any)=>p.job_id===a.job_id)).map((a:any)=>({id:a.id,job_id:a.job_id,willingness_evidence:a.willingness_evidence,suitability_evidence:a.suitability_evidence,qualification_verification_evidence:a.qualification_verification_evidence,source_details:{candidate_sharing_authorisation:a.source_details?.candidate_sharing_authorisation||null},jobs:jobs.find((j:any)=>j.id===a.job_id)||null})),applications:apps.map((a:any)=>({id:a.id,job_id:a.job_id,status:a.status,source:a.source,submitted_at:a.submitted_at})),confirmed_introductions:apps.filter((a:any)=>Boolean(a.source_details?.candidate_sharing_authorisation)).map((a:any)=>a.job_id),submissions:subs,interviews,events:visibleEvents(events),tasks,offers,placements:pr.data||[],jobs,clients:cr.data||[]});
   }
 
   if(action==='qualification_update_details'){
