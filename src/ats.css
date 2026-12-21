@@ -21,6 +21,16 @@
   background: #fff;
   min-height: 58px;
 }
+.ats .topbar .topbar-product > span,
+.ats .topbar .topbar-product > span::after,
+.ats .mail-welcome p,
+.ats .chat-compose-note {
+  color: var(--secondary);
+}
+.ats .chat-compose-note {
+  font-size: 12px;
+  line-height: 1.4;
+}
 .ats .topbar .topbar-product {
   font-size: 15px;
   letter-spacing: -0.02em;
