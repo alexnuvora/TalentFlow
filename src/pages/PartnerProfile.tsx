@@ -111,7 +111,7 @@ export default function PartnerProfile(){
    <Card><span className="muted">Commercial authority</span><h3>Vorlen management only</h3><p>You may develop employer relationships and gather requirements, but you cannot bind Vorlen to client terms.</p></Card>
   </div>
 
-  <div className="grid two">
+  <details className="disclosure"><summary>Onboarding and role permissions</summary>  <div className="grid two">
    <Card><h3>Partner lifecycle</h3>{checklist.map(([label,done])=><div className="list-row compact" key={label}><div className="button-row">{done?<CheckCircle2 size={17}/>:<Circle size={17}/>}<strong>{label}</strong></div><Badge tone={statusTone(done)}>{done?'Complete':'Outstanding'}</Badge></div>)}{onboarding.status==='suspended'&&<div className="notice"><strong>Suspended.</strong> Operational actions are paused until Vorlen management reactivates the relationship.</div>}{onboarding.status==='terminated'&&<div className="notice"><strong>Terminated.</strong> Historical profile and agreement information remain visible, but operational access has ended.</div>}{!active&&!['suspended','terminated'].includes(onboarding.status)&&<Button onClick={()=>navigate('/dashboard/partner-onboarding')}>Continue onboarding</Button>}</Card>
    <Card><h3>Permissions & capabilities</h3>
     <div className="list-row compact"><div><strong>Employer prospecting</strong><span>Create and qualify genuine employer prospects and prepare qualified opportunities.</span></div><Badge tone={statusTone(access.partnerCanProspect)}>{access.partnerCanProspect?'Enabled':'Not assigned'}</Badge></div>
@@ -120,7 +120,7 @@ export default function PartnerProfile(){
     <div className="list-row compact"><div><strong>Candidate processing phase</strong><span>Company-level compliance gate; both this gate and candidate-sourcing permission must be active.</span></div><Badge tone={statusTone(access.candidateProcessingActive)}>{access.candidateProcessingActive?'Active':'Gated'}</Badge></div>
     <div className="list-row compact"><div><strong>Binding commercial authority</strong><span>Fees, payment terms, guarantees, exclusivity, candidate ownership and contractual variations.</span></div><Badge tone="neutral">Vorlen management only</Badge></div>
    </Card>
-  </div>
+  </div></details>
 
   <Card>
    <div className="card-head"><div><h3>Personal details & recruitment preferences</h3><p>These are your partner-operating details. Legal agreement fields and permissions are controlled separately by Vorlen.</p></div></div>

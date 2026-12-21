@@ -89,7 +89,7 @@ async function call(name, db, args, missing = '') {
   const Deno = { serve: (f) => (h = f), env: { get: () => '' } };
   let fake = {
     auth: { getUser: async () => ({ data: { user: { id: 'user' } } }) },
-    rpc: async (key) => ({ data: true }),
+    rpc: async (key) => ({ data: db.capabilities?.[key] ?? true }),
     from(table) {
       let arr = db[table] || [],
         one = false;
@@ -247,4 +247,76 @@ test('sequence email submission and retries keep the task open pending approval'
   const [, snapshot] = await queue(db);
   assert.equal(snapshot.waiting[0].approval_status, 'pending');
   assert.equal(workflow.approvalMessage({ ok: true }), null);
+});
+
+test('future callbacks and candidate reminders are scheduled, not ready or blocked', async () => {
+  const later = '2100-02-03T09:00:00Z';
+  const [, r] = await queue({
+    ...base(),
+    partner_assignments: [
+      { client_id: 'cl' },
+      { job_id: 'j' },
+      { candidate_id: 'ca' },
+    ],
+    clients: [{ id: 'cl', company_name: 'Example' }],
+    jobs: [{ id: 'j', title: 'Driver' }],
+    candidates: [{ id: 'ca', full_name: 'Sample' }],
+    partner_client_activity: [
+      { client_id: 'cl', status: 'call_back', callback_at: later },
+    ],
+    partner_candidate_pipeline: [
+      {
+        id: 'p',
+        job_id: 'j',
+        candidate_id: 'ca',
+        stage: 'screening',
+        next_action: 'Review',
+        next_action_at: later,
+      },
+    ],
+  });
+  assert.deepEqual(r.actions, []);
+  assert.deepEqual(r.waiting, []);
+  assert.deepEqual(r.scheduled.map((x) => x.key).sort(), [
+    'client:callback:cl',
+    'pipe:next:p',
+  ]);
+});
+test('role changes remove routes for previous assignments and preserve interview context', async () => {
+  const db = {
+    ...base(),
+    partner_assignments: [
+      { job_id: 'j', objective: 'Old objective' },
+      { candidate_id: 'ca' },
+    ],
+    jobs: [{ id: 'j', title: 'Driver' }],
+    candidates: [{ id: 'ca', full_name: 'Sample' }],
+    interviews: [
+      {
+        id: 'i',
+        candidate_id: 'ca',
+        job_id: 'j',
+        status: 'scheduled',
+        scheduled_at: '2100-02-03T09:00:00Z',
+      },
+    ],
+    partner_commercial_handoffs: [{ id: 'h', status: 'submitted' }],
+    candidate_submissions: [
+      { id: 's', job_id: 'j', candidate_id: 'ca', status: 'submitted' },
+    ],
+  };
+  const [, active] = await queue(db);
+  assert.equal(
+    active.actions.find((x) => x.key === 'interview:i').route,
+    '/dashboard/partner/candidates/ca?job=j#interview-i',
+  );
+  const [, advisor] = await queue({
+    ...db,
+    capabilities: {
+      partner_can_source_candidates: false,
+      partner_can_close_clients: false,
+    },
+  });
+  assert.deepEqual(advisor.actions, []);
+  assert.deepEqual(advisor.waiting, []);
 });

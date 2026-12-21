@@ -1,3 +1,4 @@
+import {useSearchParams} from 'react-router-dom';
 import {useEffect,useMemo,useState} from 'react';
 import {Building2,Phone,Mail,Users,GitBranch,ChartNoAxesCombined,Plus,RefreshCw,MessageSquareText,Target} from 'lucide-react';
 import {supabase} from '../lib/supabase';
@@ -7,7 +8,12 @@ const fmt=(v:any)=>v?new Date(v).toLocaleString('en-GB'):'—';
 const money=(v:any)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(Number(v||0));
 const stages=['identified','qualified','meeting','commercial_review','terms_sent','terms_accepted','vacancy_open','won','lost'];
 export default function PartnerCRM(){
+ const [params]=useSearchParams();
+ return <ClientWorkspace key={params.get('client')||''}/>;
+}
+function ClientWorkspace(){
  const toast=useToast();
+ const [params,setParams]=useSearchParams();
  const[userId,setUserId]=useState(''),[clients,setClients]=useState<any[]>([]),[selected,setSelected]=useState(''),[snap,setSnap]=useState<any>(null),[analytics,setAnalytics]=useState<any>(null),[aiStatus,setAiStatus]=useState<any>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(''),[error,setError]=useState('');
  const[tab,setTab]=useState<'contacts'|'timeline'|'opportunities'|'sequences'>('contacts');
  const[comm,setComm]=useState({event_type:'call',channel:'phone',direction:'outbound',contact_id:'',subject:'',summary:''});
@@ -31,7 +37,9 @@ export default function PartnerCRM(){
    ]);
    if(ce||ae||aie)setError(ce?.message||ae?.message||aie?.message||'Unable to load CRM workspace');
    setClients(c||[]);setAnalytics(a||null);setAiStatus(ais||null);
-   setSelected(v=>v||(c?.[0]?.id||''));
+   const linked=params.get('client');
+   setSelected(v=>linked?(c||[]).find(x=>x.id===linked)?.id||'':v&&c?.some(x=>x.id===v)?v:'');
+   if(linked&&!(c||[]).some(x=>x.id===linked))setError('The linked account is unavailable. Select another client.');
    setLoading(false);
  }
  async function loadClient(id=selected){
@@ -90,16 +98,16 @@ export default function PartnerCRM(){
  if(loading)return <div className="page"><SkeletonRows rows={6}/></div>;
  return <div className="page partner-page">
   {error&&<div className="notice error">{error}</div>}
-  <div className="page-actions"><div><div className="eyebrow">ACCOUNT CRM</div><h2>Relationships, pipeline and outreach</h2><p>Everything about an employer account in one place: people, communication, opportunities and follow-up sequences.</p></div><Button variant="ghost" onClick={()=>{void loadBase();if(selected)void loadClient()}}><RefreshCw size={14}/>Refresh</Button></div>
+  <div className="page-actions"><div><div className="eyebrow">ACCOUNT CRM</div><h2>Client account</h2><p>Everything about an employer account in one place: people, communication, opportunities and follow-up sequences.</p></div><Button variant="ghost" onClick={()=>{void loadBase();if(selected)void loadClient()}}><RefreshCw size={14}/>Refresh</Button></div>
+  <Card><label>Account<select value={selected} disabled={!!busy} onChange={e=>{const next=new URLSearchParams(params);if(e.target.value)next.set('client',e.target.value);else next.delete('client');setParams(next)}}><option value="">Select account…</option>{clients.map(c=><option key={c.id} value={c.id}>{c.company_name}</option>)}</select></label>{client&&<div className="account-strip"><strong>{client.company_name}</strong><span>{client.contact_name||'No named contact'}{client.email?' · '+client.email:''}</span><span>{client.status}</span></div>}</Card>
   {analytics&&<div className="partner-kpi-grid">
    <div><span>30-day touches</span><strong>{analytics.contacts||0}</strong><small>{analytics.calls||0} calls · {analytics.emails||0} emails</small></div>
    <div><span>Open opportunities</span><strong>{analytics.open_opportunities||0}</strong><small>{analytics.won_opportunities||0} won this month</small></div>
    <div><span>Weighted pipeline</span><strong>{money(analytics.weighted_pipeline)}</strong><small>Evidence-based expected value</small></div>
    <div><span>Recruiting output</span><strong>{analytics.candidate_recommendations||0}</strong><small>{analytics.interviews||0} interviews · {analytics.placements||0} placements</small></div>
   </div>}
-  <div className="grid two"><Card><div className="card-head"><div><h3>AI account copilot</h3><p>Ask about the live assigned account. Answers use current Vorlen data and keep commercial authority with management.</p></div></div>{aiStatus?.enabled===false&&<div className="notice">{aiStatus.reason}</div>}<label>Question<input value={copilotQ} onChange={e=>setCopilotQ(e.target.value)}/></label><Button disabled={!selected||busy==='copilot'||aiStatus?.enabled!==true} onClick={askCopilot}>Ask copilot</Button>{copilot&&<div className="review-box"><strong>{copilot.answer}</strong>{copilot.next_actions?.length>0&&<><span>Next actions</span><ul>{copilot.next_actions.map((x:string)=><li key={x}>{x}</li>)}</ul></>}{copilot.risks_or_missing_info?.length>0&&<><span>Missing / risks</span><ul>{copilot.risks_or_missing_info.map((x:string)=><li key={x}>{x}</li>)}</ul></>}</div>}</Card><Card><div className="card-head"><div><h3>AI call / meeting notes</h3><p>Turn saved call transcripts into factual notes and next actions.</p></div></div>{aiStatus?.enabled===false&&<div className="notice">{aiStatus.reason}</div>}{calls.slice(0,5).map((c:any)=><div className="list-row" key={c.id}><div><strong>{fmt(c.ended_at||c.started_at)}</strong><span>{c.summary||'Saved call transcript'}</span>{callNotes[c.id]&&<div className="review-box"><span>{callNotes[c.id].summary}</span>{callNotes[c.id].next_actions?.length>0&&<small>Next: {callNotes[c.id].next_actions.join(' · ')}</small>}<div className="button-row">{!callNotes[c.id].saved?<Button variant="ghost" disabled={busy==='save-call-notes'} onClick={()=>saveCallNotes(c)}>Save reviewed notes</Button>:<Badge tone="green">Saved to timeline</Badge>}</div></div>}</div><Button variant="ghost" disabled={busy==='call-notes'||aiStatus?.enabled!==true} onClick={()=>summariseCall(c.id)}>AI notes</Button></div>)}{!calls.length&&<p className="muted">No saved call transcripts for this account yet.</p>}</Card></div>
-  <Card><label>Account<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Select account…</option>{clients.map(c=><option key={c.id} value={c.id}>{c.company_name}</option>)}</select></label>{client&&<div className="account-strip"><strong>{client.company_name}</strong><span>{client.contact_name||'No named contact'}{client.email?' · '+client.email:''}</span><span>{client.status}</span></div>}</Card>
-  {!selected?<Card><p className="muted">No assigned client account is available.</p></Card>:busy==='load'&&!snap?<SkeletonRows rows={4}/>:<>
+  <details className="disclosure"><summary>Account copilot and call notes</summary>  <div className="grid two"><Card><div className="card-head"><div><h3>AI account copilot</h3><p>Ask about the live assigned account. Answers use current Vorlen data and keep commercial authority with management.</p></div></div>{aiStatus?.enabled===false&&<div className="notice">{aiStatus.reason}</div>}<label>Question<input value={copilotQ} onChange={e=>setCopilotQ(e.target.value)}/></label><Button disabled={!selected||busy==='copilot'||aiStatus?.enabled!==true} onClick={askCopilot}>Ask copilot</Button>{copilot&&<div className="review-box"><strong>{copilot.answer}</strong>{copilot.next_actions?.length>0&&<><span>Next actions</span><ul>{copilot.next_actions.map((x:string)=><li key={x}>{x}</li>)}</ul></>}{copilot.risks_or_missing_info?.length>0&&<><span>Missing / risks</span><ul>{copilot.risks_or_missing_info.map((x:string)=><li key={x}>{x}</li>)}</ul></>}</div>}</Card><Card><div className="card-head"><div><h3>AI call / meeting notes</h3><p>Turn saved call transcripts into factual notes and next actions.</p></div></div>{aiStatus?.enabled===false&&<div className="notice">{aiStatus.reason}</div>}{calls.slice(0,5).map((c:any)=><div className="list-row" key={c.id}><div><strong>{fmt(c.ended_at||c.started_at)}</strong><span>{c.summary||'Saved call transcript'}</span>{callNotes[c.id]&&<div className="review-box"><span>{callNotes[c.id].summary}</span>{callNotes[c.id].next_actions?.length>0&&<small>Next: {callNotes[c.id].next_actions.join(' · ')}</small>}<div className="button-row">{!callNotes[c.id].saved?<Button variant="ghost" disabled={busy==='save-call-notes'} onClick={()=>saveCallNotes(c)}>Save reviewed notes</Button>:<Badge tone="green">Saved to timeline</Badge>}</div></div>}</div><Button variant="ghost" disabled={busy==='call-notes'||aiStatus?.enabled!==true} onClick={()=>summariseCall(c.id)}>AI notes</Button></div>)}{!calls.length&&<p className="muted">No saved call transcripts for this account yet.</p>}</Card></div></details>
+  {!selected?<Card><p className="muted">{clients.length?'Choose an assigned account to continue.':'No assigned client account is available.'}</p></Card>:busy==='load'&&!snap?<SkeletonRows rows={4}/>:<>
    <div className="tabs partner-crm-tabs">
     {(['contacts','timeline','opportunities','sequences'] as const).map(x=><button className={tab===x?'active':''} onClick={()=>setTab(x)} key={x}>{x==='contacts'?'Contacts':x==='timeline'?'Timeline':x==='opportunities'?'Deals / opportunities':'Outreach sequences'}</button>)}
    </div>

@@ -60,7 +60,8 @@ Deno.serve(async req=>{
     const key=x.key||[x.kind,x.client_id,x.job_id,x.candidate_id,x.title].join(':');
     if(seen.has(key))return;
     seen.add(key);
-    const future=x.due_at&&Date.parse(x.due_at)>Date.now()&&x.kind==='task';
+    const future=x.due_at&&Date.parse(x.due_at)>Date.now()&&
+      (x.kind==='task'||key.startsWith('client:callback:')||key.startsWith('pipe:next:'));
     const list=blocked?waiting:future?scheduled:queue;
     list.push({...x,key,blocked});
   };
@@ -101,7 +102,7 @@ Deno.serve(async req=>{
     if(a.objective)add({...base,key:'objective:client:'+a.id,kind:'client',source:'assignment',title:a.objective,detail:'Manager-assigned objective for '+c.company_name,route:route('client',c.id),action_label:'Open client'});
     if(!ac||ac.status==='not_contacted')add({...base,key:'client:first:'+c.id,kind:'client',source:'derived',title:'Contact '+c.company_name,detail:'Identify the recruitment decision-maker, current hiring need and agreed next step.',priority:a.priority==='high'?'high':'normal',route:route('client',c.id),action_label:'Open client'});
     else if(ac.status==='call_back'&&ac.callback_at){
-      const isDue=new Date(ac.callback_at)<=new Date();add({...base,key:'client:callback:'+c.id,kind:'client',source:'derived',title:(isDue?'Call back ':'Scheduled callback · ')+c.company_name,detail:isDue?'Callback is due. Record the outcome and next action.':'Callback is scheduled; no action needed before then.',priority:isDue?'urgent':'normal',due_at:ac.callback_at,route:route('client',c.id),action_label:'Open client'},!isDue);
+      const isDue=new Date(ac.callback_at)<=new Date();add({...base,key:'client:callback:'+c.id,kind:'client',source:'derived',title:(isDue?'Call back ':'Scheduled callback · ')+c.company_name,detail:isDue?'Callback is due. Record the outcome and next action.':'Callback is scheduled; no action needed before then.',priority:isDue?'urgent':'normal',due_at:ac.callback_at,route:route('client',c.id),action_label:'Open client'});
     } else if(['no_answer','busy','contacted','send_more_info','follow_up'].includes(ac.status)){
       add({...base,key:'client:followup:'+c.id,kind:'client',source:'derived',title:'Follow up '+c.company_name,detail:'The account has no scheduled callback. Make the next touchpoint explicit.',priority:'normal',route:route('client',c.id),action_label:'Open client'});
     } else if(ac.status==='interested'){
@@ -118,6 +119,7 @@ Deno.serve(async req=>{
   }
 
   for(const a of (assignments||[]).filter((x:any)=>x.job_id)){
+   if(!canSource&&!canClose)continue;
    const j=jobMap.get(a.job_id);if(!j)continue;const c=clientMap.get(j.client_id);const base={job_id:j.id,job_name:j.title,client_id:j.client_id,client_name:c?.company_name,priority:a.priority||'normal',due_at:a.due_at};
    if(a.objective)add({...base,key:'objective:job:'+a.id,kind:'job',source:'assignment',title:a.objective,detail:'Manager-assigned objective for '+j.title,route:route('job')+'?job='+encodeURIComponent(j.id),action_label:'Open vacancy'});
    const rows=(pipeline||[]).filter((x:any)=>x.job_id===j.id);
@@ -150,38 +152,39 @@ Deno.serve(async req=>{
   }
 
   for(const s of submissions||[]){
+   if(!candidatePhase||(!canSourceNow&&!canClose))continue;
+   if(!assignedCandidates.has(s.candidate_id)&&!canClose)continue;
    if(!assignedJobs.has(s.job_id)&&!assignedCandidates.has(s.candidate_id))continue;
    const j=jobMap.get(s.job_id),c=clientMap.get(s.client_id),cand=candMap.get(s.candidate_id);if(!j||!cand)continue;
    if(['submitted','reviewing'].includes(s.status)&&!s.client_feedback){
-     if(canClose===true&&assignedJobs.has(s.job_id))add({key:'submission:feedback:'+s.id,kind:'application',source:'derived',title:'Chase client feedback · '+cand.full_name,detail:(c?.company_name||'Client')+' has '+cand.full_name+' for '+j.title+'. Record feedback or the agreed next step.',priority:'high',client_id:s.client_id,job_id:s.job_id,candidate_id:s.candidate_id,route:route('client',s.client_id),action_label:'Open client'});
+     if(canClose===true&&assignedJobs.has(s.job_id))add({key:'submission:feedback:'+s.id,kind:'application',source:'derived',title:'Chase client feedback · '+cand.full_name,detail:(c?.company_name||'Client')+' has '+cand.full_name+' for '+j.title+'. Record feedback or the agreed next step.',priority:'high',client_id:s.client_id,job_id:s.job_id,candidate_id:s.candidate_id,route:assignedClients.has(s.client_id)?route('client',s.client_id):route('application'),action_label:assignedClients.has(s.client_id)?'Open client':'Open applications'});
      else add({key:'submission:wait:'+s.id,kind:'application',source:'derived',title:'Client feedback pending · '+cand.full_name,detail:'The official submission is with '+(c?.company_name||'the client')+'.',priority:'normal',job_id:s.job_id,candidate_id:s.candidate_id,route:route('application'),action_label:'Open applications'},true);
    }
-   if(s.status==='interview_requested'&&canSourceNow)add({key:'submission:interview:'+s.id,kind:'candidate',source:'derived',title:'Arrange interview · '+cand.full_name,detail:'Client requested an interview for '+j.title+'. Coordinate the authorised interview workflow.',priority:'urgent',job_id:s.job_id,candidate_id:s.candidate_id,route:'/dashboard/partner/talent?job='+encodeURIComponent(j.id)+'&candidate='+encodeURIComponent(cand.id),action_label:'Schedule interview'});
+   if(s.status==='interview_requested'&&canSourceNow&&assignedJobs.has(s.job_id)&&assignedCandidates.has(s.candidate_id))add({key:'submission:interview:'+s.id,kind:'candidate',source:'derived',title:'Arrange interview · '+cand.full_name,detail:'Client requested an interview for '+j.title+'. Coordinate the authorised interview workflow.',priority:'urgent',job_id:s.job_id,candidate_id:s.candidate_id,route:'/dashboard/partner/talent?job='+encodeURIComponent(j.id)+'&candidate='+encodeURIComponent(cand.id),action_label:'Schedule interview'});
   }
 
   for(const i of interviews||[]){
    if(!canSourceNow||!assignedCandidates.has(i.candidate_id))continue;
-   if(!assignedJobs.has(i.job_id)&&!assignedCandidates.has(i.candidate_id))continue;
    const cand=candMap.get(i.candidate_id),j=jobMap.get(i.job_id);if(!cand||!j)continue;
    if(i.status==='scheduled'){
      const when=new Date(i.scheduled_at),hours=when.getTime()-Date.now(),past=hours<0,soon=hours<=24*3600*1000;
-     add({key:'interview:'+i.id,kind:'candidate',source:'derived',title:(past?'Confirm interview outcome & feedback · ':soon?'Interview due soon · ':'Prepare interview · ')+cand.full_name,detail:(past?'Scheduled interview time has passed. Confirm whether it happened and record feedback. ':'')+j.title+' · '+when.toLocaleString('en-GB'),priority:past?'urgent':soon?'urgent':'high',due_at:i.scheduled_at,job_id:i.job_id,candidate_id:i.candidate_id,route:route('candidate',cand.id),action_label:past?'Record outcome':'Open candidate'});
+     add({key:'interview:'+i.id,kind:'candidate',source:'derived',title:(past?'Confirm interview outcome & feedback · ':soon?'Interview due soon · ':'Prepare interview · ')+cand.full_name,detail:(past?'Scheduled interview time has passed. Confirm whether it happened and record feedback. ':'')+j.title+' · '+when.toLocaleString('en-GB'),priority:past?'urgent':soon?'urgent':'high',due_at:i.scheduled_at,job_id:i.job_id,candidate_id:i.candidate_id,route:route('candidate',cand.id)+'?job='+encodeURIComponent(i.job_id)+'#interview-'+encodeURIComponent(i.id),action_label:past?'Record outcome':'Open candidate'});
    }else if(i.status==='completed'&&!String(i.client_notes||'').trim()){
-     add({key:'interview:feedback:'+i.id,kind:'candidate',source:'derived',title:'Client interview feedback outstanding · '+cand.full_name,detail:'Interview marked complete for '+j.title+' but client feedback is not yet recorded.',priority:'high',job_id:i.job_id,candidate_id:i.candidate_id,route:route('candidate',cand.id),action_label:'Record feedback'});
+     add({key:'interview:feedback:'+i.id,kind:'candidate',source:'derived',title:'Client interview feedback outstanding · '+cand.full_name,detail:'Interview marked complete for '+j.title+' but client feedback is not yet recorded.',priority:'high',job_id:i.job_id,candidate_id:i.candidate_id,route:route('candidate',cand.id)+'?job='+encodeURIComponent(i.job_id)+'#interview-'+encodeURIComponent(i.id),action_label:'Record feedback'});
    }
   }
 
   for(const o of offers||[]){
    if(!canSourceNow||!assignedCandidates.has(o.candidate_id))continue;
    const cand=candMap.get(o.candidate_id),j=jobMap.get(o.job_id);if(!cand||!j)continue;
-   if(o.status==='extended')add({key:'offer:follow:'+o.id,kind:'candidate',source:'derived',title:'Follow up offer · '+cand.full_name,detail:'Offer is outstanding for '+j.title+'. Record acceptance, decline or withdrawal with evidence.',priority:'urgent',job_id:o.job_id,candidate_id:o.candidate_id,route:route('candidate',cand.id),action_label:'Open offer'});
-   else if(o.status==='accepted'&&['requested','under_review'].includes(o.placement_review_status))add({key:'offer:placement:'+o.id,kind:'candidate',source:'derived',title:'Placement confirmation pending · '+cand.full_name,detail:'Accepted offer has been sent to Vorlen for authoritative placement review.',priority:'normal',job_id:o.job_id,candidate_id:o.candidate_id,route:route('candidate',cand.id),action_label:'Open candidate'},true);
+   if(o.status==='extended')add({key:'offer:follow:'+o.id,kind:'candidate',source:'derived',title:'Follow up offer · '+cand.full_name,detail:'Offer is outstanding for '+j.title+'. Record acceptance, decline or withdrawal with evidence.',priority:'urgent',job_id:o.job_id,candidate_id:o.candidate_id,route:route('candidate',cand.id)+'?job='+encodeURIComponent(o.job_id)+'#offer',action_label:'Open offer'});
+   else if(o.status==='accepted'&&['requested','under_review'].includes(o.placement_review_status))add({key:'offer:placement:'+o.id,kind:'candidate',source:'derived',title:'Placement confirmation pending · '+cand.full_name,detail:'Accepted offer has been sent to Vorlen for authoritative placement review.',priority:'normal',job_id:o.job_id,candidate_id:o.candidate_id,route:route('candidate',cand.id)+'?job='+encodeURIComponent(o.job_id),action_label:'Open candidate'},true);
   }
 
   // Placement aftercare is derived from confirmed start dates and does not send messages automatically.
   // Recruiters can complete each check-in by recording an 'aftercare' activity with the named milestone in its subject.
   for(const placement of placements||[]){
-    if(!canSourceNow||(!assignedCandidates.has(placement.candidate_id)&&!assignedJobs.has(placement.job_id)))continue;
+    if(!canSourceNow||!assignedCandidates.has(placement.candidate_id))continue;
     if(!placement.start_date)continue;
     const candidate=candMap.get(placement.candidate_id),job=jobMap.get(placement.job_id);
     if(!candidate||!job)continue;
@@ -189,13 +192,14 @@ Deno.serve(async req=>{
     if(Number.isNaN(start.getTime()))continue;
     const day=Math.floor((Date.now()-start.getTime())/864e5);
     const hasCheck=(phrase:string,minimum:number)=>((aftercareEvents||[]) as any[]).some(e=>e.candidate_id===placement.candidate_id&&e.job_id===placement.job_id&&String(e.metadata?.workflow_kind||'')==='aftercare'&&String(e.subject||'').toLowerCase().includes(phrase.toLowerCase())&&new Date(e.occurred_at).getTime()>=start.getTime()+minimum*864e5);
-    const base={kind:'candidate',source:'derived',candidate_id:candidate.id,job_id:job.id,route:route('candidate',candidate.id),action_label:'Record aftercare',priority:'normal'};
+    const base={kind:'candidate',source:'derived',candidate_id:candidate.id,job_id:job.id,route:route('candidate',candidate.id)+'?job='+encodeURIComponent(job.id),action_label:'Record aftercare',priority:'normal'};
     if(day>=-3&&day<=6&&!hasCheck('start',-3))add({...base,key:'placement:start:'+placement.id,title:'Confirm placement start · '+candidate.full_name,detail:'Check the planned start date with the candidate and record the actual outcome for '+job.title+'.',priority:day>=0?'high':'normal'});
     if(day>=7&&day<=21&&!hasCheck('7-day',5))add({...base,key:'placement:week1:'+placement.id,title:'7-day placement check-in · '+candidate.full_name,detail:'Ask the candidate how the first week went, capture any concerns and record a dated aftercare note for '+job.title+'.',priority:day>=12?'high':'normal'});
     if(day>=28&&day<=50&&!hasCheck('30-day',26))add({...base,key:'placement:month1:'+placement.id,title:'30-day placement check-in · '+candidate.full_name,detail:'Confirm ongoing placement progress and any support needed, then record a dated aftercare note for '+job.title+'.',priority:day>=35?'high':'normal'});
   }
 
   for(const h of handoffs||[]){
+   if(!canClose)continue;
    if(['submitted','under_review'].includes(h.status))add({key:'handoff:'+h.id,kind:'handoff',source:'derived',title:'Commercial handoff under review',detail:'Vorlen is reviewing the submitted employer/vacancy opportunity.',priority:'normal',client_id:h.client_id,job_id:h.approved_job_id,route:route('handoff'),action_label:'Open handoffs'},true);
   }
 

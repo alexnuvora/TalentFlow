@@ -59,6 +59,10 @@ export default function PartnerOnboarding(){
 
  return <div className="page partner-page">
   <div className="page-actions"><div><div className="eyebrow">VORLEN PARTNER NETWORK</div><h2>Partner onboarding</h2><p>Agreement, operating details and Vorlen approval must be complete before operational access is enabled.</p></div><Badge tone={tone as any}>{status.replaceAll('_',' ')}</Badge></div>
+  {!['suspended','terminated','active'].includes(status)&&<ol className="onboard-steps" aria-label="Account progress">{['Agreement','Your details','Vorlen review'].map((label,i)=>{
+   const step=!accepted?0:status==='review_pending'?2:1;
+   return <li key={label} aria-current={step===i?'step':undefined}><span>{i<step?'✓':i+1}</span>{label}</li>
+  })}</ol>}
   <div className="notice"><strong>Commercial authority:</strong> You may develop employer relationships and gather hiring requirements only where your assigned partner specialism permits it. Only authorised Vorlen managers can approve fees, payment terms, rebates, guarantees, exclusivity, candidate ownership or other binding client terms.</div>
   {error&&<div className="notice error">{error}</div>}
 

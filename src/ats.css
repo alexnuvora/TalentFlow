@@ -1,0 +1,1160 @@
+/* The workspace and private portals are independent of the public careers pages. */
+.app-shell.ats {
+  --ink: #122f29;
+  --secondary: #475f58;
+  --stroke: #d7e2dd;
+  --accent: #126450;
+  --soft: #edf5f1;
+  --paper: #fff;
+  --canvas: #f4f7f5;
+  background: var(--canvas);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ats .main {
+  min-width: 0;
+  background: var(--canvas);
+}
+.ats .topbar {
+  border-bottom: 1px solid var(--stroke);
+  box-shadow: none;
+  background: #fff;
+  min-height: 58px;
+}
+.ats .topbar .topbar-product {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.ats :is(.sidebar, .mobile-nav-drawer) {
+  background: #112f29;
+  color: #fff;
+  border: 0;
+}
+.ats :is(.sidebar, .mobile-nav-drawer) :is(a, summary, button) {
+  color: #e2ede9;
+  font-size: 14px;
+  min-height: 40px;
+}
+.ats :is(.sidebar, .mobile-nav-drawer) :is(a.active, a:hover, summary:hover) {
+  background: #285248;
+  color: #fff;
+}
+.ats :is(.sidebar, .mobile-nav-drawer) a.active {
+  box-shadow: inset 3px 0 #c6f477;
+}
+.ats :is(.sidebar, .mobile-nav-drawer) .brand span {
+  color: #bed4cb;
+}
+.ats .work-queue-badge,
+.ats .chat-unread-badge {
+  animation: none !important;
+}
+.ats .main .page:not(:has(.chat-compose)) {
+  width: 100%;
+  max-width: 1500px;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(20px, 2.4vw, 40px);
+  gap: 18px;
+}
+.ats .page .page-actions {
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 4px;
+  min-width: 0;
+}
+.ats .page .page-actions :is(h2, h3) {
+  font-size: clamp(25px, 2.3vw, 35px);
+  line-height: 1.15;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.037em;
+}
+.ats .page .page-actions p {
+  font-size: 14px;
+  color: var(--secondary);
+  line-height: 1.55;
+  max-width: 70ch;
+}
+.ats .page :is(.eyebrow, .recruiter-eyebrow) {
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: #236453;
+  font-weight: 700;
+}
+.ats .page .card,
+.ats .page .recruiter-profile-card,
+.ats .page .recruiter-vacancy-card,
+.ats .page .metric,
+.ats .page .decision-overview,
+.ats .desk-work,
+.ats .desk-links,
+.ats .page .disclosure {
+  min-width: 0;
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #102a2104;
+  border: 1px solid var(--stroke);
+  background: var(--paper);
+  color: var(--ink);
+}
+.ats .page :is(.card, .decision-overview) {
+  padding: clamp(16px, 1.6vw, 24px);
+}
+.ats .page .card :is(h3, h2),
+.ats .page .decision-overview h3,
+.ats .desk-grid h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.ats
+  .page
+  :is(
+    .muted,
+    .card-head p,
+    .list-row > div > span:not(.badge),
+    .list-row small,
+    .recruiter-vacancy-status,
+    .recruiter-vacancy-facts small
+  ) {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+.ats .list-row {
+  min-width: 0;
+  gap: 12px;
+  border-color: var(--stroke);
+  padding-block: 14px;
+}
+.ats .page .list-row strong {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ats .page .button-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ats .page .btn,
+.ats .desk-item .btn,
+.client-surface .btn,
+.candidate-surface .btn {
+  height: auto;
+  min-height: 39px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  box-shadow: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 620;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ats .main .btn:not(.ghost, .danger, :disabled) {
+  background: #116651;
+  border: 1px solid transparent;
+  color: white;
+}
+.ats .main .btn.ghost {
+  background: white;
+  border: 1px solid #bdcec7;
+  color: #18493e;
+}
+.ats .main .btn.ghost:hover {
+  background: #eaf5ef;
+  border-color: #36836e;
+}
+.ats .main .btn:not(.ghost, .danger):hover:enabled {
+  background: #094e3d;
+}
+.ats .main .btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.ats .main .text-link,
+.ats .main .card a:not(.btn) {
+  color: #08634f;
+}
+.ats
+  .main
+  :is(
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='color'],
+      [type='range']
+    ),
+    select,
+    textarea
+  ) {
+  border: 1px solid #adbfba;
+  font-size: 14px;
+  min-height: 42px;
+  max-width: 100%;
+  border-radius: 9px;
+  background-color: white;
+  color: var(--ink);
+  min-width: 0;
+  line-height: 1.4;
+}
+.ats .page label {
+  font-size: 13px;
+  color: #25483f;
+  line-height: 1.45;
+}
+.ats .main ::placeholder {
+  color: #566c64;
+  opacity: 1;
+}
+.ats .page .toolbar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ats .page .toolbar .search {
+  min-width: 0;
+  max-width: 100%;
+}
+.ats .toolbar .search input {
+  border: 0 !important;
+}
+.ats .page .notice,
+.ats .desk-reminder {
+  background: #e8f3ed;
+  border: 1px solid #d0e4d9;
+  color: #194c3f;
+  padding: 12px 16px;
+  font-size: 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+.ats .page .notice.error,
+.ats .page .alert.error {
+  color: #8f382d;
+  background: #fff0eb;
+  border-color: #ecc6bb;
+}
+.ats .page .badge {
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1.4;
+  max-width: 100%;
+  white-space: normal;
+}
+.ats .page .badge.green {
+  background: #e0f2e9;
+  color: #115541;
+}
+.ats .page .badge.red {
+  background: #fce8e4;
+  color: #942f20;
+}
+.ats .page .badge.amber {
+  background: #fff0d6;
+  color: #774100;
+}
+.ats .page .badge.neutral {
+  background: #eff2f0;
+  color: #384f48;
+}
+.ats .page .badge.blue {
+  background: #e4effa;
+  color: #234b78;
+}
+.ats .page .section-jumps,
+.ats .page .section-jumps a,
+.ats .decision-row,
+.ats .desk-reminder,
+.ats .desk-line,
+.ats .desk-list-title,
+.ats .desk-item,
+.ats .desk-all,
+.ats .desk-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ats .page .section-jumps {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.ats .page .section-jumps a,
+.ats .desk-all {
+  font-size: 14px;
+  font-weight: 650;
+  color: #105d49;
+  text-decoration: none;
+  line-height: 1.4;
+  padding: 9px 12px;
+  background: #e1eee8;
+  border-radius: 8px;
+}
+.ats .page .section-jumps a:hover,
+.ats .desk-links a:hover,
+.ats .desk-all:hover {
+  background: #d4e8de;
+  text-decoration: underline;
+}
+.ats .page .disclosure {
+  padding: 0 16px;
+  margin: 0;
+}
+.ats .page .disclosure > summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 650;
+  padding: 15px 0;
+}
+.ats .page .disclosure[open] {
+  padding-bottom: 16px;
+}
+.ats .page .disclosure > .card {
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.ats .page .current-action {
+  border-left: 4px solid #18715c;
+  scroll-margin-top: 75px;
+}
+.ats .page .current-action h3 {
+  font-size: 19px;
+}
+.ats .page .current-action p {
+  margin-block: 8px;
+  max-width: 78ch;
+}
+.ats .decision-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--stroke);
+  padding: 14px 0;
+}
+.ats .page .decision-overview > p {
+  margin: 6px 0 17px;
+}
+.ats .review-evidence {
+  font-size: 14px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  margin: 10px 0;
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+.ats .assignment-editor {
+  display: grid;
+  gap: 8px;
+  min-width: 165px;
+  white-space: normal;
+}
+.ats .overview-links > a {
+  min-width: 0;
+  display: grid;
+  text-decoration: none;
+  color: inherit;
+}
+.ats .overview-links > a:hover .metric {
+  border-color: var(--accent);
+}
+.ats .page .recruiter-metric-grid,
+.ats .page .partner-kpi-grid {
+  gap: 12px;
+}
+.ats .page .recruiter-metric-grid > div,
+.ats .page .partner-kpi-grid > div {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: none;
+  min-width: 0;
+  padding: 16px;
+}
+.ats .page .recruiter-metric-grid > div strong {
+  color: var(--ink);
+  font-size: 24px;
+}
+.ats .page .recruiter-metric-grid > div span {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.ats .page .recruiter-profile-card,
+.ats .page .recruiter-vacancy-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  gap: 10px;
+}
+.ats .page .recruiter-profile-card :is(p, h3),
+.ats .page .recruiter-vacancy-card :is(p, h3) {
+  margin: 0;
+}
+.ats .page .recruiter-profile-card h3,
+.ats .page .recruiter-vacancy-card h3 {
+  font-size: 19px;
+  color: var(--ink);
+}
+.ats .page .recruiter-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.ats .page .recruiter-card-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+.ats .page .partner-pipeline {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 14px;
+}
+.ats .page .partner-lane {
+  flex: 1 0 min(285px, 92%);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.ats .desk-heading .eyebrow {
+  margin-bottom: 7px;
+}
+.ats .desk-reminder {
+  justify-content: space-between;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ats .desk-reminder:hover {
+  text-decoration: underline;
+}
+.ats .desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(250px, 24vw, 330px);
+  align-items: start;
+  gap: 18px;
+}
+.ats .desk-grid.queue-only {
+  grid-template-columns: 1fr;
+}
+.ats .desk-filters {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  background: #113a30;
+  border-radius: 13px 13px 0 0;
+}
+.ats .desk-filters button {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  align-items: flex-start;
+  border: 0;
+  cursor: pointer;
+  color: white;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.2;
+  padding: 15px 14px;
+  border-radius: 8px;
+}
+.ats .desk-filters button[aria-pressed='true'] {
+  background: #d3f396;
+  color: #173e30;
+}
+.ats .desk-filters button[aria-pressed='false']:hover {
+  background: #28564a;
+}
+.ats .desk-filters button strong {
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ats .desk-line {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ats .desk-grid h3 {
+  margin: 0;
+}
+.ats .desk-list-title,
+.ats .desk-links h3 {
+  padding: 20px 19px 17px;
+}
+.ats .desk-list-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ats .desk-list-title input {
+  max-width: min(100%, 300px) !important;
+}
+.ats .desk-item,
+.ats .desk-empty {
+  padding: 18px 19px;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--stroke);
+  font-size: 15px;
+}
+.ats .desk-item > div:first-child {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ats .desk-item .button-row {
+  max-width: 47%;
+  justify-content: flex-end;
+}
+.ats .desk-item p,
+.ats .desk-empty p,
+.ats .desk-item small {
+  font-size: 14px;
+  color: var(--secondary);
+  line-height: 1.48;
+  margin: 6px 0 0;
+}
+.ats .desk-item small {
+  font-size: 13px;
+  display: block;
+}
+.ats .desk-item .approval-state {
+  font-size: 14px;
+  color: #774100;
+  font-weight: 600;
+}
+.ats .desk-all {
+  background: transparent;
+  border-top: 1px solid var(--stroke);
+  padding: 16px 19px;
+  border-radius: 0 0 14px 14px;
+}
+.ats .desk-links a {
+  font-size: 14px;
+  padding: 15px 19px;
+  line-height: 1.4;
+  color: #174537;
+  border-top: 1px solid var(--stroke);
+  text-decoration: none;
+  font-weight: 560;
+}
+.ats .desk-links a:last-child {
+  border-radius: 0 0 14px 14px;
+}
+.ats .desk-links svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+.ats .desk-links a > :last-child {
+  margin-left: auto;
+}
+.ats .onboard-steps {
+  list-style: none;
+  display: flex;
+  padding: 0;
+  margin: 0;
+  gap: 9px;
+}
+.ats .onboard-steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 9px;
+  border: 1px solid var(--stroke);
+  padding: 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.ats .onboard-steps li[aria-current] {
+  background: #134b3d;
+  color: white;
+}
+.ats .onboard-steps li span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--soft);
+  color: var(--accent);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+}
+.ats .main [id] {
+  scroll-margin-top: 84px;
+}
+:is(.ats, .client-surface, .candidate-surface) :focus-visible {
+  outline: 3px solid #167b61 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fff !important;
+}
+.ats :is(.sidebar, .mobile-nav-drawer, .desk-filters) :focus-visible {
+  outline-color: #d4f688 !important;
+  box-shadow: none !important;
+}
+.ats .page .table-wrap {
+  border-radius: 11px;
+}
+.ats .main table th {
+  font-size: 12px;
+  font-weight: 620;
+  background: #eef4f1;
+  color: #305449;
+}
+.ats .main table td {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.ats .main table td small,
+.ats .main table td > span:not(.badge) {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.ats .main table tr:hover > td {
+  background: #f1f7f4;
+}
+.ats .main table td .btn {
+  white-space: nowrap;
+}
+.ats .main table:has([data-label]) {
+  min-width: 0;
+  width: 100%;
+}
+.ats .main table td[data-label] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ats .main table td[data-label] > .btn {
+  white-space: normal;
+}
+body .client-surface header.client-header {
+  background: #103d32 !important;
+  border: 0;
+  color: #fff;
+  box-shadow: none;
+  min-height: 68px;
+}
+body
+  .client-surface
+  header.client-header
+  :is(.btn, strong, .vorlen-wordmark, small) {
+  color: #fff !important;
+}
+body .client-surface header.client-header .btn {
+  border: 1px solid #adcac1 !important;
+  background: #15483c !important;
+  min-height: 42px;
+}
+body .client-surface .client-intro {
+  padding: clamp(24px, 3.5vw, 55px);
+  border-radius: 14px;
+}
+body .client-surface .client-intro h1,
+body .candidate-surface .candidate-welcome h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+body .client-surface .client-intro .eyebrow {
+  color: #c4e0d7;
+}
+body .client-surface .client-intro p {
+  line-height: 1.6;
+  font-size: 15px;
+  max-width: 64ch;
+}
+body .candidate-surface .candidate-welcome {
+  padding: clamp(20px, 3vw, 39px);
+  border-radius: 14px;
+}
+body .candidate-surface .candidate-progress-label {
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .ats .desk-grid {
+    grid-template-columns: 1fr;
+  }
+  .ats .desk-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ats .desk-links h3 {
+    grid-column: 1/-1;
+  }
+  .ats .page :is(.recruiter-metric-grid, .partner-kpi-grid, .grid.four) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 780px) {
+  .ats .main .page:not(:has(.chat-compose)) {
+    padding: 16px 14px 85px !important;
+    gap: 14px;
+  }
+  .ats .page .page-actions {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .ats .page .page-actions :is(h2, h3) {
+    font-size: 26px;
+  }
+  .ats
+    .main
+    :is(
+      .btn,
+      button:not(
+        .close,
+        .chat-send,
+        .mobile-menu-trigger,
+        .partner-notification-trigger
+      )
+    ) {
+    min-height: 44px;
+  }
+  .ats
+    .main
+    :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    font-size: 16px;
+  }
+  .ats .page :is(.grid.two, .grid.three, .form-grid, .recruiter-card-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 13px;
+  }
+  .ats .page .form-grid > * {
+    grid-column: auto !important;
+    min-width: 0;
+  }
+  .ats .page .button-row {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .ats .page .button-row > .btn {
+    flex: 1 1 auto;
+  }
+  .ats .page :is(.list-row, .card-head, .desk-item) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .ats .page :is(.list-row, .card-head) > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .ats .desk-item > div:first-child {
+    flex-basis: 100%;
+  }
+  .ats .desk-item .button-row {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  .ats .desk-grid .desk-links {
+    display: block;
+  }
+  .ats .desk-filters {
+    gap: 4px;
+  }
+  .ats .queue-only .desk-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ats .desk-filters button {
+    padding: 10px 8px;
+    font-size: 12px;
+    justify-content: end;
+  }
+  .ats .desk-filters button strong {
+    font-size: 25px;
+  }
+  .ats .desk-list-title,
+  .ats .desk-item,
+  .ats .desk-empty,
+  .ats .desk-links a,
+  .ats .desk-links h3 {
+    padding: 15px;
+  }
+  .ats .desk-list-title input {
+    max-width: 100% !important;
+    width: 100%;
+  }
+  .ats .page .toolbar > * {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  .ats .onboard-steps li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    padding: 10px;
+  }
+  .ats .page .table-wrap:has(td[data-label]) {
+    overflow: visible;
+    border: none;
+  }
+  .ats .main table:has(td[data-label]),
+  .ats .main table:has(td[data-label]) tbody,
+  .ats .main table tr:has(> td[data-label]) {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .ats .main table:has(td[data-label]) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+  }
+  .ats .main table tr:has(> td[data-label]) {
+    border: 1px solid var(--stroke);
+    border-radius: 10px;
+    background: white;
+    margin-bottom: 12px;
+    padding: 12px;
+  }
+  .ats .main table tr td[data-label] {
+    display: block;
+    min-width: 0;
+    width: 100% !important;
+    max-width: none;
+    border: 0;
+    padding: 7px 0;
+    overflow-wrap: anywhere;
+  }
+  .ats .main table tr td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    font-size: 12px;
+    color: #4f675e;
+    letter-spacing: 0.01em;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ats .main table tr td[data-label='Actions']::before {
+    display: none;
+  }
+  .ats .main table tr td[data-label='Actions'] > .btn {
+    width: 100%;
+    margin-top: 5px;
+  }
+  .ats .main .modal .modal-card {
+    padding: 16px;
+    max-width: 100%;
+    max-height: 92dvh;
+    overflow: auto;
+  }
+  .ats .page .recruiter-profile-actions .btn {
+    flex: 1 1 auto;
+  }
+  .client-surface main,
+  .candidate-surface main {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ats *,
+  .client-surface *,
+  .candidate-surface * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.ats
+  .main
+  .page:not(.chat-page, .mail-page, .inbox-page):not(:has(.chat-compose)) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.ats
+  .main
+  .page
+  :is(
+    .metric-detail,
+    .partner-kpi-grid > div > span,
+    .partner-kpi-grid > div > small,
+    .mail-empty,
+    .ceo-refresh small,
+    .ceo-metric small,
+    .outcome-grid > div > span,
+    .empty.small,
+    .chat-empty p,
+    .client-card-footer > span,
+    .candidate-card > span:not(.badge),
+    .pipeline-owner strong,
+    .tabs > button:not(.active),
+    .detail-list > div > span:not(.badge),
+    section.card > small,
+    section.card > p,
+    .empty h3
+  ) {
+  color: #405952;
+}
+.ats .main .page .chat-header .chat-avatar > span,
+.ats .main .page .chat-header .chat-header-copy > span:not(.online) {
+  color: #274e45 !important;
+}
+.ats .main .page a[href='/privacy'] {
+  text-decoration: underline;
+}
+.ats .main .page button em {
+  color: #175d4e;
+}
+.ats .topbar .quick-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #125741;
+  background: #e9f5ee;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 40px;
+  min-width: 44px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid #bfd9cb;
+}
+.ats .topbar .quick-toggle[aria-expanded='true'] {
+  color: white;
+  background: #125741;
+}
+.ats .topbar .partner-chat-quick-shell {
+  position: fixed;
+  top: 68px;
+  right: 16px;
+  bottom: auto;
+}
+.ats .topbar .partner-chat-quick-panel {
+  top: 0;
+  bottom: auto;
+  height: min(445px, calc(100dvh - 90px));
+  max-height: calc(100dvh - 90px);
+  text-align: left;
+}
+@media (max-width: 480px) {
+  .ats .topbar:has(.quick-toggle) .topbar-product {
+    display: none;
+  }
+  .ats .quick-toggle {
+    margin-left: auto;
+  }
+}
+.ats .visually-hidden {
+  position: absolute !important;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ats .topbar {
+  gap: 12px;
+}
+.ats .topbar .quick-toggle {
+  margin-left: auto;
+}
+.ats .topbar:has(.quick-toggle) .partner-notification-root {
+  margin-left: 0;
+}
+.ats .applications-page .recruiter-metric-grid {
+  margin: 0;
+}
+body :is(.client-surface, .candidate-surface) > main:not(.candidate-simple) {
+  padding-top: clamp(16px, 2.2vw, 34px) !important;
+}
+body :is(.client-surface .client-intro, .candidate-surface .candidate-welcome) {
+  min-height: 0 !important;
+  gap: 16px !important;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px !important;
+  padding: clamp(18px, 2vw, 32px) !important;
+  background: #123a30 !important;
+}
+body
+  :is(.client-surface .client-intro, .candidate-surface .candidate-welcome)
+  h1 {
+  font-family: inherit !important;
+  font-weight: 680 !important;
+  font-size: clamp(26px, 2.6vw, 40px) !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.12 !important;
+  margin: 6px 0 !important;
+  overflow-wrap: anywhere;
+}
+body
+  :is(.client-surface .client-intro, .candidate-surface .candidate-welcome)
+  :is(.eyebrow, .client-count span, .candidate-stat span, p) {
+  color: #d3e8df !important;
+}
+body :is(.client-surface .client-count, .candidate-surface .candidate-stat) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+body
+  :is(.client-surface .client-count, .candidate-surface .candidate-stat)
+  strong {
+  font-weight: 700 !important;
+  line-height: 1.1;
+  color: white !important;
+  font-size: 28px !important;
+  font-family: inherit !important;
+}
+body
+  :is(.client-surface .client-count, .candidate-surface .candidate-stat)
+  span {
+  font-size: 13px !important;
+}
+body :is(.client-surface, .candidate-surface) {
+  background: #f4f7f5 !important;
+}
+body
+  :is(.client-surface, .candidate-surface)
+  :is(
+    .client-submission,
+    .candidate-list article,
+    .candidate-privacy,
+    .candidate-profile-form,
+    .client-summary
+  ) {
+  border-radius: 12px !important;
+}
+body
+  :is(.client-surface, .candidate-surface)
+  :is(
+    .client-submission,
+    .candidate-list article,
+    .candidate-privacy,
+    .client-list,
+    .candidate-grid
+  )
+  h2 {
+  font-family: inherit !important;
+  font-size: 21px !important;
+  letter-spacing: -0.025em !important;
+  font-weight: 650 !important;
+}
+body
+  :is(.client-surface, .candidate-surface)
+  :is(
+    .candidate-muted,
+    .candidate-list article small,
+    .candidate-list article p,
+    .client-summary p,
+    .client-submission small,
+    .client-submission p,
+    .candidate-status,
+    .muted,
+    .candidate-progress-steps .upcoming,
+    .client-empty p
+  ) {
+  color: #435e56 !important;
+}
+body .candidate-surface header > span {
+  color: #d0e4db !important;
+}
+body .candidate-surface .candidate-progress-steps .complete {
+  color: #145f4d;
+}
+body .client-surface .client-list {
+  scroll-margin-top: 20px;
+  padding-top: 18px !important;
+}
+@media (max-width: 760px) {
+  body
+    :is(.client-surface .client-intro, .candidate-surface .candidate-welcome) {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  body .candidate-surface .candidate-progress-steps {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  body .candidate-surface .candidate-progress-steps li {
+    display: flex;
+    flex-direction: row;
+    text-align: left;
+    gap: 13px;
+  }
+  body .candidate-surface .candidate-progress-steps li:not(:last-child):after {
+    left: 13px;
+    top: 28px;
+    right: auto;
+    width: 2px;
+    height: 8px;
+  }
+  body .candidate-surface .candidate-progress-steps .candidate-progress-label {
+    font-size: 13px;
+  }
+  body .client-surface .client-submission {
+    padding: 15px !important;
+    margin-inline: 0 !important;
+  }
+  body .client-surface .client-submission-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  body .client-surface .client-list .page-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ats .applications-page .recruiter-metric-grid > div {
+    padding: 10px !important;
+    min-height: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ats .applications-page .recruiter-metric-grid > div strong {
+    font-size: 18px;
+    margin: 0;
+  }
+  .ats .applications-page .recruiter-metric-grid > div span {
+    font-size: 12px;
+  }
+}
+body .client-surface .client-list .eyebrow,
+body .client-surface .review-security-note,
+body .candidate-surface .candidate-grid .candidate-list article div > span,
+body
+  .candidate-surface
+  .candidate-progress-steps
+  .upcoming
+  .candidate-progress-label,
+body .candidate-surface .candidate-marketing-pref p {
+  color: #40574f !important;
+}
+body .candidate-surface .candidate-list article h3 {
+  font:
+    650 20px/1.3 system-ui,
+    sans-serif !important;
+  letter-spacing: -0.025em !important;
+}
+body .client-surface .client-list .client-submission {
+  background: #fff !important;
+  border: 1px solid #d4e3dc !important;
+}
