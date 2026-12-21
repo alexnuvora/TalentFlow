@@ -191,7 +191,7 @@ const tables: Record<string, any[]> = {
       commission_component: 'candidate',
       eligible_fee_received: 6000,
       amount: 900,
-      rate: 15,
+      rate: 0.15,
       paid_at: iso(-5),
       created_at: iso(-10),
     },

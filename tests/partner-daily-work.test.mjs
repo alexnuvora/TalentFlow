@@ -97,3 +97,16 @@ test('Commission status distinguishes receiving the fee from paying the partner'
     /void/,
   );
 });
+
+test('The preview ledger uses a fractional rate and reconciles with the sample receipt', async () => {
+  const mock = {};
+  new Function('exports', 'require', js(source('scripts/partner-preview/sample.ts')))(
+    mock,
+    () => daily,
+  );
+  const { data } = await mock.supabase.from('partner_commissions').select('*');
+  assert.ok(data.length);
+  for (const row of data) {
+    assert.equal(row.eligible_fee_received * row.rate, row.amount);
+  }
+});
