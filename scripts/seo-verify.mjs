@@ -216,6 +216,22 @@ for (const url of urls.filter(x=>x.includes('/careers/'))) {
     assert.match(jobHtml, /"hiringOrganization"/, 'JobPosting must identify the hiring organization: ' + url);
     assert.match(jobHtml, /"datePosted"/, 'JobPosting must include its publication date: ' + url);
     assert.match(jobHtml, /"directApply":true/, 'JobPosting must expose the direct application route: ' + url);
+    const jsonMatch=jobHtml.match(/<script id="seo-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(jsonMatch, 'JobPosting must be available before JavaScript: '+url);
+    const nodes=JSON.parse(jsonMatch[1]);
+    const jobSchema=(Array.isArray(nodes)?nodes:[nodes]).find(node=>node['@type']==='JobPosting');
+    assert.ok(jobSchema, 'JobPosting JSON-LD could not be parsed: '+url);
+    const places=Array.isArray(jobSchema.jobLocation)?jobSchema.jobLocation:jobSchema.jobLocation?[jobSchema.jobLocation]:[];
+    for(const place of places){
+      assert.equal(place.address.addressCountry,'GB','UK vacancy must retain its country: '+url);
+      assert.ok(!('streetAddress' in place.address)&&!('postalCode' in place.address),'JobPosting must not disclose confidential premises: '+url);
+    }
+    if(/-rochdale-/.test(url))assert.equal(places[0]?.address?.addressRegion,'Greater Manchester');
+    if(/-widnes-cheshire-/.test(url))assert.equal(places[0]?.address?.addressRegion,'Cheshire');
+    if(/-brierfield-lancashire-/.test(url))assert.equal(places[0]?.address?.addressRegion,'Lancashire');
+    if(/-peterlee-county-durham-/.test(url))assert.equal(places[0]?.address?.addressRegion,'County Durham');
+    if(/dual-fuel-heating-engineer-ashp-gas-safe-north-west-yorkshire/.test(url))assert.deepEqual(places.map(p=>p.address.addressRegion),['North West England','Yorkshire']);
+
     assert.match(jobHtml, /"hiringOrganization":\{"@type":"Organization","name":"confidential"\}/, 'JobPosting must use the documented confidential employer value: ' + url);
     assert.doesNotMatch(url,/(alliant|buzz-media|ame-services)/i,'Public vacancy URL must not disclose client names: '+url);
     assert.doesNotMatch(jobHtml, /"hiringOrganization"[^}]*"name":"VORLEN LTD"/, 'Vorlen must not be presented as the employer: ' + url);

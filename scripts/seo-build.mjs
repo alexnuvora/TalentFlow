@@ -14,7 +14,7 @@ import {employerSchema} from '../src/lib/employerSeo.mjs';
 import {permanentSchema,permanentTitle,permanentDescription} from '../src/lib/permanentRecruitmentSeo.mjs';
 crawlFaqs['/']=homeFaqs.map(([q,a])=>({q,a}));
 import {publicDetail,jobMetaDescription} from '../src/lib/publicPay.mjs';
-import {publicJobSlug,publicJobLocation} from '../src/lib/publicJobSlug.mjs';
+import {publicJobSlug,publicJobLocation,publicJobStructuredLocation} from '../src/lib/publicJobSlug.mjs';
 
 const env={...loadEnv('production',process.cwd(),''),...process.env};
 const dist=path.resolve('dist');
@@ -211,7 +211,7 @@ for(const j of rows){
   const pageTitle=`${j.title} | Vorlen Careers`;
   const schema=j.application_mode==='register_interest'
     ?{'@context':'https://schema.org','@type':'WebPage',name:j.title,description:strip(publicDetail(j.description)||j.title),url:canonical}
-    :{'@context':'https://schema.org','@type':'JobPosting',title:j.title,description:strip(publicDetail(j.description)||j.title),datePosted:j.created_at,url:canonical,directApply:true,identifier:{'@type':'PropertyValue',name:'Vorlen vacancy reference',value:publicSlug},hiringOrganization:{'@type':'Organization',name:'confidential'},employmentType:({permanent:'FULL_TIME',full_time:'FULL_TIME',part_time:'PART_TIME',contract:'CONTRACTOR',temporary:'TEMPORARY',internship:'INTERN'}[String(j.employment_type||'').toLowerCase()]||'FULL_TIME'),jobLocation:j.location&&!/^(uk|united kingdom|remote|nationwide|flexible|not specified)$/i.test(String(j.location).trim())?{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:j.location,addressCountry:'GB'}}:undefined};
+    :{'@context':'https://schema.org','@type':'JobPosting',title:j.title,description:strip(publicDetail(j.description)||j.title),datePosted:j.created_at,url:canonical,directApply:true,identifier:{'@type':'PropertyValue',name:'Vorlen vacancy reference',value:publicSlug},hiringOrganization:{'@type':'Organization',name:'confidential'},employmentType:({permanent:'FULL_TIME',full_time:'FULL_TIME',part_time:'PART_TIME',contract:'CONTRACTOR',temporary:'TEMPORARY',internship:'INTERN'}[String(j.employment_type||'').toLowerCase()]||'FULL_TIME'),jobLocation:publicJobStructuredLocation(j.location)};
   if(j.application_mode!=='register_interest'&&(j.salary_min||j.salary_max)){
     schema.baseSalary={'@type':'MonetaryAmount',currency:'GBP',value:{'@type':'QuantitativeValue',minValue:j.salary_min||undefined,maxValue:j.salary_max||undefined,unitText:'YEAR'}};
   }
